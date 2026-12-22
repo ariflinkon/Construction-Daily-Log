@@ -42,6 +42,14 @@ void main() {
   final pages = <String, (double, Future<void> Function(App app))>{
     'today': (900, (app) async {}),
     'capture': (1200, (app) => _show(app, const CaptureScreen())),
+    // With only a free key for the AI: no recording, and the note comes first.
+    'capture_note': (
+      1100,
+      (app) async {
+        allow(app.server, app.store, 'text', free: true);
+        await _show(app, CaptureScreen(project: app.store.projects().firstWhere((one) => one.code == 'MGS').id));
+      },
+    ),
     'log': (2300, (app) => _show(app, LogScreen(app.review))),
     'approved': (2300, (app) => _show(app, LogScreen(app.approved))),
     'report': (900, (app) => _show(app, ReportScreen(app.approved))),

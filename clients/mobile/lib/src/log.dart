@@ -27,6 +27,10 @@ class LogScreen extends StatelessWidget {
     final config = store.config;
     final material =
         log.voiceNotes.isNotEmpty || log.photos.isNotEmpty || local.isNotEmpty || (log.captureNotes ?? '').isNotEmpty;
+    final readable = site.reads(
+      media: log.voiceNotes.isNotEmpty || log.photos.isNotEmpty || local.isNotEmpty,
+      note: (log.captureNotes ?? '').isNotEmpty,
+    );
     final writes = site.writes;
     final open = const {'draft', 'review'}.contains(log.status);
     final editable = writes && log.status == 'review' && config != null;
@@ -46,7 +50,7 @@ class LogScreen extends StatelessWidget {
         if (!context.mounted || !await askConsent(context)) {
           return;
         }
-        site.work.settings({'ai_consent': true});
+        site.work.agree(free: site.me!.access.aiFree);
       }
       store.setFact('note:$id', null);
       site.work.process(id);
@@ -209,11 +213,11 @@ class LogScreen extends StatelessWidget {
               runSpacing: 10,
               children: [
                 Press(
-                  t('log.add_media'),
+                  t(site.hears ? 'log.add_media' : 'log.add_photos'),
                   icon: Icons.add_a_photo_outlined,
                   onPressed: () => go(context, CaptureScreen(into: id)),
                 ),
-                if (material)
+                if (readable)
                   Press(
                     t(log.processCount > 0 ? 'log.ai_again' : 'log.ai'),
                     icon: Icons.auto_awesome_outlined,
@@ -221,7 +225,12 @@ class LogScreen extends StatelessWidget {
                     onPressed: sendsMaterial ? null : process,
                   ),
                 if (log.status == 'draft' && server)
-                  Press(t('capture.by_hand'), icon: Icons.edit_outlined, onPressed: () => site.work.write(id)),
+                  Press(
+                    t('capture.by_hand'),
+                    icon: Icons.edit_outlined,
+                    look: site.ai == 'none' ? Look.full : Look.plain,
+                    onPressed: () => site.work.write(id),
+                  ),
               ],
             ),
           ),

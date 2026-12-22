@@ -84,7 +84,8 @@ class Work {
     return log;
   }
 
-  /// Hands over what was captured. [into] is the log that gets more recordings and photos.
+  /// Hands over what was captured. [into] is the log that gets more recordings and photos. Then the AI makes a draft,
+  /// or with [write] the person types the log.
   String finish(
     String capture, {
     Project? project,
@@ -95,6 +96,7 @@ class Work {
     String note = '',
     bool carry = false,
     bool process = true,
+    bool write = false,
   }) {
     final log = into ?? capture;
     store.together(() {
@@ -106,6 +108,9 @@ class Work {
           if (note.trim().isNotEmpty) 'capture_notes': note.trim(),
           if (carry) 'carry_forward': true,
         }, id: capture);
+        if (write) {
+          store.add(log, 'write');
+        }
       } else if (note.trim().isNotEmpty) {
         store.add(log, 'note', body: {'text': note.trim()});
       }
@@ -116,7 +121,7 @@ class Work {
       for (final one in media.where((one) => one.ready)) {
         store.add(log, 'upload', target: one.id);
       }
-      if (process) {
+      if (process && !write) {
         store.add(log, 'process');
       }
       store.removeCapture(capture);
@@ -125,13 +130,16 @@ class Work {
     return log;
   }
 
+  /// What the person agreed to is said with it, because the service may change before this arrives.
+  void agree({required bool free}) => settings({'ai_consent': true, 'ai_consent_free': free});
+
   /// The permission may be given without a network. It is sent before the log.
   void settings(Json change) {
     store.together(() {
       store.setFact('settings_waiting', jsonEncode({...?store.jsonFact('settings_waiting'), ...change}));
       final me = store.jsonFact('me');
       if (me != null) {
-        (me['user'] as Json).addAll(change);
+        (me['user'] as Json).addAll({...change}..remove('ai_consent_free'));
         store.setFact('me', jsonEncode(me));
       }
     });

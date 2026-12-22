@@ -4,7 +4,7 @@ appId: ${APP_ID}
 - runFlow:
       when: { platform: Android }
       commands:
-          - setAirplaneMode: Disabled
+          - setAirplaneMode: disabled
 - launchApp: { stopApp: false }
 - extendedWaitUntil: { visible: '.*To be checked.*', timeout: 120000 }
 - tapOn: '.*To be checked.*'

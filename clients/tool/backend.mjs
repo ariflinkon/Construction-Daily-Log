@@ -26,6 +26,8 @@ const env = {
     CACHE_STORE: 'file',
     MAIL_MAILER: 'array',
     SITELOG_FAKE_AI: 'true',
+    // Not Starter, so that the tests also see the app without voice and photos for the AI.
+    SITELOG_AI_PLANS: 'trial,pro,business',
     SITELOG_DISK: 'local',
     GECKOX_URL: `http://${host}:${port + 1}`,
     GECKOX_TOOL_SECRET: 'e2e-secret',

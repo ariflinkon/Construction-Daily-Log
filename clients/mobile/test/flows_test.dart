@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sitelog/src/base.dart';
+import 'package:sitelog/src/capture.dart';
 import 'package:sitelog/src/log.dart';
 import 'package:sitelog/src/more.dart';
 import 'package:sitelog/src/report.dart';
@@ -114,6 +115,91 @@ void main() {
       prepare: (server, store) {
         user(server)['ai_consent'] = false;
         store!.setFact('me', jsonEncode(server.sample['me']));
+      },
+    );
+  });
+
+  group('the AI', () {
+    const page = CaptureScreen();
+    Future<void> note(App app, String text) async {
+      if (find.text('Green House Building (P01)').evaluate().isNotEmpty) {
+        await app.tap(find.text('Green House Building (P01)'));
+        await app.tap(find.text('Mirpur garment shed (MGS)').last);
+      }
+      if (text.isNotEmpty) {
+        await app.tester.enterText(find.byType(TextField).last, text);
+        await app.settle();
+      }
+    }
+
+    List<String> sent(App app) {
+      final log = app.store.lines().firstWhere((one) => one.project.code == 'MGS');
+      return [for (final one in app.store.changes(log.id)) one.kind];
+    }
+
+    check(
+      'reads only the note with a free key, after saying who may read it',
+      (app) async {
+        await show(app, page);
+        expect(find.byIcon(Icons.mic), findsNothing);
+        await note(app, '');
+        expect(find.text(app.t('capture.empty_note')), findsOneWidget);
+        await note(app, 'Rods arrive tomorrow');
+        await app.tap(app.t('capture.finish_note'));
+        expect(find.text(app.t('consent.free')), findsOneWidget);
+        expect(find.text(app.t('consent.what')), findsNothing);
+        await app.tap(app.t('consent.agree'));
+        await app.tap(app.t('consent.go_on'));
+        expect(sent(app), ['create', 'process']);
+        // The server is told which of the two texts was read.
+        expect(app.store.jsonFact('settings_waiting'), {'ai_consent': true, 'ai_consent_free': true});
+      },
+      prepare: (server, store) {
+        allow(server, store!, 'text', free: true);
+        server.off = true;
+      },
+    );
+
+    check(
+      'is not offered for photos alone when it only reads notes',
+      (app) async {
+        await show(app, page);
+        await note(app, '');
+        app.phone.pictures = [
+          File('${app.phone.root.path}/camera.jpg')
+            ..writeAsBytesSync(File('../core/test/picture.jpg').readAsBytesSync()),
+        ];
+        await app.tap(app.t('capture.camera'));
+        expect(find.text(app.t('capture.finish_note')), findsNothing);
+        await app.tap(app.t('capture.by_hand'));
+        expect(sent(app), ['create', 'write', 'upload']);
+      },
+      prepare: (server, store) {
+        allow(server, store!, 'text');
+        server.off = true;
+      },
+    );
+
+    check(
+      'is not mentioned where it is off, and the note becomes the summary',
+      (app) async {
+        final word = find.textContaining(RegExp(r'\bAI\b'));
+        await show(app, page);
+        await note(app, 'Rods arrive tomorrow');
+        expect(find.byIcon(Icons.mic), findsNothing);
+        expect(word, findsNothing);
+        await app.tap(app.t('capture.by_hand'));
+        expect(sent(app), ['create', 'write']);
+        final log = app.store.lines().firstWhere((one) => one.project.code == 'MGS');
+        expect(app.store.log(log.id)!.status, 'review');
+        expect(app.store.log(log.id)!.json['summary_${app.store.log(log.id)!.language}'], 'Rods arrive tomorrow');
+        expect(word, findsNothing);
+        await show(app, const SettingsScreen());
+        expect(word, findsNothing);
+      },
+      prepare: (server, store) {
+        allow(server, store!, 'none');
+        server.off = true;
       },
     );
   });

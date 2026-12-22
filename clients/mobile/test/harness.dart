@@ -210,6 +210,14 @@ class FakeServer extends http.BaseClient {
       http.StreamedResponse(Stream.value(utf8.encode(jsonEncode(body))), status);
 }
 
+/// What the AI may do for this company, here and on the server.
+void allow(FakeServer server, Store store, String ai, {bool free = false, bool agreed = false}) {
+  final me = server.sample['me'] as Json;
+  (me['access'] as Json).addAll({'ai': ai, 'ai_free': free});
+  (me['user'] as Json)['ai_consent'] = agreed;
+  store.setFact('me', jsonEncode(me));
+}
+
 class App {
   App._(this.tester, this.site, this.phone, this.server);
 

@@ -79,14 +79,16 @@ class _ProjectFormState extends State<ProjectForm> {
         Field('location', t('projects.location'), optional: true, max: 400),
         Field('starts_on', t('projects.starts'), kind: Kind.date, optional: true),
         Field('ends_on', t('projects.ends'), kind: Kind.date, optional: true),
-        Field(
-          'glossary_terms',
-          t('projects.words'),
-          kind: Kind.area,
-          optional: true,
-          max: 5000,
-          hint: t('projects.words_hint'),
-        ),
+        // For the AI that hears recordings.
+        if (site.hears)
+          Field(
+            'glossary_terms',
+            t('projects.words'),
+            kind: Kind.area,
+            optional: true,
+            max: 5000,
+            hint: t('projects.words_hint'),
+          ),
       ],
       below: project == null
           ? null
@@ -115,10 +117,11 @@ class _ProjectFormState extends State<ProjectForm> {
       onSend: (values) async {
         final body = {
           ...values,
-          'glossary_terms': [
-            for (final word in ((values['glossary_terms'] as String?) ?? '').split(RegExp('[,\n،]')))
-              if (word.trim().isNotEmpty) word.trim(),
-          ],
+          if (site.hears)
+            'glossary_terms': [
+              for (final word in ((values['glossary_terms'] as String?) ?? '').split(RegExp('[,\n،]')))
+                if (word.trim().isNotEmpty) word.trim(),
+            ],
         };
         final saved = project == null
             ? await site.client.createProject(body, key: _key)

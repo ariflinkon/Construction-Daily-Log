@@ -64,6 +64,38 @@ void main() {
     expect(Directory('${phone.folder.path}/media').listSync(), isEmpty);
   });
 
+  test('a package without the voice AI has its note read, or typed by hand', () async {
+    final who = person();
+    (who['access'] as Json)['plan'] = 'starter';
+    final phone = await Phone.signIn(who);
+    expect(phone.store.me!.access.ai, 'text');
+    phone.work.agree(free: false);
+    final read = phone.work.finish(
+      phone.capture(),
+      project: phone.project,
+      date: today,
+      note: 'আজ ৫টি কলামের শাটারিং হয়েছে।',
+    );
+    await phone.until(() => phone.store.changes().isEmpty && phone.log(read).status == 'review');
+    expect(phone.log(read).processCount, 1);
+    final typed = phone.work.finish(
+      phone.capture(photos: 1),
+      project: phone.project,
+      date: today,
+      shift: 'night',
+      language: 'bn',
+      note: 'রাতে কিউরিং চলেছে।',
+      write: true,
+    );
+    // Without waiting it looks as it will on the server.
+    final here = phone.log(typed);
+    await phone.until(() => phone.store.changes().isEmpty);
+    final there = phone.log(typed);
+    expect((here.status, here.summaryBn), ('review', 'রাতে কিউরিং চলেছে।'));
+    expect((there.status, there.summaryBn, there.processCount), ('review', 'রাতে কিউরিং চলেছে।', 0));
+    expect(there.photos, hasLength(1));
+  });
+
   test('lost answers make nothing twice', () async {
     final phone = await Phone.signIn();
     phone.air.loses = 0.3;

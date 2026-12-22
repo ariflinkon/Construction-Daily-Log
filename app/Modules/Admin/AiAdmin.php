@@ -6,6 +6,7 @@ use App\Models\AiRun;
 use App\Models\Announcement;
 use App\Models\Company;
 use App\Modules\Ai\AiFailure;
+use App\Modules\Ai\Allowance;
 use App\Modules\Ai\Drivers\Soniox;
 use App\Modules\Ai\Engine;
 use App\Modules\Ai\Pipeline;
@@ -19,7 +20,7 @@ use Throwable;
 /** The AI log and the settings of the tool. Keys are never shown, only whether they are there. */
 final class AiAdmin
 {
-    public function __construct(private Tenant $tenant, private Settings $settings, private Engine $engine) {}
+    public function __construct(private Tenant $tenant, private Settings $settings, private Engine $engine, private Allowance $allowance) {}
 
     /**
      * @param  array{search?: string|null, status?: string|null, step?: string|null, page: int, per_page: int}  $filter
@@ -51,8 +52,8 @@ final class AiAdmin
 
         return [
             'settings' => $this->settings->all(),
-            'providers' => array_map(fn (string $name): array => ['key' => $this->engine->hasKey($name) ? 'set' : 'missing', 'steps' => Engine::DRIVERS[$name]['steps']], array_combine($names = ['gemini', 'soniox'], $names)),
-            'obstacle' => $this->engine->obstacle(),
+            'providers' => array_map(fn (string $name): array => ['key' => $this->engine->hasKey($name) ? 'set' : ($this->engine->free() && $name === 'gemini' ? 'free' : 'missing'), 'steps' => Engine::DRIVERS[$name]['steps']], array_combine($names = ['gemini', 'soniox'], $names)),
+            'obstacle' => $this->engine->obstacle(), 'ai_state' => $this->allowance->state(), 'free' => $this->engine->free(),
             'announcement' => $notice === null ? null : ['text_bn' => $notice->text_bn, 'text_en' => $notice->text_en, 'ends_at' => Resources::time($notice->ends_at)],
         ];
     }

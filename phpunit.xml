@@ -35,6 +35,7 @@
         <env name="SESSION_DRIVER" value="array"/>
         <env name="APP_KEY" value="base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="/>
         <env name="SITELOG_FAKE_AI" value="true"/>
+        <env name="SITELOG_AI_PLANS" value="trial,starter,pro,business"/>
         <env name="GECKOX_TOOL_SECRET" value="test-secret"/>
         <env name="GECKOX_URL" value="https://geckox.test"/>
         <env name="SITELOG_DISK" value="local"/>

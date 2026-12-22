@@ -41,6 +41,15 @@ class Site extends ChangeNotifier with WidgetsBindingObserver {
   Recorder get recorder => _recorder!;
   Work get work => Work(store, engine);
 
+  /// What the AI may do for this company: "full", "text" (only read a typed note) or "none".
+  String get ai => me?.access.ai ?? 'none';
+
+  /// Recordings are of use only when the AI hears them.
+  bool get hears => ai == 'full';
+
+  /// Is there something that the AI can read?
+  bool reads({required bool media, required bool note}) => hears ? media || note : ai == 'text' && note;
+
   // ---- what the person chose
 
   Json _choices = {};

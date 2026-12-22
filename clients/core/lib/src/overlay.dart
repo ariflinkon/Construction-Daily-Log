@@ -154,6 +154,11 @@ void _apply(Json log, Change change, Me? me) {
       log['capture_notes'] = [?log['capture_notes'], body['text']].join('\n');
     case 'write':
       log['status'] = 'review';
+      // As the server does: the typed note is the summary until there is a better one.
+      final note = (log['capture_notes'] as String? ?? '').trim();
+      if (log['summary_bn'] == null && log['summary_en'] == null && note.isNotEmpty && note.length <= 3000) {
+        log['summary_${log['language']}'] = note;
+      }
     case 'submit' || 'approve' || 'reopen' || 'return':
       log['status'] = change.leadsTo;
       switch (change.kind) {

@@ -26,6 +26,12 @@ final class Gemini implements LogExtractor, PhotoReader, ReportTranslator, Speec
         return filled(config('sitelog.ai.gemini_key')) && (! app()->isProduction() || config('sitelog.ai.gemini_paid'));
     }
 
+    /** A free key may be used for the typed note, after the person agreed to it (Allowance::agreed). */
+    public static function allows(Step $step): bool
+    {
+        return self::ready() || ($step->name === 'extract' && filled(config('sitelog.ai.gemini_key')));
+    }
+
     public function transcribe(Step $step, string $bytes, string $mime, int $milliseconds, array $hints): Answer
     {
         return $this->ask($step, Prompts::transcribe($hints), [['inlineData' => ['mimeType' => $mime === 'audio/mpeg' ? 'audio/mp3' : $mime, 'data' => base64_encode($bytes)]]], Schemas::transcribe(), $milliseconds / 1000);
@@ -64,7 +70,7 @@ final class Gemini implements LogExtractor, PhotoReader, ReportTranslator, Speec
      */
     private function ask(Step $step, string $system, array $parts, array $schema, float $seconds = 0): Answer
     {
-        if (! self::ready()) {
+        if (! self::allows($step)) {
             throw new AiFailure('KEY');
         }
         try {

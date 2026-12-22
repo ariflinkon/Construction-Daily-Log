@@ -53,7 +53,10 @@ class AccessNotices extends StatelessWidget {
         else if (access?.state == 'grace' && access!.graceUntil != null)
           Notice(t('app.grace', {'date': t.date(access.graceUntil!)}), tone: Tone.gap)
         else ...[
-          for (final (name, one) in [('ai_logs', usage?.aiLogs), ('voice_minutes', usage?.voiceMinutes)])
+          for (final (name, one) in [
+            if (site.ai != 'none') ('ai_logs', usage?.aiLogs),
+            if (site.hears) ('voice_minutes', usage?.voiceMinutes),
+          ])
             if (one != null && (one.warn || one.full))
               Notice(
                 t(one.full ? 'app.usage_full' : 'app.usage_warn', {

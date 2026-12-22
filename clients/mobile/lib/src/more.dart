@@ -470,8 +470,8 @@ class SettingsScreen extends StatelessWidget {
             children: [
               Facts([
                 for (final (name, one) in [
-                  ('ai_logs', usage.aiLogs),
-                  ('voice_minutes', usage.voiceMinutes),
+                  if (site.ai != 'none') ('ai_logs', usage.aiLogs),
+                  if (site.hears) ('voice_minutes', usage.voiceMinutes),
                   ('storage_mb', usage.storageMb),
                   ('projects', usage.projects),
                   ('users', usage.users),
@@ -486,31 +486,32 @@ class SettingsScreen extends StatelessWidget {
             ],
           ),
         ),
-        Section(
-          title: t('settings.ai'),
-          note: t('consent.what'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
-            children: [
-              Text(
-                t(me.user.aiConsent ? 'settings.ai_given' : 'settings.ai_not_given'),
-                style: const TextStyle(fontWeight: FontWeight.w500),
-              ),
-              if (me.user.aiConsent)
-                Press(t('settings.ai_stop'), onPressed: () => site.work.settings({'ai_consent': false}))
-              else
-                Press(
-                  t('consent.agree'),
-                  onPressed: () async {
-                    if (await askConsent(context)) {
-                      site.work.settings({'ai_consent': true});
-                    }
-                  },
+        if (site.ai != 'none' || me.user.aiConsent)
+          Section(
+            title: t('settings.ai'),
+            note: t(me.access.aiFree ? 'consent.free' : 'consent.what'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8,
+              children: [
+                Text(
+                  t(me.user.aiConsent ? 'settings.ai_given' : 'settings.ai_not_given'),
+                  style: const TextStyle(fontWeight: FontWeight.w500),
                 ),
-            ],
+                if (me.user.aiConsent)
+                  Press(t('settings.ai_stop'), onPressed: () => site.work.settings({'ai_consent': false}))
+                else
+                  Press(
+                    t('consent.agree'),
+                    onPressed: () async {
+                      if (await askConsent(context)) {
+                        site.work.agree(free: me.access.aiFree);
+                      }
+                    },
+                  ),
+              ],
+            ),
           ),
-        ),
         Section(
           title: t('settings.help'),
           child: Sheet(

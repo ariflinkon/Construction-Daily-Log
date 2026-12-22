@@ -18,6 +18,7 @@ use App\Models\Signatory;
 use App\Models\Upload;
 use App\Models\User;
 use App\Models\VoiceNote;
+use App\Modules\Ai\Allowance;
 use App\Modules\Ai\Progress;
 use App\Modules\Logs\Sections;
 use Carbon\CarbonInterface;
@@ -38,7 +39,7 @@ final class Resources
     /** @return array<string, mixed> */
     public static function user(User $user): array
     {
-        return ['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'locale' => $user->locale, 'digits' => $user->digits, 'ai_consent' => $user->ai_consent_at !== null, 'delete_requested_at' => self::time($user->delete_requested_at)];
+        return ['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'locale' => $user->locale, 'digits' => $user->digits, 'ai_consent' => app(Allowance::class)->agreed($user), 'delete_requested_at' => self::time($user->delete_requested_at)];
     }
 
     /** @return array<string, mixed> */

@@ -3,6 +3,7 @@
 namespace App\Modules\System;
 
 use App\Modules\Admin\Overview;
+use App\Modules\Ai\Allowance;
 use App\Modules\Ai\Engine;
 use App\Modules\Reports\Pdf;
 use App\Modules\Site\MainSite;
@@ -18,7 +19,7 @@ use Throwable;
 /** What must work before a customer comes in. Writes one small file and removes it, and makes one backup, which stays. */
 final class Smoke
 {
-    public function __construct(private MainSite $site, private Files $files, private Engine $engine, private Settings $settings, private Pdf $pdf, private Backup $backup) {}
+    public function __construct(private MainSite $site, private Files $files, private Engine $engine, private Allowance $allowance, private Settings $settings, private Pdf $pdf, private Backup $backup) {}
 
     public function run(Command $console, bool $live): int
     {
@@ -86,11 +87,16 @@ final class Smoke
                 return ($this->site->access(0)['exists'] ?? false) ? 'answers' : 'answers, the secret fits';
             },
             'ai' => function () use ($must, $live): string {
-                $must(($why = $this->engine->obstacle()) === null, "The AI cannot work: $why.");
-                if (! $live) {
-                    return 'ready, not asked (use --live)';
+                $state = $this->allowance->state();
+                if ($this->settings->get('ai_plans') === [] && $state !== 'text') {
+                    return "off, and no package uses it ($state)";
                 }
-                $step = $this->engine->step('translate');
+                $must($this->settings->get('ai_plans') === [] || $state === 'on', 'The voice and photo AI cannot work: '.($this->engine->obstacle() ?? '').'.');
+                if (! $live) {
+                    return ($state === 'on' ? 'ready' : 'ready for typed notes only').', not asked (use --live)';
+                }
+                // The only step a free key may do.
+                $step = $this->engine->step($state === 'on' ? 'translate' : 'extract');
                 $answer = $this->engine->translator($step)->translate($step, ['a' => 'আজকে ছাদ ঢালাই হয়েছে।'], 'en', []);
 
                 return 'answered: '.($answer->data['texts'][0]['text'] ?? '?').', $'.$this->engine->cost($step->model, $answer);

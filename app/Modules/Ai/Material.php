@@ -19,9 +19,14 @@ final readonly class Material
      */
     public function __construct(public string $language, public string $date, public array $voices, public ?string $note, public array $photos, public array $terms) {}
 
-    public static function of(DailyLog $log): self
+    /** @param bool $noteOnly leaves out everything but the typed note, for a provider that may keep what it reads */
+    public static function of(DailyLog $log, bool $noteOnly = false): self
     {
         $voices = $photos = [];
+        $typed = blank($log->capture_notes) ? null : trim($log->capture_notes);
+        if ($noteOnly) {
+            return new self($log->language, $log->log_date->toDateString(), [], $typed, [], []);
+        }
         foreach ($log->voiceNotes()->get()->values() as $n => $note) {
             /** @var VoiceNote $note */
             if (filled($note->transcript)) {
@@ -33,7 +38,7 @@ final readonly class Material
             $photos['P'.($n + 1)] = ['id' => $photo->id, 'caption' => ($log->language === 'bn' ? $photo->caption_bn : $photo->caption_en) ?? $photo->caption_bn ?? $photo->caption_en, 'category' => $photo->category];
         }
 
-        return new self($log->language, $log->log_date->toDateString(), $voices, blank($log->capture_notes) ? null : trim($log->capture_notes), $photos, $log->project->glossary_terms ?? []);
+        return new self($log->language, $log->log_date->toDateString(), $voices, $typed, $photos, $log->project->glossary_terms ?? []);
     }
 
     public function empty(): bool

@@ -4,8 +4,8 @@ appId: ${APP_ID}
 - runFlow:
       when: { platform: Android }
       commands:
-          - setAirplaneMode: Enabled
-- tapOn: "Record today's log"
+          - setAirplaneMode: enabled
+- tapOn: "Make today's log"
 - tapOn: { text: 'Record', index: 0 }
 - extendedWaitUntil: { visible: 'The microphone is needed', timeout: 10000 }
 - tapOn: 'Go on'

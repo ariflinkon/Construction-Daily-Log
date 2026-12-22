@@ -478,7 +478,15 @@ class _WordsForm extends StatelessWidget {
     return FormPage(
       title: t('voice.edit'),
       values: {'transcript': voice.transcript},
-      fields: [Field('transcript', t('voice.words'), kind: Kind.area, max: 20000, hint: t('voice.edit_hint'))],
+      fields: [
+        Field(
+          'transcript',
+          t('voice.words'),
+          kind: Kind.area,
+          max: 20000,
+          hint: Site.read(context).hears ? t('voice.edit_hint') : null,
+        ),
+      ],
       below: (context, close) => Align(
         alignment: AlignmentDirectional.centerStart,
         child: Press(

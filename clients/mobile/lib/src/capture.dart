@@ -138,12 +138,12 @@ class _CaptureScreenState extends State<CaptureScreen> {
     }
     final agreed = await askConsent(context);
     if (agreed) {
-      _site.work.settings({'ai_consent': true});
+      _site.work.agree(free: _site.me!.access.aiFree);
     }
     return agreed;
   }
 
-  Future<void> _finish({String? into, bool process = true}) async {
+  Future<void> _finish({String? into, bool process = false, bool write = false}) async {
     await _site.recorder.stop();
     await _keeping.catchError((Object _) {});
     if (!mounted || process && !await _agreed() || !mounted) {
@@ -159,6 +159,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
       note: _note.text,
       carry: _draft['carry'] == true,
       process: process,
+      write: write,
     );
     if (widget.into != null) {
       Navigator.pop(context);
@@ -184,7 +185,8 @@ class _CaptureScreenState extends State<CaptureScreen> {
     final site = Site.of(context), t = context.t, store = site.store;
     final more = widget.into != null;
     final media = store.media(_id);
-    final empty = media.isEmpty && _note.text.trim().isEmpty;
+    final noted = _note.text.trim().isNotEmpty;
+    final empty = media.isEmpty && !noted;
     final project = _draft['project'] as String, date = _draft['date'] as String;
     final there = more
         ? null
@@ -195,6 +197,26 @@ class _CaptureScreenState extends State<CaptureScreen> {
       builder: (context, _) {
         final recorder = site.recorder;
         final mine = recorder.busy && recorder.capture == _id;
+        final note = Section(
+          child: Labelled(
+            '${t('capture.note')} (${t('common.optional')})',
+            TextField(
+              controller: _note,
+              minLines: 3,
+              maxLines: 10,
+              maxLength: 5000,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                hintText: t('capture.note_hint'),
+                hintMaxLines: 4,
+                counterText: '',
+                helperText: site.hears ? null : t('capture.note_speak'),
+                helperMaxLines: 4,
+              ),
+              onChanged: (text) => _change({'note': text}),
+            ),
+          ),
+        );
         return PopScope(
           onPopInvokedWithResult: (popped, _) {
             if (popped) {
@@ -206,22 +228,31 @@ class _CaptureScreenState extends State<CaptureScreen> {
             }
           },
           child: Screen(
-            title: t(more ? 'log.add_media' : 'today.new_log'),
-            bottom: _Finish(
-              empty: empty,
-              label: t(
-                more
-                    ? 'log.send_media'
-                    : there == null
-                    ? 'capture.finish'
-                    : 'outbox.add_to_existing',
-              ),
-              note: more ? null : t('capture.what_next', {'date': t.day(date)}),
-              onFinish: (empty && !mine) || (there != null && !open)
-                  ? null
-                  : () => _finish(into: widget.into ?? there?.id, process: !more),
-              onByHand: more || there != null || !empty || mine ? null : _byHand,
+            title: t(
+              !more
+                  ? 'today.new_log'
+                  : site.hears
+                  ? 'log.add_media'
+                  : 'log.add_photos',
             ),
+            bottom: more || there != null
+                ? Press(
+                    t(more ? 'log.send_media' : 'outbox.add_to_existing'),
+                    look: Look.full,
+                    onPressed: (empty && !mine) || (there != null && !open)
+                        ? null
+                        : () => _finish(
+                            into: widget.into ?? there!.id,
+                            process: !more && site.reads(media: media.isNotEmpty || mine, note: noted),
+                          ),
+                  )
+                : _Finish(
+                    ai: site.ai,
+                    ready: site.reads(media: media.isNotEmpty || mine, note: noted),
+                    next: t('capture.what_next', {'date': t.day(date)}),
+                    onFinish: () => _finish(process: true),
+                    onByHand: site.hears && (!empty || mine) ? null : () => empty ? _byHand() : _finish(write: true),
+                  ),
             children: [
               if (!more) ...[
                 Labelled(
@@ -258,7 +289,8 @@ class _CaptureScreenState extends State<CaptureScreen> {
                     onCarry: (carry) => _change({'carry': carry}),
                   ),
               ],
-              RecordPad(recorder: recorder, mine: mine, onRecord: _record),
+              if (!site.hears) note,
+              if (site.hears || mine) RecordPad(recorder: recorder, mine: mine, onRecord: _record),
               if (media.any((one) => one.kind == 'voice' && one.ready))
                 Section(
                   title: t('capture.voice'),
@@ -276,20 +308,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
                 onCamera: () => _photos(site.phone.takePhoto),
                 onGallery: (limit) => _photos(() => site.phone.choosePhotos(limit)),
               ),
-              Section(
-                child: Labelled(
-                  '${t('capture.note')} (${t('common.optional')})',
-                  TextField(
-                    controller: _note,
-                    minLines: 3,
-                    maxLines: 10,
-                    maxLength: 5000,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(hintText: t('capture.note_hint'), hintMaxLines: 4, counterText: ''),
-                    onChanged: (text) => _change({'note': text}),
-                  ),
-                ),
-              ),
+              if (site.hears) note,
               if (!empty) Text(t('capture.kept'), style: TextStyle(color: context.tones.good)),
             ],
           ),
@@ -299,39 +318,46 @@ class _CaptureScreenState extends State<CaptureScreen> {
   }
 }
 
+/// How a new log goes on: the AI makes a draft, or the person types it.
 class _Finish extends StatelessWidget {
   const _Finish({
-    required this.empty,
-    required this.label,
-    required this.note,
+    required this.ai,
+    required this.ready,
+    required this.next,
     required this.onFinish,
     required this.onByHand,
   });
 
-  final bool empty;
-  final String label;
-  final String? note;
-  final VoidCallback? onFinish, onByHand;
+  final String ai;
+
+  /// There is something that the AI can read.
+  final bool ready;
+  final String next;
+  final VoidCallback onFinish;
+  final VoidCallback? onByHand;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 6,
-    children: [
-      if (onByHand == null) ...[
-        Press(label, look: Look.full, onPressed: onFinish),
-        if (note != null) Text(note!, textAlign: TextAlign.center, style: context.styles.bodySmall),
-      ] else ...[
-        Text(
-          context.t('capture.empty'),
-          textAlign: TextAlign.center,
-          style: TextStyle(color: context.tones.soft),
-        ),
-        Press(context.t('capture.by_hand'), look: Look.quiet, onPressed: onByHand),
+  Widget build(BuildContext context) {
+    final t = context.t;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: [
+        if (ai != 'none' && ready) ...[
+          Press(t(ai == 'full' ? 'capture.finish' : 'capture.finish_note'), look: Look.full, onPressed: onFinish),
+          Text(next, textAlign: TextAlign.center, style: context.styles.bodySmall),
+        ] else if (ai != 'none')
+          Text(
+            t(ai == 'full' ? 'capture.empty' : 'capture.empty_note'),
+            textAlign: TextAlign.center,
+            style: TextStyle(color: context.tones.soft),
+          ),
+        if (onByHand != null)
+          Press(t('capture.by_hand'), look: ai == 'none' ? Look.full : Look.quiet, onPressed: onByHand),
       ],
-    ],
-  );
+    );
+  }
 }
 
 /// The big button, and while it records: how long, how loud, and that it works.
@@ -723,8 +749,9 @@ class _Yesterday extends StatelessWidget {
   }
 }
 
-/// Asked once, before the first recording or photo goes to the AI service.
+/// Asked once, before the first recording, photo or note goes to the AI service.
 Future<bool> askConsent(BuildContext context) async {
+  final free = Site.read(context).me?.access.aiFree ?? false;
   var agreed = false;
   return await showDialog<bool>(
         context: context,
@@ -738,7 +765,7 @@ Future<bool> askConsent(BuildContext context) async {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 12,
                 children: [
-                  Text(t('consent.what')),
+                  Text(t(free ? 'consent.free' : 'consent.what')),
                   Text(t('consent.promise')),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,

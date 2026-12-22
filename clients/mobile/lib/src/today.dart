@@ -45,7 +45,7 @@ class TodayScreen extends StatelessWidget {
                   t('today.new_log'),
                   look: Look.full,
                   big: true,
-                  icon: Icons.mic,
+                  icon: site.hears ? Icons.mic : Icons.edit_note,
                   onPressed: () => go(context, const CaptureScreen()),
                 ),
                 Press(t('today.no_work'), onPressed: () => go(context, const NoWorkForm())),

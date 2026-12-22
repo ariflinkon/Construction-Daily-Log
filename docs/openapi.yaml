@@ -208,6 +208,11 @@ paths:
                                     locale: { type: string, enum: [bn, en] },
                                     digits: { type: string, enum: [bn, en] },
                                     ai_consent: { type: boolean },
+                                    ai_consent_free:
+                                        {
+                                            type: boolean,
+                                            description: 'Which text the person agreed to: the one for the free service (ai_free) or the usual one. An app that sends the permission later says it. Without it, the service in use now.',
+                                        },
                                 }
             responses:
                 '200':
@@ -2242,6 +2247,8 @@ components:
                     platforms,
                     summary_reports,
                     hide_geckox_mark,
+                    ai,
+                    ai_free,
                     usage,
                     photos_per_log,
                     resets_at,
@@ -2256,6 +2263,13 @@ components:
                 platforms: { type: array, items: { type: string, enum: [web, android, ios, windows, macos] } }
                 summary_reports: { type: boolean }
                 hide_geckox_mark: { type: boolean }
+                ai:
+                    type: string
+                    enum: [full, text, none]
+                    description: 'What the AI may do for this company now. full: voice, photos and notes. text: a draft from the typed note only, so do not offer recording. none: logs are written by hand.'
+                ai_free:
+                    type: boolean
+                    description: 'True while the AI runs on a free service, which may use and read the typed note. Say so before asking for ai_consent.'
                 usage:
                     type: object
                     additionalProperties: false

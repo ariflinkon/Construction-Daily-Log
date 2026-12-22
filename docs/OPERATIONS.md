@@ -58,7 +58,8 @@ It checks the whole file first and asks before it replaces anything. People must
 | What you see | What to do |
 |---|---|
 | "Cron has not run" | hPanel → Advanced → Cron Jobs: the line above must be there |
-| AI is OFF (key) | `GEMINI_API_KEY` is empty, or `GEMINI_PAID_TIER` is not `true`. Turn billing on for the key first: on the free tier Google may use the data, so the app refuses. After changing `.env`: `php artisan config:cache` |
+| AI is OFF (key) | `GEMINI_API_KEY` is empty. With a free key only typed notes become drafts. Voice and photos need a key with billing on and then `GEMINI_PAID_TIER=true`; never write `true` for a free key, because Google may use and read what it gets there. After changing `.env`: `php artisan config:cache` |
+| Give a package the voice and photo AI | A paid key as above, then Admin → Site Log → Settings → "Packages with voice and photo AI". Write it in the package too: Admin → Catalog → Products |
 | AI is OFF (price) | Admin → Site Log → Settings → Model prices: the chosen model has no price |
 | Logs wait for the next day | Today's AI money is spent. It starts again at midnight, or raise the budget in Admin → Site Log → Settings. Nothing is lost |
 | A model was retired by Google | Admin → Site Log → Settings: write the new model name and its price, then "Test the connection" |

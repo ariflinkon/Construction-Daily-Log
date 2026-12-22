@@ -528,6 +528,8 @@ extension type const Access(Json json) {
   List<String> get platforms => [for (final one in json['platforms'] as List) one as String];
   bool get summaryReports => json['summary_reports'] as bool;
   bool get hideGeckoxMark => json['hide_geckox_mark'] as bool;
+  String get ai => json['ai'] as String;
+  bool get aiFree => json['ai_free'] as bool;
   AccessUsage get usage => AccessUsage(json['usage'] as Json);
   int? get photosPerLog => (json['photos_per_log'] as num?)?.toInt();
   String? get resetsAt => json['resets_at'] as String?;
