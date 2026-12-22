@@ -20,17 +20,15 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: apps-${{ github.ref }}
-  cancel-in-progress: true
-
 env:
   LARAVEL_BYPASS_ENV_CHECK: 1
   MAESTRO_CLI_NO_ANALYTICS: 1
 
+# Mac computers are rare and slow to get, so a run on one is not cut off by the next push.
 jobs:
   code:
     name: Code, pages, and the real backend
+    concurrency: { group: 'apps-code-${{ github.ref }}', cancel-in-progress: true }
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -50,6 +48,7 @@ jobs:
 
   android:
     name: Android APK and AAB
+    concurrency: { group: 'apps-android-${{ github.ref }}', cancel-in-progress: true }
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -131,6 +130,7 @@ jobs:
 
   emulator:
     name: Android emulator
+    concurrency: { group: 'apps-emulator-${{ github.ref }}', cancel-in-progress: true }
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -173,6 +173,7 @@ jobs:
 
   ios:
     name: iPhone build and simulator
+    concurrency: { group: 'apps-ios-${{ github.ref }}', cancel-in-progress: false }
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
