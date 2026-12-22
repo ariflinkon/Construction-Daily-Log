@@ -113,7 +113,11 @@ class Section extends StatelessWidget {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Semantics(header: true, child: Text(title!, style: context.styles.titleMedium)),
+                  child: Semantics(
+                    container: true,
+                    header: true,
+                    child: Text(title!, style: context.styles.titleMedium),
+                  ),
                 ),
               ),
               ?action,
@@ -124,7 +128,8 @@ class Section extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 10),
             child: Text(note!, style: TextStyle(color: context.tones.soft)),
           ),
-        child,
+        // A screen reader goes through what is here piece by piece, not all of it with the title.
+        Semantics(container: true, explicitChildNodes: child is Sheet, child: child),
       ],
     ),
   );
@@ -150,7 +155,10 @@ class Sheet extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (n, child) in children.indexed) ...[if (n > 0) const Divider(), child],
+          for (final (n, child) in children.indexed) ...[
+            if (n > 0) const Divider(),
+            Semantics(container: true, child: child),
+          ],
         ],
       ),
     ),

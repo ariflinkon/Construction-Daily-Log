@@ -108,8 +108,10 @@ class _Project extends StatelessWidget {
                 if (Site.of(context).writes)
                   Semantics(
                     label: '${t('today.start')}: $name',
+                    container: true,
                     excludeSemantics: true,
                     button: true,
+                    onTap: () => go(context, CaptureScreen(project: project.id)),
                     child: Press(
                       t('today.start'),
                       look: Look.quiet,
@@ -119,20 +121,24 @@ class _Project extends StatelessWidget {
               ],
             ),
           for (final log in logs)
-            InkWell(
-              onTap: () => go(context, LogScreen(log.id)),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Row(
-                  spacing: 10,
-                  children: [
-                    Text(
-                      log.number == 0 ? t.label('shifts', log.shift) : t('log.number', {'n': log.number}),
-                      style: TextStyle(color: context.tones.teal, fontWeight: FontWeight.w500),
-                    ),
-                    Flexible(child: Status(log.status)),
-                    if (log.waiting > 0) Unsent(log),
-                  ],
+            Semantics(
+              container: true,
+              button: true,
+              child: InkWell(
+                onTap: () => go(context, LogScreen(log.id)),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Row(
+                    spacing: 10,
+                    children: [
+                      Text(
+                        log.number == 0 ? t.label('shifts', log.shift) : t('log.number', {'n': log.number}),
+                        style: TextStyle(color: context.tones.teal, fontWeight: FontWeight.w500),
+                      ),
+                      Flexible(child: Status(log.status)),
+                      if (log.waiting > 0) Unsent(log),
+                    ],
+                  ),
                 ),
               ),
             ),

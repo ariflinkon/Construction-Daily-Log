@@ -142,8 +142,11 @@ class _Month extends StatelessWidget {
           : done
           ? (tones.goodWash, Icon(Icons.check, size: 14, color: tones.good))
           : (tones.gapWash, Icon(Icons.edit_outlined, size: 14, color: tones.gap));
+      final open = here.isEmpty ? null : () => here.length == 1 ? go(context, LogScreen(here.first.id)) : onDay(day);
       return Semantics(
+        container: true,
         button: here.isNotEmpty,
+        onTap: open,
         selected: chosen == day,
         label:
             '${t.date(day)}${here.isEmpty ? '' : ', ${here.map((log) => t.label('status', log.status)).toSet().join(', ')}'}',
@@ -162,7 +165,7 @@ class _Month extends StatelessWidget {
             ),
             child: InkWell(
               borderRadius: BorderRadius.circular(10),
-              onTap: here.isEmpty ? null : () => here.length == 1 ? go(context, LogScreen(here.first.id)) : onDay(day),
+              onTap: open,
               child: Center(
                 child: FittedBox(
                   child: Column(

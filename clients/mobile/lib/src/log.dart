@@ -362,8 +362,10 @@ class _Rows extends StatelessWidget {
               action: editable
                   ? Semantics(
                       label: '${t('log.add_row')}: ${t('sections.$section')}',
+                      container: true,
                       excludeSemantics: true,
                       button: true,
+                      onTap: () => add(section),
                       child: Press(t('log.add_row'), look: Look.quiet, icon: Icons.add, onPressed: () => add(section)),
                     )
                   : null,

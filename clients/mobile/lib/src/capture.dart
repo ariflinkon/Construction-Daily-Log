@@ -362,9 +362,12 @@ class RecordPad extends StatelessWidget {
           if (!mine) ...[
             Center(
               child: Semantics(
+                container: true,
                 button: true,
+                enabled: !recorder.busy,
                 label: t('capture.record'),
                 excludeSemantics: true,
+                onTap: recorder.busy ? null : onRecord,
                 child: SizedBox.square(
                   dimension: 112,
                   child: FilledButton(
@@ -381,7 +384,9 @@ class RecordPad extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            Text(t('capture.record'), textAlign: TextAlign.center, style: context.styles.titleSmall),
+            ExcludeSemantics(
+              child: Text(t('capture.record'), textAlign: TextAlign.center, style: context.styles.titleSmall),
+            ),
             const SizedBox(height: 4),
             Text(
               t('capture.say'),
