@@ -1,0 +1,38 @@
+# Records with the screen off and without a network, and is ended before it is sent.
+appId: ${APP_ID}
+---
+- runFlow:
+      when: { platform: Android }
+      commands:
+          - setAirplaneMode: Enabled
+- tapOn: "Record today's log"
+- tapOn: { text: 'Record', index: 0 }
+- extendedWaitUntil: { visible: 'The microphone is needed', timeout: 10000 }
+- tapOn: 'Go on'
+# The question of the system.
+- extendedWaitUntil: { visible: '(While using the app|Allow|OK)', timeout: 15000 }
+- tapOn: '(While using the app|Allow|OK)'
+- extendedWaitUntil: { visible: 'Recording', timeout: 15000 }
+- takeScreenshot: ${SHOTS}/4-recording
+- runFlow:
+      when: { platform: Android }
+      commands:
+          - pressKey: Lock
+          - extendedWaitUntil: { visible: 'never there', timeout: 6000, optional: true }
+          - pressKey: Power
+- extendedWaitUntil: { visible: '0:(0[6-9]|[1-5][0-9]).*', timeout: 30000 }
+- tapOn: 'Stop'
+- extendedWaitUntil: { visible: 'Voice note 1.*', timeout: 15000 }
+- killApp
+- launchApp: { stopApp: false }
+- extendedWaitUntil: { visible: 'Not finished: 1 recordings, 0 photos.*', timeout: 30000 }
+- takeScreenshot: ${SHOTS}/5-kept
+- tapOn: 'Not finished: 1 recordings, 0 photos.*'
+- extendedWaitUntil: { visible: 'Voice note 1.*', timeout: 15000 }
+- tapOn: 'Make the log'
+- extendedWaitUntil: { visible: 'Let the AI read it.*', timeout: 10000 }
+- tapOn: 'I agree'
+- tapOn: 'Go on'
+- extendedWaitUntil: { visible: 'It is sent by itself when there is internet.*', timeout: 15000 }
+- takeScreenshot: ${SHOTS}/6-waiting
+- killApp

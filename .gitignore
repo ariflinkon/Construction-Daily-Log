@@ -56,3 +56,4 @@ yarn-error.log
 /database/*.sqlite*
 /storage/app/
 /storage/stack/
+/storage/app-shots

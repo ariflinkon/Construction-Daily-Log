@@ -37,6 +37,11 @@ createServer(async (request, response) => {
             return json({}, 401);
         }
         const asked = accounts.get(JSON.parse(body || '{}').user);
+        // A test may name an answer of its own, such as {"devices": [422, {...}]} or {"releases": [200, {...}]}.
+        const own = (asked ?? current)?.answers?.[url.pathname.split('/').pop()];
+        if (own) {
+            return json(own[1], own[0]);
+        }
 
         return json({ ok: true, exists: true, ...(asked ?? current) });
     }

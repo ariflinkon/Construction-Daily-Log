@@ -1,0 +1,32 @@
+# Somebody who never used Site Log: signs in through the browser, names the company there, and comes back into the app.
+appId: ${APP_ID}
+---
+- launchApp:
+      clearState: true
+      clearKeychain: true
+      permissions: { all: unset }
+- extendedWaitUntil: { visible: 'English', timeout: 60000 }
+- tapOn: 'English'
+- tapOn: 'Sign in'
+# The iPhone asks whether the app may open the page.
+- runFlow:
+      when: { platform: iOS }
+      commands:
+          - extendedWaitUntil: { visible: 'Continue', timeout: 20000 }
+          - tapOn: 'Continue'
+- extendedWaitUntil: { visible: 'Company, or your own name.*', timeout: 60000 }
+- takeScreenshot: ${SHOTS}/1-start
+- tapOn: { below: 'Company, or your own name.*', index: 0 }
+- inputText: 'Nirman Traders'
+- hideKeyboard
+- tapOn: { below: 'Name of your first project.*', index: 0 }
+- inputText: 'Green House Building'
+- hideKeyboard
+- scrollUntilVisible: { element: 'Start', centerElement: true }
+- tapOn: { text: 'Start', index: 0 }
+- extendedWaitUntil: { visible: 'Yes, sign in', timeout: 30000 }
+- takeScreenshot: ${SHOTS}/2-allow
+- tapOn: 'Yes, sign in'
+- extendedWaitUntil: { visible: "Record today's log", timeout: 60000 }
+- extendedWaitUntil: { visible: 'Green House Building.*', timeout: 30000 }
+- takeScreenshot: ${SHOTS}/3-today

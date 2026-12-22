@@ -43,10 +43,12 @@ export default {
     'app.sign_out_anyway': 'Sign out anyway',
     'app.sign_out_lose': 'Delete them and sign out',
     'app.sign_out_offline': 'The server could not be told',
-    'app.sign_out_offline_text': 'If you sign out now, this phone still counts in your plan until the owner removes it on the website. It is better to try again with internet.',
+    'app.sign_out_offline_text':
+        'If you sign out now, this phone still counts in your plan until the owner removes it on the website. It is better to try again with internet.',
     'app.sign_out_sure': 'Sign out?',
     'app.sign_out_text': 'The logs and photos kept on this phone are deleted. They come back from the server when you sign in again.',
-    'app.sign_out_unsent': '{n} logs are not sent completely ({voices} recordings, {photos} photos). If you sign out, they are lost for good.',
+    'app.sign_out_unsent':
+        '{n} logs are not sent completely ({voices} recordings, {photos} photos). If you sign out, they are lost for good.',
     'app.starts_again': 'Starts again',
     'app.still_do': 'Do it anyway',
     'app.theirs': 'Theirs',

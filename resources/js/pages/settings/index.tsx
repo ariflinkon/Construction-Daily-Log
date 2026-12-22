@@ -251,7 +251,9 @@ function Deletion({ profile }: { profile: Profile }) {
                     <Notice tone="stop">{t('delete.on', { date: date(end(profile.delete_requested_at)) })}</Notice>
                     <Button
                         disabled={busy !== null}
-                        onClick={() => void act('keep', () => api('DELETE', 'company/deletion').then(() => refresh('user', 'profile', 'company')))}
+                        onClick={() =>
+                            void act('keep', () => api('DELETE', 'company/deletion').then(() => refresh('user', 'profile', 'company')))
+                        }
                     >
                         {t('delete.keep')}
                     </Button>

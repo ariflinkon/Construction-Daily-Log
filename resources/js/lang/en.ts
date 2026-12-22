@@ -11,7 +11,8 @@ export default {
     'account.delete': 'Delete my account',
     'account.keep': 'Do not delete, keep my account',
     'account.note': 'Your name, email address and devices are deleted after 30 days. Logs you wrote stay with the company.',
-    'account.note_owner': 'After 30 days your account is deleted, and also your company with all its projects, logs, photos, recordings and reports. Export them first.',
+    'account.note_owner':
+        'After 30 days your account is deleted, and also your company with all its projects, logs, photos, recordings and reports. Export them first.',
     'account.on': 'Your account will be deleted on {date}.',
     'account.privacy': 'Privacy',
     'account.sure': 'Really delete your account?',

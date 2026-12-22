@@ -1,0 +1,14 @@
+appId: ${APP_ID}
+---
+- launchApp
+- extendedWaitUntil: { visible: 'Sign in', timeout: 30000 }
+- tapOn: 'Sign in'
+- runFlow:
+      when: { platform: iOS }
+      commands:
+          - extendedWaitUntil: { visible: 'Continue', timeout: 20000 }
+          - tapOn: 'Continue'
+- extendedWaitUntil: { visible: 'Yes, sign in', timeout: 60000 }
+- tapOn: 'Yes, sign in'
+- extendedWaitUntil: { visible: 'Your plan is full: 1 of 1 devices.*', timeout: 30000 }
+- takeScreenshot: ${SHOTS}/16-full

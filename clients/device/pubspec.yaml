@@ -5,26 +5,26 @@ version: 1.0.0
 resolution: workspace
 
 environment:
-  sdk: ^3.14.0
-  flutter: ^3.50.0
+    sdk: ^3.14.0
+    flutter: ^3.50.0
 
 dependencies:
-  flutter:
-    sdk: flutter
-  sitelog_core:
-    path: ../core
+    flutter:
+        sdk: flutter
+    sitelog_core:
+        path: ../core
 
 dev_dependencies:
-  flutter_lints: ^6.0.0
-  flutter_test:
-    sdk: flutter
-  pigeon: ^29.0.1
+    flutter_lints: ^6.0.0
+    flutter_test:
+        sdk: flutter
+    pigeon: ^29.0.1
 
 flutter:
-  plugin:
-    platforms:
-      android:
-        package: net.geckox.sitelog_device
-        pluginClass: SitelogDevicePlugin
-      ios:
-        pluginClass: SitelogDevicePlugin
+    plugin:
+        platforms:
+            android:
+                package: net.geckox.sitelog_device
+                pluginClass: SitelogDevicePlugin
+            ios:
+                pluginClass: SitelogDevicePlugin

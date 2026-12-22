@@ -203,7 +203,7 @@ void main() {
       expect(find.text(app.t('today.new_log')), findsOneWidget);
     }, prepare: (server, _) => server.answers['GET /app/release'] = (_) => {
       'newest': {'version': '2.0.0', 'build': 9, 'url': 'https://geckox.net/x.apk', 'notes_bn': null, 'notes_en': null, 'sha256': null},
-      'update': 'optional',
+      'update': 'available',
     });
   });
 
