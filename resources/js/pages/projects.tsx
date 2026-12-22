@@ -19,7 +19,10 @@ const asked = (): Record<string, string> | null => {
         ? null
         : Object.fromEntries(
               ['name_bn', 'name_en', 'client', 'location', 'starts_on', 'ends_on', 'tender', 'amount'].flatMap((name) => {
-                  const value = given.get(name)?.trim().slice(0, 400);
+                  const value = given
+                      .get(name)
+                      ?.trim()
+                      .slice(0, name.startsWith('name') ? 200 : 400);
 
                   return value ? [[name, value]] : [];
               }),

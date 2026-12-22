@@ -199,3 +199,72 @@ test('a day of an owner: money, people, a drawing and a page for the client', as
     expect(await client.content()).not.toContain('বালু আনার ভাড়া');
     expect(problems).toEqual([]);
 });
+
+test('a won tender, a BOQ from a file, marks on a photo and two photos side by side', async ({ page }) => {
+    test.setTimeout(240_000);
+    const problems = watch(page);
+    await signIn(page, 'রাকিব হাসান', plan({ plan: 'business', plan_name: 'Business' }));
+    await begin(page);
+
+    // The link of Tender Match Engine fills in the form, and a person saves it.
+    const facts = new URLSearchParams({ new: '1', name_bn: 'বিদ্যালয় ভবন নির্মাণ', client: 'এলজিইডি, বগুড়া', tender: '1045871' });
+    await page.goto(`projects?${facts}`);
+    const form = page.getByRole('dialog');
+    await expect(form.getByLabel(/^ক্লায়েন্ট/)).toHaveValue('এলজিইডি, বগুড়া');
+    await fits(page);
+    await shot(page, 'works-tender');
+    await form.getByRole('button', { name: 'নতুন প্রজেক্ট' }).click();
+    await page.waitForURL(/books\/contract/);
+    await expect(page.getByLabel(/টেন্ডার/)).toHaveValue('1045871');
+    const site = new URL(page.url()).searchParams.get('project_id')!;
+
+    await page.goto(`boq/import?project_id=${site}`);
+    const csv =
+        'Item No,Description of work,Unit,Quantity,Rate\n1.1,Earth excavation in foundation,m3,"1,250.50",120\n1.2,Sand filling,m3,300,950\n';
+    await page.locator('input[type=file]').setInputFiles({ name: 'boq.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+    await expect(page.getByText('২টি আইটেম পাওয়া গেছে')).toBeVisible();
+    await fits(page);
+    await shot(page, 'works-boq-read');
+    await accessible(page);
+    await page.getByRole('button', { name: '২টি আইটেম সেভ করুন' }).click();
+    await page.waitForURL(/books\/boq/);
+    await expect(page.getByText('Sand filling')).toBeVisible();
+
+    // Two photos of a log. One gets a circle.
+    await page.goto('logs/new');
+    await page
+        .getByLabel(/প্রজেক্ট/)
+        .first()
+        .selectOption(site);
+    await page.getByLabel(/লেখা নোট/).fill('আজ মাটি কাটা হয়েছে।');
+    for (const name of ['one', 'two']) {
+        await page
+            .getByLabel('গ্যালারি থেকে')
+            .setInputFiles({ name: `${name}.png`, mimeType: 'image/png', buffer: png(name === 'one' ? 1200 : 1300, 800) });
+    }
+    await page.getByRole('button', { name: 'লগ তৈরি করুন' }).click();
+    await page.getByLabel('আমি রাজি').check();
+    await page.getByRole('button', { name: 'এগিয়ে যান' }).click();
+    await page.waitForURL(/logs\/[0-9a-f-]{36}$/);
+    await expect(page.getByRole('button', { name: 'অনুমোদন করুন' })).toBeVisible({ timeout: 40_000 });
+    await page.locator('li button:has(img)').first().click();
+    await page.getByRole('button', { name: 'ছবিতে দাগ দিন' }).click();
+    const sheet = page.locator('dialog canvas, [role=dialog] canvas').first();
+    await page.getByRole('button', { name: 'গোল দাগ' }).click();
+    await sheet.scrollIntoViewIfNeeded();
+    const box = (await sheet.boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.3);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.6, { steps: 5 });
+    await page.mouse.up();
+    await shot(page, 'works-marks');
+    await accessible(page);
+    await page.getByRole('dialog').getByRole('button', { name: 'সেভ করুন', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'ছবির দাগ বদলান' })).toBeVisible();
+
+    await page.goto(`timeline?project_id=${site}`);
+    await expect(page.locator('main img')).toHaveCount(2);
+    await shot(page, 'works-timeline-photos');
+    await accessible(page);
+    expect(problems).toEqual([]);
+});

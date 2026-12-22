@@ -23,7 +23,7 @@ expect /build/missing.js 404
 expect /storage/logs/laravel.log 404
 page=$(curl -s -m 15 "$U/no-such-page")
 for file in $(echo "$page" | grep -oE "$U/build/[^\"' ]+" | sort -u); do expect "${file#"$U"}" 200; done
-for file in $(cd "$WEB" && find build -type f \( -name 'mp3*' -o -name 'tap*' \) | head -20); do
+for file in $(cd "$WEB" && find build -type f \( -name 'mp3*' -o -name 'tap*' -o -name 'pdf*' \) | head -24); do
     expect "/$file" 200 javascript
 done
 echo '--- headers'

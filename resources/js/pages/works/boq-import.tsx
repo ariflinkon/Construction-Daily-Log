@@ -70,7 +70,7 @@ export default function BoqImport({ projects, project: asked }: { projects: Proj
                     )}
                 </Notice>
             ) : (
-                <div className="grid gap-6">
+                <div className="grid grid-cols-1 gap-6">
                     <div className="sheet grid gap-4 p-5 sm:grid-cols-2">
                         <ProjectSelect projects={projects} value={project} onChange={setProject} />
                         <div className="self-end">
@@ -91,7 +91,7 @@ export default function BoqImport({ projects, project: asked }: { projects: Proj
                     </div>
                     {read && which && found && (
                         <>
-                            <fieldset className="sheet p-5">
+                            <fieldset className="sheet min-w-0 p-5">
                                 <legend className="float-left mb-3 w-full font-display text-lg font-semibold">{t('boq.columns')}</legend>
                                 <div className="clear-both grid grid-cols-2 gap-4 md:grid-cols-3">
                                     {COLUMNS.map((name: Column) => (
