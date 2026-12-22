@@ -17,7 +17,7 @@ appId: ${APP_ID}
 - runFlow:
       when: { platform: Android }
       commands:
-          - pressKey: Lock
+          - pressKey: Power
           - extendedWaitUntil: { visible: 'never there', timeout: 6000, optional: true }
           - pressKey: Power
 - extendedWaitUntil: { visible: '0:(0[6-9]|[1-5][0-9]).*', timeout: 30000 }
