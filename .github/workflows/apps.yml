@@ -57,6 +57,13 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/flutter
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('clients/pubspec.lock', 'clients/**/*.gradle.kts', 'clients/**/gradle-wrapper.properties') }}
+          restore-keys: gradle-
       # The key of the owner is used on main only. Without it this is a test app with a name of its own.
       - name: Key of the owner
         if: github.event_name != 'pull_request'
@@ -99,6 +106,13 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - uses: ./.github/actions/flutter
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('clients/pubspec.lock', 'clients/**/*.gradle.kts', 'clients/**/gradle-wrapper.properties') }}
+          restore-keys: gradle-
       - run: flutter build apk --release --target-platform android-x64 -P sitelog.local=true --dart-define SITELOG_URL=http://10.0.2.2:8323/sitelog
         working-directory: clients/mobile
       - uses: ./.github/actions/maestro
@@ -108,16 +122,8 @@ jobs:
           sudo ip address add 10.0.2.2/32 dev lo
           node clients/tool/backend.mjs 8323 10.0.2.2 > /tmp/backend.log 2>&1 &
           for _ in $(seq 60); do curl -sf http://10.0.2.2:8323/sitelog/up && break; sleep 1; done
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - uses: ReactiveCircus/android-emulator-runner@e93c997dcab69054e999e3924af3d21c4a736e13 # v2.9.0
-        with:
-          api-level: 36
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: sh clients/e2e/android.sh
+          sudo chmod 666 /dev/kvm
+      - run: sh clients/e2e/android.sh
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -126,6 +132,7 @@ jobs:
             storage/app-shots
             /tmp/backend.log
             /tmp/logcat.txt
+            /tmp/emulator.log
           retention-days: 5
 
   ios:
