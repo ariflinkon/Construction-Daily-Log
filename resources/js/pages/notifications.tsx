@@ -11,6 +11,7 @@ interface News {
     text_bn: string;
     text_en: string;
     log_id: string | null;
+    record_id: string | null;
     read_at: string | null;
     created_at: string;
 }
@@ -56,9 +57,9 @@ export default function Notifications({ items }: { items: News[] }) {
 
                         return (
                             <li key={item.id}>
-                                {item.log_id ? (
+                                {item.record_id || item.log_id ? (
                                     <Link
-                                        href={to(`/logs/${item.log_id}`)}
+                                        href={to(item.record_id ? `/records/${item.record_id}` : `/logs/${item.log_id}`)}
                                         className="block px-4 py-3 hover:bg-sunk"
                                         onClick={() => {
                                             if (!item.read_at) {

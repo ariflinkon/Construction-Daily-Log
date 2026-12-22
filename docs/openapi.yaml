@@ -389,7 +389,12 @@ paths:
                             type: object
                             additionalProperties: false
                             required: [role]
-                            properties: { role: { type: string, enum: [manager, engineer, viewer, accountant, storekeeper] }, can_approve: { type: boolean }, can_money: { type: boolean, description: May see and write prices and accounts. } }
+                            properties:
+                                {
+                                    role: { type: string, enum: [manager, engineer, viewer, accountant, storekeeper] },
+                                    can_approve: { type: boolean },
+                                    can_money: { type: boolean, description: May see and write prices and accounts. },
+                                }
             responses:
                 '200':
                     description: OK
@@ -433,7 +438,10 @@ paths:
                             additionalProperties: false
                             required: [email, role]
                             properties:
-                                { email: { type: string, maxLength: 200 }, role: { type: string, enum: [manager, engineer, viewer, accountant, storekeeper] } }
+                                {
+                                    email: { type: string, maxLength: 200 },
+                                    role: { type: string, enum: [manager, engineer, viewer, accountant, storekeeper] },
+                                }
             responses:
                 '201':
                     description: OK
@@ -1923,7 +1931,17 @@ paths:
                                 additionalProperties: false
                                 required: [ok, data, request_id]
                                 properties:
-                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [kinds], properties: { kinds: { type: array, items: { $ref: '#/components/schemas/Kind' } } } }, request_id: { type: string } }
+                                    {
+                                        ok: { const: true },
+                                        data:
+                                            {
+                                                type: object,
+                                                additionalProperties: false,
+                                                required: [kinds],
+                                                properties: { kinds: { type: array, items: { $ref: '#/components/schemas/Kind' } } },
+                                            },
+                                        request_id: { type: string },
+                                    }
                 default: { $ref: '#/components/responses/Error' }
     /records:
         get:
@@ -1949,7 +1967,21 @@ paths:
                                 additionalProperties: false
                                 required: [ok, data, request_id]
                                 properties:
-                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [items, next_cursor], properties: { items: { type: array, items: { $ref: '#/components/schemas/RecordLine' } }, next_cursor: { type: [string, 'null'] } } }, request_id: { type: string } }
+                                    {
+                                        ok: { const: true },
+                                        data:
+                                            {
+                                                type: object,
+                                                additionalProperties: false,
+                                                required: [items, next_cursor],
+                                                properties:
+                                                    {
+                                                        items: { type: array, items: { $ref: '#/components/schemas/RecordLine' } },
+                                                        next_cursor: { type: [string, 'null'] },
+                                                    },
+                                            },
+                                        request_id: { type: string },
+                                    }
                 default: { $ref: '#/components/responses/Error' }
         post:
             operationId: createRecord
@@ -2000,7 +2032,40 @@ paths:
                                 additionalProperties: false
                                 required: [ok, data, request_id]
                                 properties:
-                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [items], properties: { items: { type: array, items: { type: object, additionalProperties: false, required: [id, kind, title, number, unit, rate, type, status], properties: { id: { type: string, format: uuid }, kind: { type: string }, title: { type: string }, number: { type: string }, unit: { type: [string, 'null'] }, rate: { type: [number, 'null'] }, type: { type: [string, 'null'] }, status: { type: string } } } } } }, request_id: { type: string } }
+                                    {
+                                        ok: { const: true },
+                                        data:
+                                            {
+                                                type: object,
+                                                additionalProperties: false,
+                                                required: [items],
+                                                properties:
+                                                    {
+                                                        items:
+                                                            {
+                                                                type: array,
+                                                                items:
+                                                                    {
+                                                                        type: object,
+                                                                        additionalProperties: false,
+                                                                        required: [id, kind, title, number, unit, rate, type, status],
+                                                                        properties:
+                                                                            {
+                                                                                id: { type: string, format: uuid },
+                                                                                kind: { type: string },
+                                                                                title: { type: string },
+                                                                                number: { type: string },
+                                                                                unit: { type: [string, 'null'] },
+                                                                                rate: { type: [number, 'null'] },
+                                                                                type: { type: [string, 'null'] },
+                                                                                status: { type: string },
+                                                                            },
+                                                                    },
+                                                            },
+                                                    },
+                                            },
+                                        request_id: { type: string },
+                                    }
                 default: { $ref: '#/components/responses/Error' }
     /prefill:
         get:
@@ -2022,7 +2087,17 @@ paths:
                                 additionalProperties: false
                                 required: [ok, data, request_id]
                                 properties:
-                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [data, lines, refs], properties: { data: { type: object }, lines: { type: object }, refs: { type: object } } }, request_id: { type: string } }
+                                    {
+                                        ok: { const: true },
+                                        data:
+                                            {
+                                                type: object,
+                                                additionalProperties: false,
+                                                required: [data, lines, refs],
+                                                properties: { data: { type: object }, lines: { type: object }, refs: { type: object } },
+                                            },
+                                        request_id: { type: string },
+                                    }
                 default: { $ref: '#/components/responses/Error' }
     /records/{record}:
         get:
@@ -2095,8 +2170,7 @@ paths:
                                 type: object
                                 additionalProperties: false
                                 required: [ok, data, request_id]
-                                properties:
-                                    { ok: { const: true }, data: { type: 'null' }, request_id: { type: string } }
+                                properties: { ok: { const: true }, data: { type: 'null' }, request_id: { type: string } }
                 default: { $ref: '#/components/responses/Error' }
     /records/{record}/move:
         post:
@@ -2144,7 +2218,18 @@ paths:
                                 additionalProperties: false
                                 required: [ok, data, request_id]
                                 properties:
-                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [events], properties: { events: { type: array, items: { $ref: '#/components/schemas/RecordEvent' } } } }, request_id: { type: string } }
+                                    {
+                                        ok: { const: true },
+                                        data:
+                                            {
+                                                type: object,
+                                                additionalProperties: false,
+                                                required: [events],
+                                                properties:
+                                                    { events: { type: array, items: { $ref: '#/components/schemas/RecordEvent' } } },
+                                            },
+                                        request_id: { type: string },
+                                    }
                 default: { $ref: '#/components/responses/Error' }
     /records/{record}/pdf:
         get:
@@ -2232,7 +2317,39 @@ paths:
                                 additionalProperties: false
                                 required: [ok, data, request_id]
                                 properties:
-                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [figures], properties: { figures: { type: array, items: { type: object, additionalProperties: false, required: [name, title, about, group, plan, open, subjects], properties: { name: { type: string }, title: { type: string }, about: { type: string }, group: { type: string }, plan: { type: string, enum: [starter, pro, business] }, open: { type: boolean }, subjects: { type: array, items: { type: string } } } } } } }, request_id: { type: string } }
+                                    {
+                                        ok: { const: true },
+                                        data:
+                                            {
+                                                type: object,
+                                                additionalProperties: false,
+                                                required: [figures],
+                                                properties:
+                                                    {
+                                                        figures:
+                                                            {
+                                                                type: array,
+                                                                items:
+                                                                    {
+                                                                        type: object,
+                                                                        additionalProperties: false,
+                                                                        required: [name, title, about, group, plan, open, subjects],
+                                                                        properties:
+                                                                            {
+                                                                                name: { type: string },
+                                                                                title: { type: string },
+                                                                                about: { type: string },
+                                                                                group: { type: string },
+                                                                                plan: { type: string, enum: [starter, pro, business] },
+                                                                                open: { type: boolean },
+                                                                                subjects: { type: array, items: { type: string } },
+                                                                            },
+                                                                    },
+                                                            },
+                                                    },
+                                            },
+                                        request_id: { type: string },
+                                    }
                 default: { $ref: '#/components/responses/Error' }
     /figures/{name}:
         get:
@@ -2336,7 +2453,41 @@ paths:
                                 additionalProperties: false
                                 required: [ok, data, request_id]
                                 properties:
-                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [projects, checklists], properties: { projects: { type: array, items: { type: object, additionalProperties: false, required: [value, label], properties: { value: { type: string }, label: { type: string } } } }, checklists: { type: array, items: { type: object, additionalProperties: false, required: [value, label], properties: { value: { type: string }, label: { type: string } } } } } }, request_id: { type: string } }
+                                    {
+                                        ok: { const: true },
+                                        data:
+                                            {
+                                                type: object,
+                                                additionalProperties: false,
+                                                required: [projects, checklists],
+                                                properties:
+                                                    {
+                                                        projects:
+                                                            {
+                                                                type: array,
+                                                                items:
+                                                                    {
+                                                                        type: object,
+                                                                        additionalProperties: false,
+                                                                        required: [value, label],
+                                                                        properties: { value: { type: string }, label: { type: string } },
+                                                                    },
+                                                            },
+                                                        checklists:
+                                                            {
+                                                                type: array,
+                                                                items:
+                                                                    {
+                                                                        type: object,
+                                                                        additionalProperties: false,
+                                                                        required: [value, label],
+                                                                        properties: { value: { type: string }, label: { type: string } },
+                                                                    },
+                                                            },
+                                                    },
+                                            },
+                                        request_id: { type: string },
+                                    }
                 default: { $ref: '#/components/responses/Error' }
     /projects/{project}/template:
         post:
@@ -2366,7 +2517,17 @@ paths:
                                 additionalProperties: false
                                 required: [ok, data, request_id]
                                 properties:
-                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [made], properties: { made: { type: integer } } }, request_id: { type: string } }
+                                    {
+                                        ok: { const: true },
+                                        data:
+                                            {
+                                                type: object,
+                                                additionalProperties: false,
+                                                required: [made],
+                                                properties: { made: { type: integer } },
+                                            },
+                                        request_id: { type: string },
+                                    }
                 default: { $ref: '#/components/responses/Error' }
     /boq/read:
         post:
@@ -2392,7 +2553,26 @@ paths:
                                 additionalProperties: false
                                 required: [ok, data, request_id]
                                 properties:
-                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [rows, columns, head], properties: { rows: { type: array, items: { type: array, items: { type: [string, number, 'null'] } } }, columns: { type: object, additionalProperties: { type: [integer, 'null'] } }, head: { type: [integer, 'null'] } } }, request_id: { type: string } }
+                                    {
+                                        ok: { const: true },
+                                        data:
+                                            {
+                                                type: object,
+                                                additionalProperties: false,
+                                                required: [rows, columns, head],
+                                                properties:
+                                                    {
+                                                        rows:
+                                                            {
+                                                                type: array,
+                                                                items: { type: array, items: { type: [string, number, 'null'] } },
+                                                            },
+                                                        columns: { type: object, additionalProperties: { type: [integer, 'null'] } },
+                                                        head: { type: [integer, 'null'] },
+                                                    },
+                                            },
+                                        request_id: { type: string },
+                                    }
                 default: { $ref: '#/components/responses/Error' }
     /projects/{project}/boq:
         post:
@@ -2421,7 +2601,17 @@ paths:
                                 additionalProperties: false
                                 required: [ok, data, request_id]
                                 properties:
-                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [made], properties: { made: { type: integer } } }, request_id: { type: string } }
+                                    {
+                                        ok: { const: true },
+                                        data:
+                                            {
+                                                type: object,
+                                                additionalProperties: false,
+                                                required: [made],
+                                                properties: { made: { type: integer } },
+                                            },
+                                        request_id: { type: string },
+                                    }
                 default: { $ref: '#/components/responses/Error' }
     /papers/read:
         post:
@@ -2448,7 +2638,52 @@ paths:
                                 additionalProperties: false
                                 required: [ok, data, request_id]
                                 properties:
-                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [data, lines, refs, check, seen], properties: { data: { type: object }, lines: { type: object }, refs: { type: object }, check: { type: array, items: { type: string, enum: [supplier, date, total, items] } }, seen: { type: object, additionalProperties: false, required: [supplier, number, items], properties: { supplier: { type: [string, 'null'] }, number: { type: [string, 'null'] }, items: { type: array, items: { type: object, additionalProperties: false, required: [name, qty, unit, known], properties: { name: { type: string }, qty: { type: [number, 'null'] }, unit: { type: [string, 'null'] }, known: { type: boolean } } } } } } } }, request_id: { type: string } }
+                                    {
+                                        ok: { const: true },
+                                        data:
+                                            {
+                                                type: object,
+                                                additionalProperties: false,
+                                                required: [data, lines, refs, check, seen],
+                                                properties:
+                                                    {
+                                                        data: { type: object },
+                                                        lines: { type: object },
+                                                        refs: { type: object },
+                                                        check:
+                                                            { type: array, items: { type: string, enum: [supplier, date, total, items] } },
+                                                        seen:
+                                                            {
+                                                                type: object,
+                                                                additionalProperties: false,
+                                                                required: [supplier, number, items],
+                                                                properties:
+                                                                    {
+                                                                        supplier: { type: [string, 'null'] },
+                                                                        number: { type: [string, 'null'] },
+                                                                        items:
+                                                                            {
+                                                                                type: array,
+                                                                                items:
+                                                                                    {
+                                                                                        type: object,
+                                                                                        additionalProperties: false,
+                                                                                        required: [name, qty, unit, known],
+                                                                                        properties:
+                                                                                            {
+                                                                                                name: { type: string },
+                                                                                                qty: { type: [number, 'null'] },
+                                                                                                unit: { type: [string, 'null'] },
+                                                                                                known: { type: boolean },
+                                                                                            },
+                                                                                    },
+                                                                            },
+                                                                    },
+                                                            },
+                                                    },
+                                            },
+                                        request_id: { type: string },
+                                    }
                 default: { $ref: '#/components/responses/Error' }
     /options:
         get:
@@ -2515,7 +2750,17 @@ paths:
                                 additionalProperties: false
                                 required: [ok, data, request_id]
                                 properties:
-                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [portals], properties: { portals: { type: array, items: { $ref: '#/components/schemas/Portal' } } } }, request_id: { type: string } }
+                                    {
+                                        ok: { const: true },
+                                        data:
+                                            {
+                                                type: object,
+                                                additionalProperties: false,
+                                                required: [portals],
+                                                properties: { portals: { type: array, items: { $ref: '#/components/schemas/Portal' } } },
+                                            },
+                                        request_id: { type: string },
+                                    }
                 default: { $ref: '#/components/responses/Error' }
         post:
             operationId: addPortal
@@ -2533,7 +2778,7 @@ paths:
                             properties:
                                 project_id: { type: string, format: uuid }
                                 name: { type: string }
-                                pin: { type: string, pattern: "^[0-9]{4,8}$" }
+                                pin: { type: string, pattern: '^[0-9]{4,8}$' }
                                 parts: { type: array, items: { type: string, enum: [progress, reports, photos, bills, requests] } }
             responses:
                 '201':
@@ -2562,8 +2807,7 @@ paths:
                                 type: object
                                 additionalProperties: false
                                 required: [ok, data, request_id]
-                                properties:
-                                    { ok: { const: true }, data: { type: 'null' }, request_id: { type: string } }
+                                properties: { ok: { const: true }, data: { type: 'null' }, request_id: { type: string } }
                 default: { $ref: '#/components/responses/Error' }
     /keys:
         get:
@@ -2579,7 +2823,38 @@ paths:
                                 additionalProperties: false
                                 required: [ok, data, request_id]
                                 properties:
-                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [keys], properties: { keys: { type: array, items: { type: object, additionalProperties: false, required: [id, name, hint, can_write, used_at, created_at], properties: { id: { type: string, format: uuid }, name: { type: string }, hint: { type: string }, can_write: { type: boolean }, used_at: { type: [string, 'null'], format: date-time }, created_at: { type: string, format: date-time } } } } } }, request_id: { type: string } }
+                                    {
+                                        ok: { const: true },
+                                        data:
+                                            {
+                                                type: object,
+                                                additionalProperties: false,
+                                                required: [keys],
+                                                properties:
+                                                    {
+                                                        keys:
+                                                            {
+                                                                type: array,
+                                                                items:
+                                                                    {
+                                                                        type: object,
+                                                                        additionalProperties: false,
+                                                                        required: [id, name, hint, can_write, used_at, created_at],
+                                                                        properties:
+                                                                            {
+                                                                                id: { type: string, format: uuid },
+                                                                                name: { type: string },
+                                                                                hint: { type: string },
+                                                                                can_write: { type: boolean },
+                                                                                used_at: { type: [string, 'null'], format: date-time },
+                                                                                created_at: { type: string, format: date-time },
+                                                                            },
+                                                                    },
+                                                            },
+                                                    },
+                                            },
+                                        request_id: { type: string },
+                                    }
                 default: { $ref: '#/components/responses/Error' }
         post:
             operationId: addKey
@@ -2605,7 +2880,26 @@ paths:
                                 additionalProperties: false
                                 required: [ok, data, request_id]
                                 properties:
-                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [id, name, hint, can_write, used_at, created_at, token], properties: { id: { type: string, format: uuid }, name: { type: string }, hint: { type: string }, can_write: { type: boolean }, used_at: { type: [string, 'null'], format: date-time }, created_at: { type: string, format: date-time }, token: { type: string } } }, request_id: { type: string } }
+                                    {
+                                        ok: { const: true },
+                                        data:
+                                            {
+                                                type: object,
+                                                additionalProperties: false,
+                                                required: [id, name, hint, can_write, used_at, created_at, token],
+                                                properties:
+                                                    {
+                                                        id: { type: string, format: uuid },
+                                                        name: { type: string },
+                                                        hint: { type: string },
+                                                        can_write: { type: boolean },
+                                                        used_at: { type: [string, 'null'], format: date-time },
+                                                        created_at: { type: string, format: date-time },
+                                                        token: { type: string },
+                                                    },
+                                            },
+                                        request_id: { type: string },
+                                    }
                 default: { $ref: '#/components/responses/Error' }
     /keys/{key}:
         delete:
@@ -2622,8 +2916,7 @@ paths:
                                 type: object
                                 additionalProperties: false
                                 required: [ok, data, request_id]
-                                properties:
-                                    { ok: { const: true }, data: { type: 'null' }, request_id: { type: string } }
+                                properties: { ok: { const: true }, data: { type: 'null' }, request_id: { type: string } }
                 default: { $ref: '#/components/responses/Error' }
     /webhooks:
         get:
@@ -2639,7 +2932,92 @@ paths:
                                 additionalProperties: false
                                 required: [ok, data, request_id]
                                 properties:
-                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [webhooks, events, deliveries], properties: { webhooks: { type: array, items: { type: object, additionalProperties: false, required: [id, url, events, active, last_status, last_at, created_at], properties: { id: { type: string, format: uuid }, url: { type: string }, events: { type: array, items: { type: string, enum: [record.created, record.changed, record.moved, record.deleted, log.approved] } }, active: { type: boolean }, last_status: { type: [integer, 'null'] }, last_at: { type: [string, 'null'], format: date-time }, created_at: { type: string, format: date-time } } } }, events: { type: array, items: { type: string, enum: [record.created, record.changed, record.moved, record.deleted, log.approved] } }, deliveries: { type: array, items: { type: object, additionalProperties: false, required: [id, webhook_id, event, status, answer, attempts, created_at], properties: { id: { type: string, format: uuid }, webhook_id: { type: string, format: uuid }, event: { type: string }, status: { type: string }, answer: { type: [integer, 'null'] }, attempts: { type: integer }, created_at: { type: string, format: date-time } } } } } }, request_id: { type: string } }
+                                    {
+                                        ok: { const: true },
+                                        data:
+                                            {
+                                                type: object,
+                                                additionalProperties: false,
+                                                required: [webhooks, events, deliveries],
+                                                properties:
+                                                    {
+                                                        webhooks:
+                                                            {
+                                                                type: array,
+                                                                items:
+                                                                    {
+                                                                        type: object,
+                                                                        additionalProperties: false,
+                                                                        required:
+                                                                            [id, url, events, active, last_status, last_at, created_at],
+                                                                        properties:
+                                                                            {
+                                                                                id: { type: string, format: uuid },
+                                                                                url: { type: string },
+                                                                                events:
+                                                                                    {
+                                                                                        type: array,
+                                                                                        items:
+                                                                                            {
+                                                                                                type: string,
+                                                                                                enum:
+                                                                                                    [
+                                                                                                        record.created,
+                                                                                                        record.changed,
+                                                                                                        record.moved,
+                                                                                                        record.deleted,
+                                                                                                        log.approved,
+                                                                                                    ],
+                                                                                            },
+                                                                                    },
+                                                                                active: { type: boolean },
+                                                                                last_status: { type: [integer, 'null'] },
+                                                                                last_at: { type: [string, 'null'], format: date-time },
+                                                                                created_at: { type: string, format: date-time },
+                                                                            },
+                                                                    },
+                                                            },
+                                                        events:
+                                                            {
+                                                                type: array,
+                                                                items:
+                                                                    {
+                                                                        type: string,
+                                                                        enum:
+                                                                            [
+                                                                                record.created,
+                                                                                record.changed,
+                                                                                record.moved,
+                                                                                record.deleted,
+                                                                                log.approved,
+                                                                            ],
+                                                                    },
+                                                            },
+                                                        deliveries:
+                                                            {
+                                                                type: array,
+                                                                items:
+                                                                    {
+                                                                        type: object,
+                                                                        additionalProperties: false,
+                                                                        required:
+                                                                            [id, webhook_id, event, status, answer, attempts, created_at],
+                                                                        properties:
+                                                                            {
+                                                                                id: { type: string, format: uuid },
+                                                                                webhook_id: { type: string, format: uuid },
+                                                                                event: { type: string },
+                                                                                status: { type: string },
+                                                                                answer: { type: [integer, 'null'] },
+                                                                                attempts: { type: integer },
+                                                                                created_at: { type: string, format: date-time },
+                                                                            },
+                                                                    },
+                                                            },
+                                                    },
+                                            },
+                                        request_id: { type: string },
+                                    }
                 default: { $ref: '#/components/responses/Error' }
         post:
             operationId: addWebhook
@@ -2654,7 +3032,15 @@ paths:
                             required: [url, events]
                             properties:
                                 url: { type: string }
-                                events: { type: array, items: { type: string, enum: [record.created, record.changed, record.moved, record.deleted, log.approved] } }
+                                events:
+                                    {
+                                        type: array,
+                                        items:
+                                            {
+                                                type: string,
+                                                enum: [record.created, record.changed, record.moved, record.deleted, log.approved],
+                                            },
+                                    }
             responses:
                 '201':
                     description: OK
@@ -2665,7 +3051,42 @@ paths:
                                 additionalProperties: false
                                 required: [ok, data, request_id]
                                 properties:
-                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [id, url, events, active, last_status, last_at, created_at, secret], properties: { id: { type: string, format: uuid }, url: { type: string }, events: { type: array, items: { type: string, enum: [record.created, record.changed, record.moved, record.deleted, log.approved] } }, active: { type: boolean }, last_status: { type: [integer, 'null'] }, last_at: { type: [string, 'null'], format: date-time }, created_at: { type: string, format: date-time }, secret: { type: string } } }, request_id: { type: string } }
+                                    {
+                                        ok: { const: true },
+                                        data:
+                                            {
+                                                type: object,
+                                                additionalProperties: false,
+                                                required: [id, url, events, active, last_status, last_at, created_at, secret],
+                                                properties:
+                                                    {
+                                                        id: { type: string, format: uuid },
+                                                        url: { type: string },
+                                                        events:
+                                                            {
+                                                                type: array,
+                                                                items:
+                                                                    {
+                                                                        type: string,
+                                                                        enum:
+                                                                            [
+                                                                                record.created,
+                                                                                record.changed,
+                                                                                record.moved,
+                                                                                record.deleted,
+                                                                                log.approved,
+                                                                            ],
+                                                                    },
+                                                            },
+                                                        active: { type: boolean },
+                                                        last_status: { type: [integer, 'null'] },
+                                                        last_at: { type: [string, 'null'], format: date-time },
+                                                        created_at: { type: string, format: date-time },
+                                                        secret: { type: string },
+                                                    },
+                                            },
+                                        request_id: { type: string },
+                                    }
                 default: { $ref: '#/components/responses/Error' }
     /webhooks/{webhook}:
         patch:
@@ -2693,7 +3114,41 @@ paths:
                                 additionalProperties: false
                                 required: [ok, data, request_id]
                                 properties:
-                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [id, url, events, active, last_status, last_at, created_at], properties: { id: { type: string, format: uuid }, url: { type: string }, events: { type: array, items: { type: string, enum: [record.created, record.changed, record.moved, record.deleted, log.approved] } }, active: { type: boolean }, last_status: { type: [integer, 'null'] }, last_at: { type: [string, 'null'], format: date-time }, created_at: { type: string, format: date-time } } }, request_id: { type: string } }
+                                    {
+                                        ok: { const: true },
+                                        data:
+                                            {
+                                                type: object,
+                                                additionalProperties: false,
+                                                required: [id, url, events, active, last_status, last_at, created_at],
+                                                properties:
+                                                    {
+                                                        id: { type: string, format: uuid },
+                                                        url: { type: string },
+                                                        events:
+                                                            {
+                                                                type: array,
+                                                                items:
+                                                                    {
+                                                                        type: string,
+                                                                        enum:
+                                                                            [
+                                                                                record.created,
+                                                                                record.changed,
+                                                                                record.moved,
+                                                                                record.deleted,
+                                                                                log.approved,
+                                                                            ],
+                                                                    },
+                                                            },
+                                                        active: { type: boolean },
+                                                        last_status: { type: [integer, 'null'] },
+                                                        last_at: { type: [string, 'null'], format: date-time },
+                                                        created_at: { type: string, format: date-time },
+                                                    },
+                                            },
+                                        request_id: { type: string },
+                                    }
                 default: { $ref: '#/components/responses/Error' }
         delete:
             operationId: removeWebhook
@@ -2709,8 +3164,7 @@ paths:
                                 type: object
                                 additionalProperties: false
                                 required: [ok, data, request_id]
-                                properties:
-                                    { ok: { const: true }, data: { type: 'null' }, request_id: { type: string } }
+                                properties: { ok: { const: true }, data: { type: 'null' }, request_id: { type: string } }
                 default: { $ref: '#/components/responses/Error' }
     /push-key:
         get:
@@ -2726,7 +3180,17 @@ paths:
                                 additionalProperties: false
                                 required: [ok, data, request_id]
                                 properties:
-                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [public_key], properties: { public_key: { type: [string, 'null'] } } }, request_id: { type: string } }
+                                    {
+                                        ok: { const: true },
+                                        data:
+                                            {
+                                                type: object,
+                                                additionalProperties: false,
+                                                required: [public_key],
+                                                properties: { public_key: { type: [string, 'null'] } },
+                                            },
+                                        request_id: { type: string },
+                                    }
                 default: { $ref: '#/components/responses/Error' }
     /push-devices:
         post:
@@ -2753,8 +3217,7 @@ paths:
                                 type: object
                                 additionalProperties: false
                                 required: [ok, data, request_id]
-                                properties:
-                                    { ok: { const: true }, data: { type: 'null' }, request_id: { type: string } }
+                                properties: { ok: { const: true }, data: { type: 'null' }, request_id: { type: string } }
                 default: { $ref: '#/components/responses/Error' }
         delete:
             operationId: removePush
@@ -2778,8 +3241,7 @@ paths:
                                 type: object
                                 additionalProperties: false
                                 required: [ok, data, request_id]
-                                properties:
-                                    { ok: { const: true }, data: { type: 'null' }, request_id: { type: string } }
+                                properties: { ok: { const: true }, data: { type: 'null' }, request_id: { type: string } }
                 default: { $ref: '#/components/responses/Error' }
     /timeline:
         get:
@@ -2789,7 +3251,12 @@ paths:
                 - { name: project_id, in: query, required: true, schema: { type: string, format: uuid } }
                 - { name: from, in: query, required: false, schema: { type: string, format: date } }
                 - { name: to, in: query, required: false, schema: { type: string, format: date } }
-                - { name: category, in: query, required: false, schema: { type: string, enum: [progress, material, equipment, issue, safety, other] } }
+                - {
+                      name: category,
+                      in: query,
+                      required: false,
+                      schema: { type: string, enum: [progress, material, equipment, issue, safety, other] },
+                  }
                 - { name: cursor, in: query, required: false, schema: { type: string } }
             responses:
                 '200':
@@ -2801,7 +3268,25 @@ paths:
                                 additionalProperties: false
                                 required: [ok, data, request_id]
                                 properties:
-                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [items, next_cursor], properties: { items: { type: array, items: { type: object, required: [id, date, category, marked] } }, next_cursor: { type: [string, 'null'] } } }, request_id: { type: string } }
+                                    {
+                                        ok: { const: true },
+                                        data:
+                                            {
+                                                type: object,
+                                                additionalProperties: false,
+                                                required: [items, next_cursor],
+                                                properties:
+                                                    {
+                                                        items:
+                                                            {
+                                                                type: array,
+                                                                items: { type: object, required: [id, date, category, marked] },
+                                                            },
+                                                        next_cursor: { type: [string, 'null'] },
+                                                    },
+                                            },
+                                        request_id: { type: string },
+                                    }
                 default: { $ref: '#/components/responses/Error' }
     /photos/{photo}/marks:
         get:
@@ -2819,7 +3304,17 @@ paths:
                                 additionalProperties: false
                                 required: [ok, data, request_id]
                                 properties:
-                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [shapes], properties: { shapes: { type: array, items: { type: object } } } }, request_id: { type: string } }
+                                    {
+                                        ok: { const: true },
+                                        data:
+                                            {
+                                                type: object,
+                                                additionalProperties: false,
+                                                required: [shapes],
+                                                properties: { shapes: { type: array, items: { type: object } } },
+                                            },
+                                        request_id: { type: string },
+                                    }
                 default: { $ref: '#/components/responses/Error' }
         post:
             operationId: markPhoto
@@ -2896,7 +3391,41 @@ paths:
                                 additionalProperties: false
                                 required: [ok, data, request_id]
                                 properties:
-                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [place, source, days], properties: { place: { type: boolean }, source: { type: string }, days: { type: array, items: { type: object, additionalProperties: false, required: [date, condition, rain, wet_hours, high, low, wind], properties: { date: { type: string, format: date }, condition: { type: [string, 'null'] }, rain: { type: [number, 'null'] }, wet_hours: { type: integer }, high: { type: [number, 'null'] }, low: { type: [number, 'null'] }, wind: { type: [number, 'null'] } } } } } }, request_id: { type: string } }
+                                    {
+                                        ok: { const: true },
+                                        data:
+                                            {
+                                                type: object,
+                                                additionalProperties: false,
+                                                required: [place, source, days],
+                                                properties:
+                                                    {
+                                                        place: { type: boolean },
+                                                        source: { type: string },
+                                                        days:
+                                                            {
+                                                                type: array,
+                                                                items:
+                                                                    {
+                                                                        type: object,
+                                                                        additionalProperties: false,
+                                                                        required: [date, condition, rain, wet_hours, high, low, wind],
+                                                                        properties:
+                                                                            {
+                                                                                date: { type: string, format: date },
+                                                                                condition: { type: [string, 'null'] },
+                                                                                rain: { type: [number, 'null'] },
+                                                                                wet_hours: { type: integer },
+                                                                                high: { type: [number, 'null'] },
+                                                                                low: { type: [number, 'null'] },
+                                                                                wind: { type: [number, 'null'] },
+                                                                            },
+                                                                    },
+                                                            },
+                                                    },
+                                            },
+                                        request_id: { type: string },
+                                    }
                 default: { $ref: '#/components/responses/Error' }
 components:
     securitySchemes:
@@ -2926,15 +3455,487 @@ components:
             schema: { type: string }
     responses: { Error: { description: A refusal, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } } }
     schemas:
-        KindField: { type: object, additionalProperties: false, required: [name, type, label, required, computed, options, kinds, hint], properties: { name: { type: string }, type: { type: string }, label: { type: string }, required: { type: boolean }, computed: { type: boolean }, options: { oneOf: [{ type: 'null' }, { type: array, items: { type: object, additionalProperties: false, required: [value, label], properties: { value: { type: string }, label: { type: string } } } }] }, kinds: { type: [array, 'null'], items: { type: string } }, hint: { type: [string, 'null'] } } }
-        Kind: { type: object, additionalProperties: false, required: [name, label, many, note, area, plan, scope, fields, lines, files, pdf, signature, date, due, statuses], properties: { name: { type: string }, label: { type: string }, many: { type: string }, note: { type: [string, 'null'] }, area: { type: string }, plan: { type: string, enum: [starter, pro, business] }, scope: { type: string, enum: [project, company, either] }, fields: { type: array, items: { $ref: '#/components/schemas/KindField' } }, lines: { type: array, items: { type: object, additionalProperties: false, required: [name, label, fields], properties: { name: { type: string }, label: { type: string }, fields: { type: array, items: { $ref: '#/components/schemas/KindField' } } } } }, files: { type: boolean }, pdf: { type: boolean }, signature: { type: boolean }, date: { type: [string, 'null'] }, due: { type: [string, 'null'] }, statuses: { type: array, items: { type: object, additionalProperties: false, required: [value, label], properties: { value: { type: string }, label: { type: string } } } } } }
-        RecordLine: { type: object, additionalProperties: false, required: [id, kind, number, title, status, status_label, project, date, due, amount, data, refs, lock_version, created_by, created_at, updated_at], properties: { id: { type: string, format: uuid }, kind: { type: string }, number: { type: string }, title: { type: string }, status: { type: string }, status_label: { type: string }, project: { oneOf: [{ type: 'null' }, { type: object, additionalProperties: false, required: [id, code, name], properties: { id: { type: string, format: uuid }, code: { type: string }, name: { type: string } } }] }, date: { type: [string, 'null'], format: date }, due: { type: [string, 'null'], format: date }, amount: { type: [number, 'null'] }, data: { type: object }, refs: { type: object }, lock_version: { type: integer }, created_by: { oneOf: [{ type: 'null' }, { type: object, additionalProperties: false, required: [id, name], properties: { id: { type: string, format: uuid }, name: { type: string } } }] }, created_at: { type: string, format: date-time }, updated_at: { type: string, format: date-time } } }
-        RecordFile: { type: object, additionalProperties: false, required: [id, name, mime, bytes, created_at], properties: { id: { type: string, format: uuid }, name: { type: string }, mime: { type: string }, bytes: { type: integer }, created_at: { type: string, format: date-time } } }
-        Record: { type: object, additionalProperties: false, required: [id, kind, number, title, status, status_label, project, date, due, amount, data, refs, lock_version, created_by, created_at, updated_at, lines, files, decided_by, decided_at, checked_by, can], properties: { id: { type: string, format: uuid }, kind: { type: string }, number: { type: string }, title: { type: string }, status: { type: string }, status_label: { type: string }, project: { oneOf: [{ type: 'null' }, { type: object, additionalProperties: false, required: [id, code, name], properties: { id: { type: string, format: uuid }, code: { type: string }, name: { type: string } } }] }, date: { type: [string, 'null'], format: date }, due: { type: [string, 'null'], format: date }, amount: { type: [number, 'null'] }, data: { type: object }, refs: { type: object }, lock_version: { type: integer }, created_by: { oneOf: [{ type: 'null' }, { type: object, additionalProperties: false, required: [id, name], properties: { id: { type: string, format: uuid }, name: { type: string } } }] }, created_at: { type: string, format: date-time }, updated_at: { type: string, format: date-time }, lines: { type: object }, files: { type: array, items: { $ref: '#/components/schemas/RecordFile' } }, decided_by: { oneOf: [{ type: 'null' }, { type: object, additionalProperties: false, required: [id, name], properties: { id: { type: string, format: uuid }, name: { type: string } } }] }, decided_at: { type: [string, 'null'], format: date-time }, checked_by: { type: [string, 'null'] }, can: { type: object, additionalProperties: false, required: [change, files, steps], properties: { change: { type: boolean }, files: { type: boolean }, steps: { type: array, items: { type: object, additionalProperties: false, required: [value, label, decides], properties: { value: { type: string }, label: { type: string }, decides: { type: boolean } } } } } } } }
-        RecordEvent: { type: object, additionalProperties: false, required: [id, record_id, kind, label, action, by, note, changes, created_at], properties: { id: { type: string, format: uuid }, record_id: { type: string, format: uuid }, kind: { type: string }, label: { type: string }, action: { type: string }, by: { type: [string, 'null'] }, note: { type: [string, 'null'] }, changes: { type: array, items: { type: object, additionalProperties: false, required: [field, type, old, new], properties: { field: { type: string }, type: { type: string }, old: true, new: true } } }, created_at: { type: string, format: date-time } } }
-        Figure: { type: object, additionalProperties: false, required: [name, title, project_id, wide, subtitle, note, from, to, cards, charts, tables], properties: { name: { type: string }, title: { type: string }, project_id: { type: [string, 'null'], format: uuid }, wide: { type: boolean }, subtitle: { type: [string, 'null'] }, note: { type: [string, 'null'] }, from: { type: string, format: date }, to: { type: string, format: date }, cards: { type: array, items: { type: object, additionalProperties: false, required: [label, value, type, tone, href], properties: { label: { type: string }, value: true, type: { type: string }, tone: { type: [string, 'null'] }, href: { type: [string, 'null'] } } } }, charts: { type: array, items: { type: object, additionalProperties: false, required: [title, type, labels, unit, series], properties: { title: { type: string }, type: { type: string, enum: [bar, line] }, labels: { type: array, items: { type: string } }, unit: { type: [string, 'null'] }, series: { type: array, items: { type: object, additionalProperties: false, required: [label, values], properties: { label: { type: string }, values: { type: array, items: { type: [number, 'null'] } } } } } } } }, tables: { type: array, items: { type: object, additionalProperties: false, required: [title, columns, rows, total], properties: { title: { type: [string, 'null'] }, columns: { type: array, items: { type: object, additionalProperties: false, required: [key, label, type], properties: { key: { type: string }, label: { type: string }, type: { type: string } } } }, rows: { type: array, items: { type: object } }, total: { type: [object, 'null'] } } } } } }
-        Options: { type: object, additionalProperties: false, required: [options, mail_works], properties: { options: { type: object, additionalProperties: false, required: [approval_limit, tds, vds, vat, retention, mail_daily, mail_weekly, mail_monthly, mail_alerts, missing_log_at, fuel_over], properties: { approval_limit: { type: [number, 'null'] }, tds: { type: [number, 'null'] }, vds: { type: [number, 'null'] }, vat: { type: [number, 'null'] }, retention: { type: [number, 'null'] }, mail_daily: { type: array, items: { type: string } }, mail_weekly: { type: array, items: { type: string } }, mail_monthly: { type: array, items: { type: string } }, mail_alerts: { type: boolean }, missing_log_at: { type: [string, 'null'] }, fuel_over: { type: [number, 'null'] } } }, mail_works: { type: boolean } } }
-        Portal: { type: object, additionalProperties: false, required: [id, name, project_id, project, parts, url, views, seen_at, created_at], properties: { id: { type: string, format: uuid }, name: { type: string }, project_id: { type: string, format: uuid }, project: { type: string }, parts: { type: array, items: { type: string, enum: [progress, reports, photos, bills, requests] } }, url: { type: string }, views: { type: integer }, seen_at: { type: [string, 'null'], format: date-time }, created_at: { type: string, format: date-time } } }
+        KindField:
+            {
+                type: object,
+                additionalProperties: false,
+                required: [name, type, label, required, computed, options, kinds, hint],
+                properties:
+                    {
+                        name: { type: string },
+                        type: { type: string },
+                        label: { type: string },
+                        required: { type: boolean },
+                        computed: { type: boolean },
+                        options:
+                            {
+                                oneOf:
+                                    [
+                                        { type: 'null' },
+                                        {
+                                            type: array,
+                                            items:
+                                                {
+                                                    type: object,
+                                                    additionalProperties: false,
+                                                    required: [value, label],
+                                                    properties: { value: { type: string }, label: { type: string } },
+                                                },
+                                        },
+                                    ],
+                            },
+                        kinds: { type: [array, 'null'], items: { type: string } },
+                        hint: { type: [string, 'null'] },
+                    },
+            }
+        Kind:
+            {
+                type: object,
+                additionalProperties: false,
+                required: [name, label, many, note, area, plan, scope, fields, lines, files, pdf, signature, date, due, statuses],
+                properties:
+                    {
+                        name: { type: string },
+                        label: { type: string },
+                        many: { type: string },
+                        note: { type: [string, 'null'] },
+                        area: { type: string },
+                        plan: { type: string, enum: [starter, pro, business] },
+                        scope: { type: string, enum: [project, company, either] },
+                        fields: { type: array, items: { $ref: '#/components/schemas/KindField' } },
+                        lines:
+                            {
+                                type: array,
+                                items:
+                                    {
+                                        type: object,
+                                        additionalProperties: false,
+                                        required: [name, label, fields],
+                                        properties:
+                                            {
+                                                name: { type: string },
+                                                label: { type: string },
+                                                fields: { type: array, items: { $ref: '#/components/schemas/KindField' } },
+                                            },
+                                    },
+                            },
+                        files: { type: boolean },
+                        pdf: { type: boolean },
+                        signature: { type: boolean },
+                        date: { type: [string, 'null'] },
+                        due: { type: [string, 'null'] },
+                        statuses:
+                            {
+                                type: array,
+                                items:
+                                    {
+                                        type: object,
+                                        additionalProperties: false,
+                                        required: [value, label],
+                                        properties: { value: { type: string }, label: { type: string } },
+                                    },
+                            },
+                    },
+            }
+        RecordLine:
+            {
+                type: object,
+                additionalProperties: false,
+                required:
+                    [
+                        id,
+                        kind,
+                        number,
+                        title,
+                        status,
+                        status_label,
+                        project,
+                        date,
+                        due,
+                        amount,
+                        data,
+                        refs,
+                        lock_version,
+                        created_by,
+                        created_at,
+                        updated_at,
+                    ],
+                properties:
+                    {
+                        id: { type: string, format: uuid },
+                        kind: { type: string },
+                        number: { type: string },
+                        title: { type: string },
+                        status: { type: string },
+                        status_label: { type: string },
+                        project:
+                            {
+                                oneOf:
+                                    [
+                                        { type: 'null' },
+                                        {
+                                            type: object,
+                                            additionalProperties: false,
+                                            required: [id, code, name],
+                                            properties:
+                                                { id: { type: string, format: uuid }, code: { type: string }, name: { type: string } },
+                                        },
+                                    ],
+                            },
+                        date: { type: [string, 'null'], format: date },
+                        due: { type: [string, 'null'], format: date },
+                        amount: { type: [number, 'null'] },
+                        data: { type: object },
+                        refs: { type: object },
+                        lock_version: { type: integer },
+                        created_by:
+                            {
+                                oneOf:
+                                    [
+                                        { type: 'null' },
+                                        {
+                                            type: object,
+                                            additionalProperties: false,
+                                            required: [id, name],
+                                            properties: { id: { type: string, format: uuid }, name: { type: string } },
+                                        },
+                                    ],
+                            },
+                        created_at: { type: string, format: date-time },
+                        updated_at: { type: string, format: date-time },
+                    },
+            }
+        RecordFile:
+            {
+                type: object,
+                additionalProperties: false,
+                required: [id, name, mime, bytes, created_at],
+                properties:
+                    {
+                        id: { type: string, format: uuid },
+                        name: { type: string },
+                        mime: { type: string },
+                        bytes: { type: integer },
+                        created_at: { type: string, format: date-time },
+                    },
+            }
+        Record:
+            {
+                type: object,
+                additionalProperties: false,
+                required:
+                    [
+                        id,
+                        kind,
+                        number,
+                        title,
+                        status,
+                        status_label,
+                        project,
+                        date,
+                        due,
+                        amount,
+                        data,
+                        refs,
+                        lock_version,
+                        created_by,
+                        created_at,
+                        updated_at,
+                        lines,
+                        files,
+                        decided_by,
+                        decided_at,
+                        checked_by,
+                        can,
+                    ],
+                properties:
+                    {
+                        id: { type: string, format: uuid },
+                        kind: { type: string },
+                        number: { type: string },
+                        title: { type: string },
+                        status: { type: string },
+                        status_label: { type: string },
+                        project:
+                            {
+                                oneOf:
+                                    [
+                                        { type: 'null' },
+                                        {
+                                            type: object,
+                                            additionalProperties: false,
+                                            required: [id, code, name],
+                                            properties:
+                                                { id: { type: string, format: uuid }, code: { type: string }, name: { type: string } },
+                                        },
+                                    ],
+                            },
+                        date: { type: [string, 'null'], format: date },
+                        due: { type: [string, 'null'], format: date },
+                        amount: { type: [number, 'null'] },
+                        data: { type: object },
+                        refs: { type: object },
+                        lock_version: { type: integer },
+                        created_by:
+                            {
+                                oneOf:
+                                    [
+                                        { type: 'null' },
+                                        {
+                                            type: object,
+                                            additionalProperties: false,
+                                            required: [id, name],
+                                            properties: { id: { type: string, format: uuid }, name: { type: string } },
+                                        },
+                                    ],
+                            },
+                        created_at: { type: string, format: date-time },
+                        updated_at: { type: string, format: date-time },
+                        lines: { type: object },
+                        files: { type: array, items: { $ref: '#/components/schemas/RecordFile' } },
+                        decided_by:
+                            {
+                                oneOf:
+                                    [
+                                        { type: 'null' },
+                                        {
+                                            type: object,
+                                            additionalProperties: false,
+                                            required: [id, name],
+                                            properties: { id: { type: string, format: uuid }, name: { type: string } },
+                                        },
+                                    ],
+                            },
+                        decided_at: { type: [string, 'null'], format: date-time },
+                        checked_by: { type: [string, 'null'] },
+                        can:
+                            {
+                                type: object,
+                                additionalProperties: false,
+                                required: [change, files, steps],
+                                properties:
+                                    {
+                                        change: { type: boolean },
+                                        files: { type: boolean },
+                                        steps:
+                                            {
+                                                type: array,
+                                                items:
+                                                    {
+                                                        type: object,
+                                                        additionalProperties: false,
+                                                        required: [value, label, decides],
+                                                        properties:
+                                                            {
+                                                                value: { type: string },
+                                                                label: { type: string },
+                                                                decides: { type: boolean },
+                                                            },
+                                                    },
+                                            },
+                                    },
+                            },
+                    },
+            }
+        RecordEvent:
+            {
+                type: object,
+                additionalProperties: false,
+                required: [id, record_id, kind, label, action, by, note, changes, created_at],
+                properties:
+                    {
+                        id: { type: string, format: uuid },
+                        record_id: { type: string, format: uuid },
+                        kind: { type: string },
+                        label: { type: string },
+                        action: { type: string },
+                        by: { type: [string, 'null'] },
+                        note: { type: [string, 'null'] },
+                        changes:
+                            {
+                                type: array,
+                                items:
+                                    {
+                                        type: object,
+                                        additionalProperties: false,
+                                        required: [field, type, old, new],
+                                        properties: { field: { type: string }, type: { type: string }, old: true, new: true },
+                                    },
+                            },
+                        created_at: { type: string, format: date-time },
+                    },
+            }
+        Figure:
+            {
+                type: object,
+                additionalProperties: false,
+                required: [name, title, project_id, wide, subtitle, note, from, to, cards, charts, tables, words],
+                properties:
+                    {
+                        words:
+                            {
+                                type: object,
+                                additionalProperties: false,
+                                required: [pick, status],
+                                properties:
+                                    {
+                                        pick: { type: object, additionalProperties: { type: string } },
+                                        status: { type: object, additionalProperties: { type: string } },
+                                    },
+                            },
+                        name: { type: string },
+                        title: { type: string },
+                        project_id: { type: [string, 'null'], format: uuid },
+                        wide: { type: boolean },
+                        subtitle: { type: [string, 'null'] },
+                        note: { type: [string, 'null'] },
+                        from: { type: string, format: date },
+                        to: { type: string, format: date },
+                        cards:
+                            {
+                                type: array,
+                                items:
+                                    {
+                                        type: object,
+                                        additionalProperties: false,
+                                        required: [label, value, type, tone, href],
+                                        properties:
+                                            {
+                                                label: { type: string },
+                                                value: true,
+                                                type: { type: string },
+                                                tone: { type: [string, 'null'] },
+                                                href: { type: [string, 'null'] },
+                                            },
+                                    },
+                            },
+                        charts:
+                            {
+                                type: array,
+                                items:
+                                    {
+                                        type: object,
+                                        additionalProperties: false,
+                                        required: [title, type, labels, unit, series],
+                                        properties:
+                                            {
+                                                title: { type: string },
+                                                type: { type: string, enum: [bar, line] },
+                                                labels: { type: array, items: { type: string } },
+                                                unit: { type: [string, 'null'] },
+                                                series:
+                                                    {
+                                                        type: array,
+                                                        items:
+                                                            {
+                                                                type: object,
+                                                                additionalProperties: false,
+                                                                required: [label, values],
+                                                                properties:
+                                                                    {
+                                                                        label: { type: string },
+                                                                        values: { type: array, items: { type: [number, 'null'] } },
+                                                                    },
+                                                            },
+                                                    },
+                                            },
+                                    },
+                            },
+                        tables:
+                            {
+                                type: array,
+                                items:
+                                    {
+                                        type: object,
+                                        additionalProperties: false,
+                                        required: [title, columns, rows, total],
+                                        properties:
+                                            {
+                                                title: { type: [string, 'null'] },
+                                                columns:
+                                                    {
+                                                        type: array,
+                                                        items:
+                                                            {
+                                                                type: object,
+                                                                additionalProperties: false,
+                                                                required: [key, label, type],
+                                                                properties:
+                                                                    {
+                                                                        key: { type: string },
+                                                                        label: { type: string },
+                                                                        type: { type: string },
+                                                                    },
+                                                            },
+                                                    },
+                                                rows: { type: array, items: { type: object } },
+                                                total: { type: [object, 'null'] },
+                                            },
+                                    },
+                            },
+                    },
+            }
+        Options:
+            {
+                type: object,
+                additionalProperties: false,
+                required: [options, mail_works],
+                properties:
+                    {
+                        options:
+                            {
+                                type: object,
+                                additionalProperties: false,
+                                required:
+                                    [
+                                        approval_limit,
+                                        tds,
+                                        vds,
+                                        vat,
+                                        retention,
+                                        mail_daily,
+                                        mail_weekly,
+                                        mail_monthly,
+                                        mail_alerts,
+                                        missing_log_at,
+                                        fuel_over,
+                                    ],
+                                properties:
+                                    {
+                                        approval_limit: { type: [number, 'null'] },
+                                        tds: { type: [number, 'null'] },
+                                        vds: { type: [number, 'null'] },
+                                        vat: { type: [number, 'null'] },
+                                        retention: { type: [number, 'null'] },
+                                        mail_daily: { type: array, items: { type: string } },
+                                        mail_weekly: { type: array, items: { type: string } },
+                                        mail_monthly: { type: array, items: { type: string } },
+                                        mail_alerts: { type: boolean },
+                                        missing_log_at: { type: [string, 'null'] },
+                                        fuel_over: { type: [number, 'null'] },
+                                    },
+                            },
+                        mail_works: { type: boolean },
+                    },
+            }
+        Portal:
+            {
+                type: object,
+                additionalProperties: false,
+                required: [id, name, project_id, project, parts, url, views, seen_at, created_at],
+                properties:
+                    {
+                        id: { type: string, format: uuid },
+                        name: { type: string },
+                        project_id: { type: string, format: uuid },
+                        project: { type: string },
+                        parts: { type: array, items: { type: string, enum: [progress, reports, photos, bills, requests] } },
+                        url: { type: string },
+                        views: { type: integer },
+                        seen_at: { type: [string, 'null'], format: date-time },
+                        created_at: { type: string, format: date-time },
+                    },
+            }
         WorkDone:
             type: object
             additionalProperties: false
@@ -3215,7 +4216,12 @@ components:
                         mobile_devices: { $ref: '#/components/schemas/Usage' }
                         desktop_devices: { $ref: '#/components/schemas/Usage' }
                 photos_per_log: { type: [integer, 'null'] }
-                parts: { type: object, additionalProperties: { type: boolean }, description: 'Which parts of the app and which kinds of record the package has.' }
+                parts:
+                    {
+                        type: object,
+                        additionalProperties: { type: boolean },
+                        description: 'Which parts of the app and which kinds of record the package has.',
+                    }
                 resets_at: { type: [string, 'null'], format: date-time }
         Me:
             type: object
@@ -3234,7 +4240,24 @@ components:
                         rights:
                             type: object
                             additionalProperties: false
-                            required: [company.manage, projects.write, logs.write, logs.approve, summaries.create, read, money.see, money.approve, records.approve, plan.write, site.write, people.write, store.write, store.see, party.write]
+                            required:
+                                [
+                                    company.manage,
+                                    projects.write,
+                                    logs.write,
+                                    logs.approve,
+                                    summaries.create,
+                                    read,
+                                    money.see,
+                                    money.approve,
+                                    records.approve,
+                                    plan.write,
+                                    site.write,
+                                    people.write,
+                                    store.write,
+                                    store.see,
+                                    party.write,
+                                ]
                             properties:
                                 company.manage: { type: boolean }
                                 projects.write: { type: boolean }
@@ -3277,7 +4300,25 @@ components:
             required: [id, type, text_bn, text_en, log_id, record_id, read_at, created_at]
             properties:
                 id: { type: string, format: uuid }
-                type: { type: string, enum: [log_submitted, log_approved, log_returned, receipt, record_submitted, record_approved, record_returned, record_over_limit, client_accepted, client_refused, task_given, alert] }
+                type:
+                    {
+                        type: string,
+                        enum:
+                            [
+                                log_submitted,
+                                log_approved,
+                                log_returned,
+                                receipt,
+                                record_submitted,
+                                record_approved,
+                                record_returned,
+                                record_over_limit,
+                                client_accepted,
+                                client_refused,
+                                task_given,
+                                alert,
+                            ],
+                    }
                 text_bn: { type: string }
                 text_en: { type: string }
                 log_id: { type: [string, 'null'], format: uuid }

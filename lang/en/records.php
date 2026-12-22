@@ -619,6 +619,7 @@ return [
         'handed_over' => 'Handed over',
     ],
     'moves' => [
+        'back' => 'Take the approval back',
         'submitted' => 'Send for approval',
         'approved' => 'Approve',
         'rejected' => 'Reject',

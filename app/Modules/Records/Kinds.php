@@ -3,6 +3,7 @@
 namespace App\Modules\Records;
 
 use App\Support\ApiException;
+use Illuminate\Support\Facades\Lang;
 
 /** Every kind of record: its fields, who may see and write it, the steps it goes through and the package it is in. */
 final class Kinds
@@ -131,7 +132,12 @@ final class Kinds
 
     public static function option(?string $value): string
     {
-        return $value === null ? '' : (string) __("records.options.$value");
+        if ($value === null) {
+            return '';
+        }
+
+        // Some lists name kinds of papers: income from a "bill" or a "sale".
+        return isset(self::all()[$value]) && ! Lang::has("records.options.$value") ? self::name($value) : (string) __("records.options.$value");
     }
 
     public static function status(string $value): string

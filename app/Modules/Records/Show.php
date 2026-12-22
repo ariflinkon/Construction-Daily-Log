@@ -41,7 +41,7 @@ final class Show
 
         return $this->head($record, $this->names(collect([$record]))) + [
             'lines' => (object) $lines, 'files' => $record->files->map(self::file(...))->all(), 'decided_by' => $record->decider?->only(['id', 'name']), 'decided_at' => Resources::time($record->decided_at),
-            'checked_by' => $record->data['checked_by'] ?? null, 'can' => ['change' => $changeable, 'files' => $it['files'] && $changeable, 'steps' => array_map(fn (string $step): array => ['value' => $step, 'label' => (string) __("records.moves.$step"), 'decides' => in_array($step, $it['steps']['decide'], true)], $this->records->steps($record))],
+            'checked_by' => $record->data['checked_by'] ?? null, 'can' => ['change' => $changeable, 'files' => $it['files'] && $changeable, 'steps' => array_map(fn (string $step): array => ['value' => $step, 'label' => (string) __('records.moves.'.($step === 'submitted' && ! in_array($record->status, ['draft', 'rejected'], true) ? 'back' : $step)), 'decides' => in_array($step, $it['steps']['decide'], true)], $this->records->steps($record))],
         ];
     }
 

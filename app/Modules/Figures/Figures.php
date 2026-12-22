@@ -6,6 +6,7 @@ use App\Models\Project;
 use App\Models\Record;
 use App\Modules\Billing\Plans;
 use App\Modules\Companies\Tenant;
+use App\Modules\Records\Kinds;
 use App\Modules\Records\Records;
 use App\Support\ApiException;
 use Carbon\CarbonImmutable;
@@ -94,6 +95,28 @@ final class Figures
         $since = $from === null ? $until->startOfMonth() : CarbonImmutable::parse($from, 'Asia/Dhaka');
         $ask = new Ask($project, $since->min($until), $until, $subject);
 
-        return ['name' => $name, 'title' => self::title($name), 'project_id' => $project?->id, 'from' => $ask->from->toDateString(), 'to' => $ask->to->toDateString(), 'wide' => $wide] + app($desk)->$method($ask);
+        $figure = app($desk)->$method($ask);
+
+        return ['name' => $name, 'title' => self::title($name), 'project_id' => $project?->id, 'from' => $ask->from->toDateString(), 'to' => $ask->to->toDateString(), 'wide' => $wide] + $figure + ['words' => self::words($figure['tables'])];
+    }
+
+    /**
+     * What the codes in the tables are called, for the screen.
+     *
+     * @param  list<array<string, mixed>>  $tables
+     * @return array{pick: object, status: object}
+     */
+    private static function words(array $tables): array
+    {
+        $words = ['pick' => [], 'status' => []];
+        foreach ($tables as $table) {
+            foreach (array_filter($table['columns'], fn (array $column): bool => isset($words[$column['type']])) as $column) {
+                foreach (array_unique(array_filter(array_column($table['rows'], $column['key']), is_string(...))) as $value) {
+                    $words[$column['type']][$value] = $column['type'] === 'pick' ? Kinds::option($value) : Kinds::status($value);
+                }
+            }
+        }
+
+        return array_map(fn (array $list): object => (object) $list, $words);
     }
 }

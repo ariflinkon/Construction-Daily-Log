@@ -18,6 +18,7 @@ import { to } from '@/lib/path';
 import { usePlayer } from '@/lib/player';
 import { takeProblem } from '@/lib/problem';
 import { onArrival } from '@/lib/sender';
+import { query, useLoad } from '@/lib/works';
 import type { Lists, Log, Shared } from '@/types';
 
 interface Props {
@@ -409,8 +410,45 @@ export function Day({ log, onEdit }: { log: Log; onEdit?: () => void }) {
                         [t('field.author'), log.author?.name],
                     ]}
                 />
+                <Forecast log={log} />
             </div>
         </Section>
+    );
+}
+
+/** What the forecast model says of that day. A person decides, because nobody measured it on the site. */
+function Forecast({ log }: { log: Log }) {
+    const { t, label, amount } = useText();
+    const { parts } = usePage<Shared>().props.company!.access;
+    const { data } = useLoad(
+        () =>
+            parts.weather && log.project.id !== 'sample'
+                ? api<{
+                      days: {
+                          condition: string | null;
+                          rain: number | null;
+                          wet_hours: number | null;
+                          high: number | null;
+                          low: number | null;
+                      }[];
+                  }>('GET', `weather${query({ project_id: log.project.id, from: log.date, to: log.date })}`)
+                : Promise.resolve({ days: [] }),
+        [log.project.id, log.date, parts.weather],
+    );
+    const day = data?.days[0];
+    if (!day || day.condition === null) {
+        return null;
+    }
+
+    return (
+        <p className="text-sm text-soft">
+            {t('weather.seen', {
+                what: label('weathers', day.condition),
+                rain: amount(day.rain ?? 0),
+                high: day.high === null ? '—' : amount(Math.round(day.high)),
+            })}{' '}
+            {t('weather.source')}
+        </p>
     );
 }
 

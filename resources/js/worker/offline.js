@@ -100,3 +100,43 @@ self.addEventListener('fetch', (event) => {
         event.respondWith(page(request, url));
     }
 });
+
+/** News from the server while the app is closed. */
+self.addEventListener('push', (event) => {
+    let news = {};
+    try {
+        news = event.data?.json() ?? {};
+    } catch {
+        // Something else than ours. Say at least that there is news, because every push must show one.
+    }
+    event.waitUntil(
+        self.registration.showNotification(news.title ?? 'Site Log', {
+            body: news.body ?? '',
+            icon: `${BASE}/icon-192.png`,
+            badge: `${BASE}/icon-192.png`,
+            data: { url: news.url ?? `${BASE}/notifications` },
+        }),
+    );
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const url = new URL(event.notification.data?.url ?? `${BASE}/notifications`, self.location.origin);
+    event.waitUntil(
+        (async () => {
+            // Never an address of another site.
+            if (url.origin !== self.location.origin) {
+                return;
+            }
+            const open = (await self.clients.matchAll({ type: 'window' })).find((page) =>
+                new URL(page.url).pathname.startsWith(`${BASE}/`),
+            );
+            if (open) {
+                await open.focus();
+                await open.navigate(url.href);
+            } else {
+                await self.clients.openWindow(url.href);
+            }
+        })(),
+    );
+});

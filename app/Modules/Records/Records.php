@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Modules\Billing\Plans;
 use App\Modules\Billing\Quota;
 use App\Modules\Companies\Tenant;
+use App\Modules\Reports\Words;
 use App\Modules\System\Notifier;
 use App\Support\ApiException;
 use App\Support\Files;
@@ -89,7 +90,7 @@ final class Records
             }
 
             return $record->refresh();
-        });
+        }, 3);
     }
 
     /**
@@ -127,7 +128,7 @@ final class Records
             $this->finish($record, 'changed', null, $changes);
 
             return $record->refresh();
-        });
+        }, 3);
     }
 
     /** Moves a record to its next step. */
@@ -190,7 +191,7 @@ final class Records
             }
 
             return $record->refresh();
-        });
+        }, 3);
     }
 
     public function delete(Record $record, int $version): void
@@ -208,7 +209,7 @@ final class Records
             }
             $record->delete();
             $this->finish($record, 'deleted', null);
-        });
+        }, 3);
     }
 
     /** @return Collection<int, RecordFile> */
@@ -482,6 +483,9 @@ final class Records
     /** The title in the reader's language. */
     public static function shown(string $title): string
     {
+        $words = new Words($language = app()->getLocale() === 'en' ? 'en' : 'bn', $language);
+        $title = (string) preg_replace_callback('/(?<=^| · )\d{4}-\d\d-\d\d(?=$| · )/', fn (array $match): string => $words->date($match[0]), $title);
+
         return (string) preg_replace_callback('/(^| · )@([a-z0-9_]+)/', fn (array $match): string => $match[1].Kinds::option($match[2]), $title);
     }
 

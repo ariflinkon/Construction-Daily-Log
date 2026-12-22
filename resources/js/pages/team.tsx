@@ -16,7 +16,9 @@ interface Invitation {
     link?: string;
 }
 
-const ROLES: Role[] = ['manager', 'engineer', 'viewer'];
+const ROLES: Role[] = ['manager', 'engineer', 'accountant', 'storekeeper', 'viewer'];
+/** The larger packages have these two. */
+const LATER: Role[] = ['accountant', 'storekeeper'];
 
 export default function Team({ members }: { members: Member[] }) {
     const { t, date } = useText();
@@ -29,7 +31,8 @@ export default function Team({ members }: { members: Member[] }) {
     const [copied, setCopied] = useState(false);
     const [open, setOpen] = useState<Member | null>(null);
     const { act, busy, problem } = useAct();
-    const roles = ROLES.map((value) => ({ value, label: t(`role.${value}`) }));
+    const { parts } = company!.access;
+    const roles = ROLES.filter((value) => parts.roles || !LATER.includes(value)).map((value) => ({ value, label: t(`role.${value}`) }));
     const load = useCallback(
         () => api<{ invitations: Invitation[] }>('GET', 'company/members').then((answer) => setInvitations(answer.invitations)),
         [],
@@ -55,7 +58,10 @@ export default function Team({ members }: { members: Member[] }) {
                             <p className="text-sm wrap-anywhere text-soft">{member.email}</p>
                         </div>
                         <Tag>{t(`role.${member.role}`)}</Tag>
-                        {member.role === 'engineer' && member.can_approve && <Tag tone="good">{t('team.approves')}</Tag>}
+                        {['engineer', 'accountant'].includes(member.role) && member.can_approve && (
+                            <Tag tone="good">{t('team.approves')}</Tag>
+                        )}
+                        {['manager', 'engineer'].includes(member.role) && member.can_money && <Tag>{t('team.sees_money')}</Tag>}
                         {owner && member.role !== 'owner' && (
                             <Button look="plain" onClick={() => setOpen(member)}>
                                 {t('common.edit')}
@@ -150,7 +156,14 @@ export default function Team({ members }: { members: Member[] }) {
                                     name: 'can_approve',
                                     label: t('team.may_approve'),
                                     type: 'check',
-                                    when: (values) => values.role === 'engineer',
+                                    when: (values) => ['engineer', 'accountant'].includes(values.role),
+                                },
+                                {
+                                    name: 'can_money',
+                                    label: t('team.may_money'),
+                                    type: 'check',
+                                    hint: t('team.may_money_note'),
+                                    when: (values) => ['manager', 'engineer'].includes(values.role),
                                 },
                             ]}
                             onSend={async (values) => {

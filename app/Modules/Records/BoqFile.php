@@ -124,6 +124,6 @@ final class BoqFile
             }
 
             return count($rows);
-        });
+        }, 3);
     }
 }

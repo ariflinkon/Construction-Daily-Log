@@ -60,7 +60,7 @@ final class Templates
             }
 
             return count($phases) + count($made) + count($it['milestones']);
-        });
+        }, 3);
     }
 
     /** @return array<string, mixed> */

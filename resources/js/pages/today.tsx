@@ -1,7 +1,9 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Mic } from 'lucide-react';
 import { useEffect } from 'react';
+import { CheckIn } from '@/components/checkin';
 import { LogList, Status } from '@/components/log';
+import { Todo } from '@/components/todo';
 import { ButtonLink, Empty, Section, Title } from '@/components/ui';
 import { useText } from '@/lib/i18n';
 import { to } from '@/lib/path';
@@ -47,6 +49,8 @@ export default function Today({ today, projects, pending, open }: Props) {
                     <LogList logs={pending} />
                 </Section>
             )}
+            <Todo />
+            <CheckIn projects={projects} />
             <Section title={t('today.projects')}>
                 {projects.length === 0 ? (
                     <Empty
@@ -61,7 +65,9 @@ export default function Today({ today, projects, pending, open }: Props) {
                             <li key={item.id} className="px-4 py-3">
                                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                                     <span className="min-w-0 flex-1 basis-56">
-                                        <span className="block font-medium wrap-anywhere">{project(item)}</span>
+                                        <Link href={to(`/projects/${item.id}`)} className="block font-medium wrap-anywhere hover:underline">
+                                            {project(item)}
+                                        </Link>
                                         <span className="text-sm text-soft">{item.code}</span>
                                     </span>
                                     {item.logs.length === 0 && (
