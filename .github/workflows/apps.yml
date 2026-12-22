@@ -124,6 +124,7 @@ jobs:
           path: app
       - run: |
           composer install --no-interaction --prefer-dist --no-progress --quiet
+          cp .env.example .env && php artisan key:generate
           cp ../site-log/clients/tool/ReleaseTest.php tests/Feature/
           APK=$(find "$GITHUB_WORKSPACE/app" -name '*.apk') php vendor/bin/phpunit --no-progress tests/Feature/ReleaseTest.php
         working-directory: hub

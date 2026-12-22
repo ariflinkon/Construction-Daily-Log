@@ -34,7 +34,11 @@ android {
     }
 
     // A file for geckox.net: smaller to download, a little larger on the phone. Google Play does this better by itself.
-    packaging.jniLibs.useLegacyPackaging = findProperty("sitelog.small") == "true"
+    if (findProperty("sitelog.small") == "true") {
+        packaging.jniLibs.useLegacyPackaging = true
+        // Flutter is not in it for this kind of processor, so nothing else may claim that it is.
+        packaging.jniLibs.excludes += "lib/x86_64/**"
+    }
 
     signingConfigs {
         if (signed) {
