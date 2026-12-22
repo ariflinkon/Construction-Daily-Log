@@ -15,10 +15,10 @@ use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
-/** What must work before a customer comes in. Writes one small file and removes it. */
+/** What must work before a customer comes in. Writes one small file and removes it, and makes one backup, which stays. */
 final class Smoke
 {
-    public function __construct(private MainSite $site, private Files $files, private Engine $engine, private Settings $settings, private Pdf $pdf) {}
+    public function __construct(private MainSite $site, private Files $files, private Engine $engine, private Settings $settings, private Pdf $pdf, private Backup $backup) {}
 
     public function run(Command $console, bool $live): int
     {
@@ -74,6 +74,7 @@ final class Smoke
 
                 return intdiv(strlen($file), 1024).' KB with Bangla letters';
             },
+            'backup' => fn (): string => $this->backup->run() ?? throw new RuntimeException('No backup was made. The log says why.'),
             'scheduler' => function () use ($must): string {
                 $last = Cache::get('scheduler:last');
                 $must($last !== null && now()->parse($last)->gt(now()->subMinutes(5)), 'The cron line has not run in the last 5 minutes.');

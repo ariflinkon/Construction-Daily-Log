@@ -117,7 +117,8 @@ final class Backup
 
     private function key(): string
     {
-        $key = (string) base64_decode((string) config('sitelog.backup.key'), true);
+        // With or without the "base64:" that deploy/configure.php and `key:generate --show` put in front.
+        $key = (string) base64_decode(preg_replace('/^base64:/', '', (string) config('sitelog.backup.key')), true);
 
         return strlen($key) === 32 ? $key : throw new RuntimeException('BACKUP_KEY must be 32 bytes in Base64');
     }

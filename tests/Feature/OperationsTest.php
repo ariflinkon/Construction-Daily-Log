@@ -19,7 +19,7 @@ function scheduled(string $name): void
 }
 
 it('restores a backup exactly, and refuses a wrong key or a damaged file', function (): void {
-    config(['sitelog.backup.key' => base64_encode(random_bytes(32))]);
+    config(['sitelog.backup.key' => 'base64:'.base64_encode(random_bytes(32))]);
     $owner = owner();
     approved($owner, project($owner));
     $all = fn (): array => collect(Schema::getTableListing(schemaQualified: false))->reject(fn (string $t): bool => in_array($t, ['cache', 'cache_locks', 'sessions', 'jobs', 'migrations', 'idempotency_keys'], true))->mapWithKeys(fn (string $t): array => [$t => DB::table($t)->get()->map(fn ($row) => (array) $row)->all()])->all();
