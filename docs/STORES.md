@@ -87,7 +87,7 @@ On Google Play the same way of working is allowed as long as the app does not le
 
 ## Outside the stores
 
-The `.apk` can also be offered at geckox.net: Admin → App releases. Google is introducing a check of developers for apps outside Google Play as well, so register the app's id and key in the Android developer console when it reaches your country.
+The `.apk` can also be offered at geckox.net: Admin → Catalog → GeckoX Site Log → App releases. Google is introducing a check of developers for apps outside Google Play as well, so register the app's id and key in the Android developer console when it reaches your country.
 
 ## Pictures and texts for the store page
 

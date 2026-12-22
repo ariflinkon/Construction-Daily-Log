@@ -2,8 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Pages\SiteLog\Releases;
+use App\Filament\Resources\Software\Pages\Releases;
 use App\Models\AppRelease;
+use App\Models\Product;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,7 +28,8 @@ class ReleaseTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'admin']));
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         $apk = getenv('APK');
-        Livewire::test(Releases::class)->callAction('add', [
+        $page = ['record' => Product::where('license_product_code', 'geckox-sitelog')->sole()->id];
+        Livewire::test(Releases::class, $page)->callAction('add', [
             'platform' => 'android', 'version' => '1.0.0', 'build' => 1, 'min_build' => 0, 'notes_bn' => 'x', 'notes_en' => 'x', 'reason' => 'First build',
             'file' => UploadedFile::fake()->createWithContent('app.apk', file_get_contents($apk)),
         ])->assertHasNoActionErrors();
@@ -35,7 +37,7 @@ class ReleaseTest extends TestCase
         $this->assertSame(['draft', hash_file('sha256', $apk), filesize($apk)], [$release->status, $release->sha256, $release->size]);
         $address = route('app.download', ['geckox-sitelog', 'android']);
         $this->get($address)->assertNotFound();
-        Livewire::test(Releases::class)->callTableAction('publish', $release, ['reason' => 'Test Hub'])->assertNotified('Published');
+        Livewire::test(Releases::class, $page)->callTableAction('publish', $release, ['reason' => 'Test Hub'])->assertNotified('Published');
         $got = $this->get($address)->assertOk();
         $this->assertSame($release->sha256, hash('sha256', $got->streamedContent()));
         fwrite(STDERR, "draft 404, then downloaded {$release->size} bytes, SHA-256 {$release->sha256}, header {$got->headers->get('X-Checksum-Sha256')}\n");

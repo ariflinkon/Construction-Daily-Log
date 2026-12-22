@@ -173,7 +173,7 @@ jobs:
           retention-days: 5
 
   ios:
-    name: iPhone build and simulator
+    name: iPhone build
     concurrency: { group: 'apps-ios-${{ github.ref }}', cancel-in-progress: false }
     runs-on: macos-latest
     timeout-minutes: 60
@@ -181,24 +181,42 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup
       - uses: ./.github/actions/flutter
-      # A new simulator is busy with itself for minutes. It does that while the app is built.
-      - name: Start the phone
-        run: |
-          phone=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][-1].udid')
-          echo "PHONE=$phone" >> "$GITHUB_ENV"
-          xcrun simctl boot "$phone"
       - run: flutter build ios --release --no-codesign
         working-directory: clients/mobile
+
+  simulator:
+    name: iPhone simulator (${{ matrix.mac }})
+    # GitHub is often short of one kind of Mac, so both are asked.
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15, macos-15-intel]
+    concurrency: { group: 'apps-simulator-${{ matrix.mac }}-${{ github.ref }}', cancel-in-progress: false }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/flutter
+      - uses: ./.github/actions/maestro
       - run: flutter build ios --simulator --debug --dart-define SITELOG_URL=http://127.0.0.1:8323/sitelog
         working-directory: clients/mobile
-      - uses: ./.github/actions/maestro
+      # iOS 18 asks less of these small computers than iOS 26. The log collector is the busiest program of a new simulator.
+      - name: Start the phone
+        run: |
+          phone=$(xcrun simctl list devices available -j | jq -r '.devices | ([to_entries[] | select(.key | contains("iOS-18")) | .value[]] + [.[][]]) | [.[] | select(.name | startswith("iPhone"))][0].udid')
+          echo "PHONE=$phone" >> "$GITHUB_ENV"
+          sudo launchctl unload -w /System/Library/LaunchDaemons/com.apple.diagnosticd.plist || true
+          xcrun simctl boot "$phone"
+          xcrun simctl bootstatus "$phone" -b | tail -3
+          xcrun simctl spawn "$phone" killall diagnosticd || true
       - name: Simulator
         run: |
           node clients/tool/backend.mjs 8323 > /tmp/backend.log 2>&1 &
           for _ in $(seq 60); do curl -sf http://127.0.0.1:8323/sitelog/up && break; sleep 1; done
-          xcrun simctl bootstatus "$PHONE" -b | tail -3
           xcrun simctl install "$PHONE" clients/mobile/build/ios/iphonesimulator/Runner.app
           # Until the computer is calm, pages take longer than Safari waits.
           for _ in $(seq 40); do
@@ -206,7 +224,8 @@ jobs:
               sleep 10
           done
           uptime
-          curl -sL -o /dev/null -w 'first page %{http_code} in %{time_total} s\n' http://127.0.0.1:8323/sitelog/
+          ps -Aro %cpu,comm | head -8
+          curl -s -o /dev/null -w 'a page: %{http_code} in %{time_total} s\n' http://127.0.0.1:8323/sitelog/privacy
           sh clients/e2e/run.sh 8323 net.geckox.sitelog || { tail -40 /tmp/backend.log; uptime; exit 1; }
       - name: Pictures, small, in the log
         if: always()
@@ -214,7 +233,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: shots-ios
+          name: shots-ios-${{ matrix.mac }}
           path: |
             storage/app-shots
             /tmp/backend.log
