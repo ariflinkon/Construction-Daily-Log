@@ -87,3 +87,10 @@ it('limits how often one address may ask', function (): void {
     }
     $answer->assertStatus(429);
 });
+
+it('gives no session with files a browser asks for without cookies', function (): void {
+    foreach (['up', 'manifest', 'worker'] as $name) {
+        $answer = $this->get(route($name))->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+        expect($answer->headers->getCookies())->toBe([]);
+    }
+});
