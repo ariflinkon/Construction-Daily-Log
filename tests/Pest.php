@@ -167,3 +167,19 @@ function approved(User $user, Project $project, array $data = []): DailyLog
 
     return $log->fresh();
 }
+
+/** A signed call as geckox.net makes it. @param array<string, mixed> $data */
+function fromSite(string $path, array $data, array $change = []): TestResponse
+{
+    $body = json_encode((object) $data);
+    $time = $change['time'] ?? (string) time();
+    $signature = $change['signature'] ?? hash_hmac('sha256', implode("\n", [$change['direction'] ?? 'site-to-tool', "/$path", $time, hash('sha256', $change['signed_body'] ?? $body)]), $change['secret'] ?? 'test-secret');
+
+    return test()->call('POST', "/$path", server: ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_GX_TIMESTAMP' => $time, 'HTTP_X_GX_SIGNATURE' => $signature], content: $body);
+}
+
+/** A signed call of an administrator, with who and why. @param array<string, mixed> $data */
+function admin(string $path, array $data = []): TestResponse
+{
+    return fromSite("site/admin/$path", $data + ['admin' => 1, 'reason' => 'গ্রাহক ফোন করেছিলেন', 'request' => (string) Str::uuid(), 'page' => 1, 'per_page' => 20]);
+}

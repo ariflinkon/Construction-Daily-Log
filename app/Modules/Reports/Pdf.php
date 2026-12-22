@@ -58,6 +58,7 @@ final class Pdf
                 $pdf->showWatermarkText = true;
             }
             $pdf->WriteHTML(view('pdf.style', ['color' => $color])->render(), HTMLParserMode::HEADER_CSS);
+            $pdf->defaultPageNumStyle = $report->language === 'bn' && $brand['report_digits'] === 'bn' ? 'bengali' : '1';
             $pdf->SetHTMLFooter(self::shaped(view('pdf.footer', $view)->render()));
             $pdf->WriteHTML(self::shaped(view($report->report_type === 'daily' ? 'pdf.daily' : 'pdf.summary', $view)->render()), HTMLParserMode::HTML_BODY);
             $pages = $pdf->page;

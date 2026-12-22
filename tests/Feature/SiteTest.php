@@ -7,17 +7,6 @@ use App\Modules\Site\Entitlements;
 use App\Modules\Site\MainSite;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Testing\TestResponse;
-
-/** @param array<string, mixed> $data */
-function fromSite(string $path, array $data, array $change = []): TestResponse
-{
-    $body = json_encode((object) $data);
-    $time = $change['time'] ?? (string) time();
-    $signature = $change['signature'] ?? hash_hmac('sha256', implode("\n", [$change['direction'] ?? 'site-to-tool', "/$path", $time, hash('sha256', $change['signed_body'] ?? $body)]), $change['secret'] ?? 'test-secret');
-
-    return test()->call('POST', "/$path", server: ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_GX_TIMESTAMP' => $time, 'HTTP_X_GX_SIGNATURE' => $signature], content: $body);
-}
 
 function signInAnswer(array $user = [], ?array $access = null): array
 {
