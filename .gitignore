@@ -51,3 +51,7 @@ yarn-error.log
 /storage/e2e-*.sqlite
 /storage/e2e-results
 /storage/worker.lock
+
+/database/*.sqlite*
+/storage/app/
+/storage/stack/

@@ -2,7 +2,7 @@
 
 return [
     // The app lives under this path of the domain, such as "sitelog" for geckox.net/sitelog. Empty means the root.
-    'base_path' => trim((string) env('APP_BASE_PATH', ''), '/'),
+    'base_path' => trim((string) env('SITELOG_BASE_PATH', ''), '/'),
 
     // geckox.net holds the account, the packages and the payments. The secret is SITELOG_TOOL_SECRET there.
     'site' => ['url' => env('GECKOX_URL', 'https://geckox.net'), 'tool' => 'geckox-sitelog', 'secret' => env('GECKOX_TOOL_SECRET')],

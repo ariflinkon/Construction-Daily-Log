@@ -7,6 +7,7 @@ use App\Models\DailyLog;
 use App\Models\Project;
 use App\Models\Report;
 use App\Modules\Companies\Tenant;
+use App\Modules\System\Settings;
 use App\Support\ApiException;
 use App\Support\Resources;
 use Illuminate\Support\Facades\DB;
@@ -91,6 +92,12 @@ final class ChangeFeed
             throw new ApiException('BAD_CURSOR');
         }
 
-        return (int) $match[1];
+        $position = (int) $match[1];
+        // Notes about deleted records before this point are gone, so this copy could keep something it should not.
+        if ($position > 0 && $position < (int) app(Settings::class)->get('feed_starts_at')) {
+            throw new ApiException('BAD_CURSOR');
+        }
+
+        return $position;
     }
 }

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\Synced;
 use App\Modules\Companies\Tenant;
+use App\Support\Day;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -33,7 +34,7 @@ class DailyLog extends Model
     protected function casts(): array
     {
         return [
-            'log_date' => 'immutable_date:Y-m-d', 'hours_lost' => 'float', 'open_questions' => 'array', 'translations' => 'array', 'ai_charge' => 'array',
+            'log_date' => Day::class, 'hours_lost' => 'float', 'open_questions' => 'array', 'translations' => 'array', 'ai_charge' => 'array',
             'processing_since' => 'immutable_datetime', 'submitted_at' => 'immutable_datetime', 'approved_at' => 'immutable_datetime',
             'number' => 'integer', 'revision' => 'integer', 'process_count' => 'integer', 'lock_version' => 'integer',
         ];
