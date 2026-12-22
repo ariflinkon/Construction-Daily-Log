@@ -23,7 +23,7 @@ appId: ${APP_ID}
 - extendedWaitUntil: { visible: '0:(0[6-9]|[1-5][0-9]).*', timeout: 30000 }
 - tapOn: 'Stop'
 - extendedWaitUntil: { visible: 'Voice note 1.*', timeout: 15000 }
-- killApp
+- stopApp
 - launchApp: { stopApp: false }
 - extendedWaitUntil: { visible: '.*Not finished: 1 recordings, 0 photos.*', timeout: 30000 }
 - takeScreenshot: 5-kept
@@ -35,4 +35,4 @@ appId: ${APP_ID}
 - tapOn: 'Go on'
 - extendedWaitUntil: { visible: '.*It is sent by itself when there is internet.*', timeout: 15000 }
 - takeScreenshot: 6-waiting
-- killApp
+- stopApp

@@ -10,16 +10,21 @@ mkdir -p "$shots"
 stage() { node clients/tool/stage.mjs "$port" "$@"; }
 flow() { echo "=== $1"; maestro test --no-ansi -e APP_ID="$app" --debug-output "$shots/debug-$1" "clients/e2e/$1.yaml"; }
 
+failed=''
+# One that fails does not hide what comes after it.
+go() { flow "$1" || failed="$failed $1"; }
+
 stage new
 flow sign-in
-flow capture
-flow finish
+go capture
+go finish
 stage same suspended
-flow suspended
+go suspended
 stage same update
-flow update
+go update
 stage same
-flow sign-out
+go sign-out
 stage same full
-flow full
+go full
+[ -z "$failed" ] || { echo "=== Failed:$failed"; exit 1; }
 echo '=== The app works from signing in to signing out.'
