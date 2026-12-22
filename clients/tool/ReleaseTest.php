@@ -22,6 +22,8 @@ class ReleaseTest extends TestCase
     {
         Http::fake();
         Storage::fake('local');
+        // Files over 12 MB: the Business Hub allows them to administrators on the way in, which this test does not take.
+        config(['livewire.temporary_file_upload.rules' => ['required', 'file', 'max:524288']]);
         $this->actingAs(User::factory()->create(['role' => 'admin']));
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         $apk = getenv('APK');
