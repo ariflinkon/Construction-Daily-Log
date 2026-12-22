@@ -3,7 +3,7 @@ import UIKit
 
 public class SitelogDevicePlugin: NSObject, FlutterPlugin, DeviceApi, UIDocumentPickerDelegate {
   private static let tag = Data("net.geckox.sitelog.device".utf8)
-  private var saving: ((Result<Bool, Error>) -> Void)?
+  private var saving: CheckedContinuation<Bool, Never>?
 
   public static func register(with registrar: FlutterPluginRegistrar) {
     DeviceApiSetup.setUp(binaryMessenger: registrar.messenger(), api: SitelogDevicePlugin())
@@ -97,39 +97,35 @@ public class SitelogDevicePlugin: NSObject, FlutterPlugin, DeviceApi, UIDocument
 
   // MARK: Files
 
-  func save(
-    path: String, name: String, mime: String, completion: @escaping (Result<Bool, Error>) -> Void
-  ) {
+  @MainActor
+  func save(path: String, name: String, mime: String) async throws -> Bool {
     let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-    guard var screen = scenes.flatMap(\.windows).first(where: \.isKeyWindow)?.rootViewController else {
-      return completion(.success(false))
-    }
+    guard var screen = scenes.flatMap(\.windows).first(where: \.isKeyWindow)?.rootViewController else { return false }
     while let above = screen.presentedViewController {
       screen = above
     }
-    do {
-      // The picker saves the file under the name that it has.
-      let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-      let copy = folder.appendingPathComponent(name)
-      try FileManager.default.copyItem(at: URL(fileURLWithPath: path), to: copy)
-      saving?(.success(false))
-      saving = completion
+    // The picker saves the file under the name that it has.
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let copy = folder.appendingPathComponent(name)
+    try FileManager.default.copyItem(at: URL(fileURLWithPath: path), to: copy)
+    saving?.resume(returning: false)
+    return await withCheckedContinuation { answer in
+      saving = answer
       let picker = UIDocumentPickerViewController(forExporting: [copy], asCopy: true)
       picker.delegate = self
       screen.present(picker, animated: true)
-    } catch {
-      completion(.failure(error))
     }
   }
 
   public func documentPicker(_ picker: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
-    saving?(.success(!urls.isEmpty))
+    saving?.resume(returning: !urls.isEmpty)
     saving = nil
   }
 
   public func documentPickerWasCancelled(_ picker: UIDocumentPickerViewController) {
-    saving?(.success(false))
+    saving?.resume(returning: false)
     saving = nil
   }
 

@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import android.os.Handler
 import android.provider.Settings
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -21,7 +20,9 @@ import java.security.PrivateKey
 import java.security.Signature
 import java.security.interfaces.ECPublicKey
 import java.security.spec.ECGenParameterSpec
-import kotlin.concurrent.thread
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class SitelogDevicePlugin :
     FlutterPlugin,
@@ -30,7 +31,7 @@ class SitelogDevicePlugin :
     DeviceApi {
     private lateinit var context: Context
     private var activity: ActivityPluginBinding? = null
-    private var saving: Pair<File, (Result<Boolean>) -> Unit>? = null
+    private var saving: CompletableDeferred<Uri?>? = null
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
@@ -130,26 +131,27 @@ class SitelogDevicePlugin :
 
     // ---- files
 
-    override fun save(
+    override suspend fun save(
         path: String,
         name: String,
         mime: String,
-        callback: (Result<Boolean>) -> Unit,
-    ) {
-        val screen = activity?.activity ?: return callback(Result.success(false))
-        saving?.second?.invoke(Result.success(false))
-        saving = File(path) to callback
-        val ask =
+    ): Boolean {
+        val screen = activity?.activity ?: return false
+        saving?.complete(null)
+        val asked = CompletableDeferred<Uri?>()
+        saving = asked
+        screen.startActivityForResult(
             Intent(Intent.ACTION_CREATE_DOCUMENT)
                 .addCategory(Intent.CATEGORY_OPENABLE)
                 .setType(mime)
-                .putExtra(Intent.EXTRA_TITLE, name)
-        try {
-            screen.startActivityForResult(ask, SAVE)
-        } catch (error: Exception) {
-            saving = null
-            callback(Result.failure(error))
+                .putExtra(Intent.EXTRA_TITLE, name),
+            SAVE,
+        )
+        val place = asked.await() ?: return false
+        withContext(Dispatchers.IO) {
+            context.contentResolver.openOutputStream(place, "wt")!!.use { out -> File(path).inputStream().use { it.copyTo(out) } }
         }
+        return true
     }
 
     override fun onActivityResult(
@@ -157,28 +159,10 @@ class SitelogDevicePlugin :
         result: Int,
         data: Intent?,
     ): Boolean {
-        val (file, callback) = saving?.takeIf { code == SAVE } ?: return false
+        if (code != SAVE) return false
+        saving?.complete(data?.data?.takeIf { result == Activity.RESULT_OK })
         saving = null
-        val place = data?.data?.takeIf { result == Activity.RESULT_OK }
-        if (place == null) {
-            callback(Result.success(false))
-        } else {
-            thread { write(file, place, callback) }
-        }
         return true
-    }
-
-    private fun write(
-        file: File,
-        place: Uri,
-        callback: (Result<Boolean>) -> Unit,
-    ) {
-        val done =
-            runCatching {
-                context.contentResolver.openOutputStream(place, "wt")!!.use { out -> file.inputStream().use { it.copyTo(out) } }
-                true
-            }
-        Handler(context.mainLooper).post { callback(done) }
     }
 
     override fun openSettings(): Boolean {
