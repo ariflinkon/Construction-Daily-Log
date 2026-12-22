@@ -18,7 +18,7 @@ class WebCompany
         $user = $request->user();
         $company = $user->companies()->find($user->current_company_id) ?? $user->companies()->first();
         if ($company === null) {
-            return redirect()->route('start');
+            return redirect()->guest(route('start'));
         }
         $this->entitlements->refresh($company->load('owner')->owner);
         $this->tenant->set($company, $user);

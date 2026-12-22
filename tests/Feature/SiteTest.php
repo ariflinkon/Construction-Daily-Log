@@ -42,24 +42,56 @@ it('explains a sign-in that did not work', function (mixed $answer): void {
     $this->get('/sign-in-problem')->assertOk();
 })->with(['used code' => fn () => Http::response(['ok' => false], 422), 'site is down' => fn () => Http::response('', 500), 'unreadable' => fn () => Http::response('<html>'), 'silent' => fn () => Http::failedConnection()]);
 
-it('sends the first visit through three questions', function (): void {
-    $user = User::factory()->create(['access' => licence(['trial' => true])]);
-    $this->actingAs($user)->get('/today')->assertRedirect('/start');
-    $this->post('/start', ['name' => 'নির্মাণ', 'project' => 'গুলশান টাওয়ার', 'report_language' => 'bn'])->assertRedirect('/today');
-    $company = companyOf($user->fresh());
-    expect($company->owner_id)->toBe($user->id)->and(within($user->fresh(), fn () => Project::query()->sole()->name_bn))->toBe('গুলশান টাওয়ার');
-    $this->get('/today')->assertOk();
-    // One licence is one company.
-    $this->post('/start', ['name' => 'আরেকটি', 'project' => 'x', 'report_language' => 'bn'])->assertRedirect();
-    expect(Company::query()->count())->toBe(1);
+it('opens from the button of geckox.net, which leads to /dashboard in every tool', function (): void {
+    $this->get('/dashboard')->assertRedirect('/login');
+    $this->actingAs(owner())->get('/dashboard')->assertRedirect('/today');
 });
 
-it('shows the plans to someone who bought nothing', function (): void {
-    Http::fake(['*' => Http::response(['ok' => true, 'exists' => true, 'admin' => false, 'access' => null])]);
-    $user = User::factory()->create(['access_checked_at' => null]);
-    $this->actingAs($user)->get('/start')->assertOk()->assertInertia(fn ($page) => $page->component('no-plan', false)->where('plans_url', 'https://geckox.test/tools/geckox-sitelog/plans'));
-    $this->post('/start', ['name' => 'x', 'project' => 'x', 'report_language' => 'bn'])->assertRedirect();
+/** What geckox.net sends about a customer who is setting up. @return array<string, mixed> */
+function setupCall(?array $access, array $answers = []): array
+{
+    return ['user' => signInAnswer()['user'], 'access' => $access, 'locale' => 'en'] + ($answers === [] ? [] : ['answers' => $answers]);
+}
+
+it('is set up on geckox.net and then opens on the page that was asked for', function (): void {
+    $trial = licence(['trial' => true]);
+    fromSite('site/setup', setupCall($trial))->assertOk()->assertJsonPath('ready', false)->assertJsonPath('member', false)->assertJsonPath('fields.0.label', 'Name of your first project')->assertJsonPath('fields.1.options.1.value', 'en');
+    $user = User::query()->where('geckox_id', 77)->sole();
+    $this->actingAs($user)->get('/history')->assertRedirect('/start');
+    $this->get('/start')->assertRedirect('https://geckox.test/tools/geckox-sitelog/start');
+
+    $answers = ['company' => 'নির্মাণ', 'project' => 'গুলশান টাওয়ার', 'report_language' => 'bn'];
+    fromSite('site/setup/save', setupCall($trial, ['project' => ''] + $answers))->assertUnprocessable()->assertJsonPath('errors', fn (array $errors): bool => array_keys($errors) === ['answers.project']);
+    fromSite('site/setup/save', setupCall($trial, $answers))->assertOk()->assertExactJson(['ok' => true]);
+    // One licence is one company, also when the answers come twice.
+    fromSite('site/setup/save', setupCall($trial, $answers))->assertOk();
+    $company = companyOf($user->fresh());
+    expect(Company::query()->count())->toBe(1)->and($company->owner_id)->toBe($user->id)->and($company->name)->toBe('নির্মাণ')->and(within($user->fresh(), fn () => Project::query()->sole()->name_bn))->toBe('গুলশান টাওয়ার');
+    fromSite('site/setup', setupCall($trial))->assertExactJson(['ready' => true]);
+    $this->get('/login?as=77')->assertRedirect('/history');
+    $this->get('/start')->assertRedirect('/today');
+});
+
+it('sets nothing up for a stranger or without a plan', function (): void {
+    fromSite('site/setup', setupCall(licence()), ['secret' => 'other'])->assertUnauthorized();
+    fromSite('site/setup/save', setupCall(licence()), ['secret' => 'other'])->assertUnauthorized();
+    expect(User::query()->count())->toBe(0);
+    fromSite('site/setup/save', setupCall(null, ['company' => 'x', 'project' => 'x', 'report_language' => 'bn']))->assertForbidden();
     expect(Company::query()->count())->toBe(0);
+});
+
+it('opens the company of the team for a member, who may still start one with a plan', function (): void {
+    fromSite('site/setup', setupCall(null))->assertJsonPath('ready', false);
+    companyOf(owner())->users()->attach(User::query()->where('geckox_id', 77)->sole(), ['role' => 'engineer']);
+    fromSite('site/setup', setupCall(null))->assertExactJson(['ready' => true]);
+    fromSite('site/setup', setupCall(licence()))->assertJsonPath('ready', false)->assertJsonPath('member', true);
+});
+
+it('signs in again when geckox.net names somebody else', function (): void {
+    $user = owner();
+    $this->actingAs($user)->get("/login?as={$user->geckox_id}")->assertRedirect('/today');
+    $this->get('/login?as=999999')->assertRedirectContains('https://geckox.test/tools/geckox-sitelog/open?state=');
+    $this->assertGuest();
 });
 
 it('believes a signed push and nothing else', function (): void {

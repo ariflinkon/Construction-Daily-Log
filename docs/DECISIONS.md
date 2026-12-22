@@ -76,6 +76,7 @@ All made on 22 December 2026 while building phase 1, by the builder unless it sa
 - geckox.net: two tables, a hidden product, device and release calls, a push to the tool, five admin pages. New behaviour is switched on per tool in `config/tools.php`, so Tender Match Engine is as before.
 - geckox.net, an older fault found by the three-app test: the box with the numbers for manual payment never opened at checkout. Fixed.
 - geckox.net admin: a row is written to the audit log before the tool is asked, so an unanswered change is visible too.
+- First setup: geckox.net shows the page and asks this app only for the questions (`POST /site/setup`, then `/site/setup/save`), because the owner wants every GeckoX project to open the same way. `/start` leads there, and `/login` back to the page that was asked for. See `docs/online-tools.md` in the Business Hub.
 
 ## Repository
 

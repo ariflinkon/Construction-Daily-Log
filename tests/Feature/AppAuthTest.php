@@ -233,10 +233,14 @@ it('tells an app about a newer version', function (): void {
 });
 
 it('takes a new person who came from an app through the first questions and back to the app', function (): void {
-    $user = User::factory()->create(['access' => licence(['trial' => true])]);
+    $trial = licence(['trial' => true]);
+    $user = User::factory()->create(['access' => $trial]);
     $app = '/app/authorize?'.http_build_query((new PhoneApp)->request());
     $this->actingAs($user)->get($app)->assertRedirect('/start');
-    $back = $this->post('/start', ['name' => 'নির্মাণ', 'project' => 'গুলশান টাওয়ার', 'report_language' => 'bn'])->headers->get('Location');
+    $this->get('/start')->assertRedirect('https://geckox.test/tools/geckox-sitelog/start');
+    $about = ['id' => $user->geckox_id, 'name' => $user->name, 'email' => $user->email, 'phone' => null, 'email_verified' => true, 'admin' => false, 'locale' => 'bn'];
+    fromSite('site/setup/save', ['user' => $about, 'access' => $trial, 'locale' => 'bn', 'answers' => ['company' => 'নির্মাণ', 'project' => 'গুলশান টাওয়ার', 'report_language' => 'bn']])->assertOk();
+    $back = $this->get("/login?as={$user->geckox_id}")->headers->get('Location');
     parse_str((string) parse_url($back, PHP_URL_QUERY), $query);
     expect(parse_url($back, PHP_URL_PATH))->toEndWith('/app/authorize')->and($query['client_id'])->toBe('net.geckox.sitelog');
     $this->get($app)->assertOk()->assertInertia(fn ($page) => $page->component('authorize', false)->has('companies', 1));

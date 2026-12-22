@@ -141,10 +141,11 @@ class WebBrowser {
     await http.post(Uri.parse('http://127.0.0.1:${port + 1}/test/account'), body: jsonEncode(person));
     _cookies['test_person'] = '${(person['user'] as Json)['id']}';
     await _go('GET', base.replace(path: '/sitelog/login'));
-    await _go('POST', base.replace(path: '/sitelog/start'), {
-      'name': 'মেসার্স নির্মাণ ট্রেডার্স',
-      'project': 'গ্রিন হাউজ ভবন',
-      'report_language': 'bn',
+    // The first questions are asked by geckox.net. Asked again, nothing happens.
+    await fromSite('/site/setup/save', {
+      ...person,
+      'locale': 'bn',
+      'answers': {'company': 'মেসার্স নির্মাণ ট্রেডার্স', 'project': 'গ্রিন হাউজ ভবন', 'report_language': 'bn'},
     });
     final page = await _go('GET', address);
     expect(page.statusCode, 200, reason: page.body.substring(0, min(400, page.body.length)));
@@ -206,11 +207,16 @@ Json person({Json access = const {}, Json limits = const {}}) {
 /// The owner bought something or a plan ended: geckox.net knows it and says so, signed.
 Future<void> tellSite(Json person) async {
   await http.post(Uri.parse('http://127.0.0.1:${port + 1}/test/account'), body: jsonEncode(person));
-  final body = jsonEncode({'user': (person['user'] as Json)['id']});
+  await fromSite('/site/access-changed', {'user': (person['user'] as Json)['id']});
+}
+
+/// A call of geckox.net to the server, signed as the real ones are.
+Future<void> fromSite(String path, Json data) async {
+  final body = jsonEncode(data);
   final time = '${DateTime.now().millisecondsSinceEpoch ~/ 1000}';
-  final text = ['site-to-tool', '/site/access-changed', time, sha256Hex(utf8.encode(body))].join('\n');
+  final text = ['site-to-tool', path, time, sha256Hex(utf8.encode(body))].join('\n');
   final answer = await http.post(
-    base.replace(path: '/sitelog/site/access-changed'),
+    base.replace(path: '/sitelog$path'),
     headers: {
       'Content-Type': 'application/json',
       'Accept': 'application/json',

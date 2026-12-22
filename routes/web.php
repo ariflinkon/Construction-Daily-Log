@@ -46,6 +46,8 @@ Route::middleware('throttle:public')->group(function (): void {
 // Signed calls from geckox.net.
 Route::middleware('throttle:site')->prefix('site')->name('site.')->group(function (): void {
     Route::post('access-changed', [SiteController::class, 'accessChanged'])->name('access-changed');
+    Route::post('setup', [SiteController::class, 'setup'])->name('setup');
+    Route::post('setup/save', [SiteController::class, 'saveSetup'])->name('setup.save');
     Route::post('admin/overview', [SiteController::class, 'overview'])->name('overview');
     Route::post('admin/customers', [SiteController::class, 'customers'])->name('customers');
     Route::post('admin/customer', [SiteController::class, 'customer'])->name('customer');
@@ -68,13 +70,14 @@ Route::fallback(fn () => abort(404));
 Route::middleware('auth')->group(function (): void {
     Route::post('logout', [SignInController::class, 'signOut'])->name('logout');
     Route::get('start', [StartController::class, 'show'])->name('start');
-    Route::post('start', [StartController::class, 'store'])->name('start.store');
     Route::post('companies/{company}/open', [StartController::class, 'switch'])->name('companies.open');
     Route::get('invitations/{token}', [StartController::class, 'invitation'])->where('token', '[A-Za-z0-9]{1,64}')->name('invitations.show');
     Route::post('invitations/{token}', [StartController::class, 'accept'])->where('token', '[A-Za-z0-9]{1,64}')->name('invitations.accept');
     Route::get('app/authorize', [StartController::class, 'authorizeApp'])->name('app.authorize');
     Route::post('app/authorize', [StartController::class, 'approveApp'])->name('app.approve');
 
+    // Links from before the shared "open" page of geckox.net.
+    Route::get('dashboard', fn () => redirect()->route('dashboard'))->name('dashboard.old');
     Route::middleware('page.company')->group(function (): void {
         Route::get('today', [PageController::class, 'dashboard'])->name('dashboard');
         Route::get('logs/new', [PageController::class, 'newLog'])->name('logs.new');

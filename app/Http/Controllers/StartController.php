@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Modules\Companies\Companies;
 use App\Modules\Companies\Team;
 use App\Modules\Devices\AppSessions;
 use App\Modules\Site\Entitlements;
@@ -16,27 +15,13 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
-/** What happens before there is a company: the first three answers, an invitation, and letting an app in. */
+/** What happens before there is a company: the first answers, an invitation, and letting an app in. */
 class StartController extends Controller
 {
-    public function show(Request $request, Entitlements $entitlements): HttpResponse|Response
+    /** geckox.net asks the first questions, the same way for every tool, and leads back to the page that was asked for. */
+    public function show(Request $request): HttpResponse
     {
-        $user = $request->user();
-        if ($user->companies()->wherePivot('role', 'owner')->exists()) {
-            return redirect()->route('dashboard');
-        }
-        $entitlements->refresh($user);
-
-        // Nothing to set up before a trial or a package is chosen on the main site.
-        return $user->access === null ? Inertia::render('no-plan', ['plans_url' => MainSite::url(MainSite::tool('plans')), 'has_company' => $user->companies()->exists()]) : Inertia::render('start', ['name' => $user->name]);
-    }
-
-    public function store(Request $request, Companies $companies): RedirectResponse
-    {
-        $companies->start($request->user(), $request->validate(['name' => 'required|string|max:160', 'project' => 'required|string|max:200', 'report_language' => 'required|in:bn,en']));
-
-        // Somebody who came from an app goes back to it.
-        return redirect()->intended(route('dashboard'));
+        return $request->user()->companies()->wherePivot('role', 'owner')->exists() ? redirect()->intended(route('dashboard')) : Inertia::location(MainSite::url(MainSite::tool('start')));
     }
 
     public function switch(Request $request, string $company): RedirectResponse
@@ -69,9 +54,8 @@ class StartController extends Controller
         if ($companies->isEmpty()) {
             $entitlements->refresh($request->user());
             if ($request->user()->access !== null) {
-                $request->session()->put('url.intended', $request->fullUrl());
-
-                return redirect()->route('start');
+                // The first questions, and then back here.
+                return redirect()->guest(route('start'));
             }
         }
 

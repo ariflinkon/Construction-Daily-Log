@@ -10,4 +10,13 @@ return [
     'invite_body' => ":company invites you to its daily site logs.\n\nOpen this link and sign in with this email address:\n:link\n\nThe link works for 7 days. If you do not know this company, ignore this mail.",
     'sign_in_expired' => 'The sign-in took too long or was used already. Start again.',
     'sign_in_failed' => 'geckox.net did not answer, so the sign-in could not finish. Try again in a few minutes.',
+    // The first setup, shown by geckox.net.
+    'setup' => [
+        'company' => 'Company name',
+        'project' => 'Name of your first project',
+        'project_hint' => 'For example: Green House Building, Mirpur',
+        'language' => 'Report language',
+        'bn' => 'Bangla',
+        'en' => 'English',
+    ],
 ];
