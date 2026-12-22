@@ -168,7 +168,10 @@ class RealPhone implements Phone {
     folder.createSync();
     final copy = await file.copy('${folder.path}/$name');
     await SharePlus.instance.share(
-      ShareParams(files: [XFile(copy.path, mimeType: 'application/pdf')], sharePositionOrigin: from),
+      ShareParams(
+        files: [XFile(copy.path, mimeType: 'application/pdf')],
+        sharePositionOrigin: from,
+      ),
     );
   }
 
