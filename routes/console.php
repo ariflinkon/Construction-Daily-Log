@@ -54,7 +54,7 @@ Artisan::command('sitelog:status', function (Overview $overview): int {
         ['Oldest waiting job', $health['oldest_job_seconds'] === null ? 'none' : $health['oldest_job_seconds'].' s'],
         ['Jobs waiting, failed', "{$health['waiting_jobs']}, {$health['failed_jobs']}"],
         ['Logs processing for over an hour', $health['stuck_logs']],
-        ['AI', $health['ai'] === 'on' ? 'on' : "OFF ({$health['ai']})"],
+        ['AI', $health['ai_state'] === 'on' ? 'on' : "OFF ({$health['ai_state']})"],
         ['AI cost today', "\${$health['spent_today_usd']} of \${$health['budget_today_usd']}"],
         ['Storage used by customers', round(DB::table('usage_counters')->where('feature', 'storage_bytes')->sum('used') / 1024 ** 2, 1).' MB'],
         ['Last answer of geckox.net', $health['hub_at'] ?? 'none yet'],

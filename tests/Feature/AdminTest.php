@@ -29,7 +29,7 @@ it('shows the numbers and the customers without a word from their logs', functio
     owner(licence(['status' => 'expired', 'active' => false, 'ends_at' => time() - 86400]));
     $overview = admin('overview')->assertOk()->json();
     expect($overview['states'])->toMatchArray(['active' => 1, 'read_only' => 1])->and($overview['days'])->toHaveCount(14)->and($overview['days'][13]['logs'])->toBe(1)
-        ->and($overview['ai']['runs'])->toBeGreaterThan(0)->and($overview['missing'])->toBeArray()->and(json_encode($overview))->not->toContain('test-secret');
+        ->and($overview['ai']['runs'])->toBeGreaterThan(0)->and($overview['ai_state'])->toBe('on')->and($overview['missing'])->toBeArray()->and(json_encode($overview))->not->toContain('test-secret');
 
     $list = admin('customers', ['state' => 'active'])->assertOk()->json();
     expect($list['total'])->toBe(1)->and($list['items'][0]['owner']['email'])->toBe($owner->email)->and($list['items'][0]['usage']['ai_logs']['used'])->toBe(1);

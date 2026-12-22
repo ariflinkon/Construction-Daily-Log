@@ -2,7 +2,7 @@
 
 /*
  * Writes the first .env on the server. Every secret is made here and never printed.
- * Usage: TME_DB=name TME_DB_USER=user TME_DB_PASS=temporary php deploy/configure.php
+ * Usage: SITELOG_DB=name SITELOG_DB_USER=user SITELOG_DB_PASS=temporary php deploy/configure.php
  * The database password it is given works once: a new random one replaces it straight away.
  */
 
@@ -10,9 +10,9 @@ $target = dirname(__DIR__).'/.env';
 if (file_exists($target)) {
     exit("The .env file is there already. Nothing changed.\n");
 }
-[$name, $user, $temporary] = [getenv('TME_DB'), getenv('TME_DB_USER'), getenv('TME_DB_PASS')];
+[$name, $user, $temporary] = [getenv('SITELOG_DB'), getenv('SITELOG_DB_USER'), getenv('SITELOG_DB_PASS')];
 if (! $name || ! $user || ! $temporary) {
-    fwrite(STDERR, "TME_DB, TME_DB_USER and TME_DB_PASS are needed.\n");
+    fwrite(STDERR, "SITELOG_DB, SITELOG_DB_USER and SITELOG_DB_PASS are needed.\n");
     exit(1);
 }
 
@@ -21,19 +21,14 @@ $options = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION];
 $database = new PDO("mysql:host=127.0.0.1;dbname=$name", $user, $temporary, $options);
 
 // Written before the password changes, so the new one can never be lost.
-$key = openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC]);
-openssl_pkey_export($key, $pem);
-$point = openssl_pkey_get_details($key)['ec'];
-$public = "\x04".str_pad($point['x'], 32, "\0", STR_PAD_LEFT).str_pad($point['y'], 32, "\0", STR_PAD_LEFT);
-
 $values = [
-    'APP_NAME' => '"Tender Match Engine"',
+    'APP_NAME' => '"GeckoX Site Log"',
     'APP_ENV' => 'production',
     'APP_KEY' => 'base64:'.base64_encode(random_bytes(32)),
     'APP_DEBUG' => 'false',
     'APP_URL' => 'https://geckox.net',
-    'ASSET_URL' => 'https://geckox.net/tender',
-    'SITELOG_BASE_PATH' => 'tender',
+    'ASSET_URL' => 'https://geckox.net/sitelog',
+    'SITELOG_BASE_PATH' => 'sitelog',
     'APP_LOCALE' => 'bn',
     'APP_FALLBACK_LOCALE' => 'en',
     'BCRYPT_ROUNDS' => '12',
@@ -46,8 +41,8 @@ $values = [
     'DB_USERNAME' => $user,
     'DB_PASSWORD' => $password,
     'SESSION_DRIVER' => 'database',
-    'SESSION_PATH' => '/tender',
-    'SESSION_COOKIE' => 'tme_session',
+    'SESSION_PATH' => '/sitelog',
+    'SESSION_COOKIE' => 'sitelog_session',
     'SESSION_SECURE_COOKIE' => 'true',
     'CACHE_STORE' => 'database',
     'QUEUE_CONNECTION' => 'database',
@@ -60,18 +55,18 @@ $values = [
     'MAIL_USERNAME' => '',
     'MAIL_PASSWORD' => '',
     'MAIL_FROM_ADDRESS' => 'support@geckox.net',
-    'MAIL_FROM_NAME' => '"Tender Match Engine"',
+    'MAIL_FROM_NAME' => '"GeckoX Site Log"',
     'SUPPORT_EMAIL' => 'support@geckox.net',
-    '# Telegram alerts, from BotFather.' => null,
-    'TELEGRAM_BOT_TOKEN' => '',
-    'TELEGRAM_BOT_USERNAME' => '',
-    'TELEGRAM_WEBHOOK_SECRET' => bin2hex(random_bytes(24)),
-    '# Browser alerts. Do not change these, or everyone has to turn alerts on again.' => null,
-    'VAPID_PUBLIC_KEY' => rtrim(strtr(base64_encode($public), '+/', '-_'), '='),
-    'VAPID_PRIVATE_KEY' => base64_encode($pem),
-    '# The main site. The secret is TENDER_TOOL_SECRET in its own .env, and both must be the same.' => null,
+    '# The main site. The secret is SITELOG_TOOL_SECRET in its own .env, and both must be the same.' => null,
     'GECKOX_URL' => 'https://geckox.net',
     'GECKOX_TOOL_SECRET' => '',
+    '# Google Gemini, from aistudio.google.com. Say "true" to GEMINI_PAID_TIER only when billing is on for this key.' => null,
+    'GEMINI_API_KEY' => '',
+    'GEMINI_PAID_TIER' => 'false',
+    '# Optional second speech provider.' => null,
+    'SONIOX_API_KEY' => '',
+    '# Photos, recordings and PDFs. "s3" needs the AWS_ values too (see .env.example).' => null,
+    'SITELOG_DISK' => 'local',
     '# Keep a copy of this key outside the server. A backup cannot be opened without it.' => null,
     'BACKUP_KEY' => 'base64:'.base64_encode(random_bytes(32)),
     'BACKUP_DISK' => 'local',

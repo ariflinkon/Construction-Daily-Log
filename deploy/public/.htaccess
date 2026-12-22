@@ -1,8 +1,8 @@
-# Tender Match Engine. Installed by deploy/install.sh, so change it in the repository.
+# GeckoX Site Log. Installed by deploy/install.sh, so change it in the repository.
 <IfModule mod_rewrite.c>
     Options -MultiViews -Indexes
     RewriteEngine On
-    RewriteBase /tender/
+    RewriteBase /sitelog/
 
     RewriteCond %{HTTPS} !=on
     RewriteCond %{HTTP:X-Forwarded-Proto} !=https
@@ -25,18 +25,12 @@
 
 DirectoryIndex index.php
 
-<IfModule mod_mime.c>
-    # The PDF reader is a JavaScript module, and the browser refuses it under another type.
-    AddType text/javascript .mjs
-    AddType application/wasm .wasm
-</IfModule>
-
 <IfModule mod_headers.c>
     # Files whose names do not change with their content.
-    <FilesMatch "\.(traineddata|gz|wasm|mjs|png|svg|bcmap|pfb|ttf)$">
+    <FilesMatch "\.(png|svg)$">
         Header set Cache-Control "public, max-age=604800"
     </FilesMatch>
-    <FilesMatch "\.(js|css|mjs|wasm|gz|png|svg|woff2)$">
+    <FilesMatch "\.(js|css|png|svg|woff2)$">
         Header set X-Content-Type-Options "nosniff"
     </FilesMatch>
 </IfModule>

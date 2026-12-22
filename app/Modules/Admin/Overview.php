@@ -50,7 +50,7 @@ final class Overview
             'stuck_logs' => DB::table('daily_logs')->where('status', 'processing')->where('processing_since', '<', now()->subHour())->count(),
             'waiting_exports' => Export::query()->withoutGlobalScope('company')->whereIn('status', ['waiting', 'building'])->count(),
             'spent_today_usd' => round($spent, 4), 'budget_today_usd' => (float) $this->settings->get('ai_budget_day_usd'),
-            'ai' => $this->engine->obstacle() ?? 'on',
+            'ai_state' => $this->engine->obstacle() ?? 'on',
             'scheduler_at' => Cache::get('scheduler:last'), 'hub_at' => Cache::get('main-site:last-answer'),
             'newest_backup' => ($file = collect(Storage::disk(config('sitelog.backup.disk'))->files('backups'))->sort()->last()) === null ? null : basename($file),
             'alarms' => Cache::get('alarms', []),
