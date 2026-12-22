@@ -1,0 +1,1 @@
+var e=e=>document.querySelector(`meta[name="${e}"]`)?.content??``,t=t=>e(`base-path`)+t;export{t};

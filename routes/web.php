@@ -5,14 +5,25 @@ use App\Http\Controllers\PublicController;
 use App\Http\Controllers\SignInController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\StartController;
+use App\Http\Middleware\HandleAppearance;
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\SetLocale;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /* Pages. What they change goes through routes/api.php, except for the few steps before there is a company. */
 
 Route::get('/', [PublicController::class, 'home'])->name('home');
-Route::get('up', [PublicController::class, 'health'])->name('up');
-Route::get('manifest.webmanifest', [PublicController::class, 'manifest'])->name('manifest');
-Route::get('worker.js', [PublicController::class, 'worker'])->name('worker');
+// Without a session: browsers may ask for these without cookies, and a guest's cookie in the answer would sign the person out.
+Route::withoutMiddleware([EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class, SetLocale::class, HandleAppearance::class, HandleInertiaRequests::class])->group(function (): void {
+    Route::get('up', [PublicController::class, 'health'])->name('up');
+    Route::get('manifest.webmanifest', [PublicController::class, 'manifest'])->name('manifest');
+    Route::get('worker.js', [PublicController::class, 'worker'])->name('worker');
+});
 Route::post('language', [PublicController::class, 'language'])->middleware('throttle:public')->name('language');
 
 // Signing in happens at geckox.net.
@@ -48,6 +59,9 @@ Route::middleware('throttle:site')->prefix('site')->name('site.')->group(functio
     Route::post('admin/settings/test', [SiteController::class, 'test'])->name('settings.test');
     Route::post('admin/audit', [SiteController::class, 'audit'])->name('audit');
 });
+
+// An unknown address still gets a page in the reader's language.
+Route::fallback(fn () => abort(404));
 
 Route::middleware('auth')->group(function (): void {
     Route::post('logout', [SignInController::class, 'signOut'])->name('logout');

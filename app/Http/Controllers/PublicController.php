@@ -80,7 +80,8 @@ class PublicController extends Controller
     /** Keeps the app's own files on the phone, so it opens without a network. */
     public function worker(): Response
     {
-        $files = collect(json_decode((string) @file_get_contents(public_path('build/manifest.json')), true) ?? [])->flatMap(fn (array $entry): array => [$entry['file'], ...($entry['css'] ?? [])])->unique()->values();
+        // Every file of the build, also the ones that only the recorder asks for: they are needed on the day there is no network.
+        $files = collect(glob(public_path('build/assets/*')) ?: [])->map(fn (string $path): string => 'assets/'.basename($path))->reject(fn (string $file): bool => str_contains($file, 'latin-ext'))->values();
         $script = strtr((string) file_get_contents(resource_path('js/worker/offline.js')), ['__VERSION__' => substr(hash('sha256', $files->join(',')), 0, 12), '__FILES__' => $files->map(fn (string $file): string => asset("build/$file"))->toJson(JSON_UNESCAPED_SLASHES), '__BASE__' => rtrim(route('home', absolute: false), '/')]);
 
         return response($script, 200, ['Content-Type' => 'text/javascript', 'Cache-Control' => 'no-cache']);

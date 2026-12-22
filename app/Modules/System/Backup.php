@@ -28,7 +28,7 @@ final class Backup
             $out = fopen($temp, 'wb');
             $buffer = '';
             $piece = 0;
-            foreach (Schema::getTableListing(schemaQualified: false) as $table) {
+            foreach (Schema::getTableListing(Schema::getCurrentSchemaListing(), false) as $table) {
                 if (in_array($table, self::SKIP, true)) {
                     continue;
                 }
@@ -87,7 +87,7 @@ final class Backup
         Schema::disableForeignKeyConstraints();
         try {
             DB::transaction(function () use ($rows): void {
-                foreach (Schema::getTableListing(schemaQualified: false) as $table) {
+                foreach (Schema::getTableListing(Schema::getCurrentSchemaListing(), false) as $table) {
                     if (! in_array($table, self::SKIP, true)) {
                         DB::table($table)->delete();
                     }
@@ -117,7 +117,8 @@ final class Backup
 
     private function key(): string
     {
-        $key = (string) base64_decode((string) config('sitelog.backup.key'), true);
+        // With or without the "base64:" that deploy/configure.php and `key:generate --show` put in front.
+        $key = (string) base64_decode(preg_replace('/^base64:/', '', (string) config('sitelog.backup.key')), true);
 
         return strlen($key) === 32 ? $key : throw new RuntimeException('BACKUP_KEY must be 32 bytes in Base64');
     }

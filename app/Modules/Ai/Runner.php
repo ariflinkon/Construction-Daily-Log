@@ -19,6 +19,9 @@ final class Runner
     /** Minutes before the next try, for a provider that is slow, busy or down. */
     private const PAUSES = [1, 5, 15];
 
+    /** Somebody is waiting for the PDF, which can also come with the original words. */
+    private const PAUSES_TRANSLATE = [1];
+
     public function __construct(private Tenant $tenant, private Engine $engine, private Budget $budget, private Pipeline $pipeline, private Translations $translations, private Files $files, private Alarm $alarm) {}
 
     /**
@@ -55,7 +58,8 @@ final class Runner
         if (($over = $this->budget->over($run->company_id)) !== null) {
             $run->update(['status' => 'budget', 'error_code' => strtoupper("BUDGET_$over")]);
             $this->alarm->raise("budget-$over", $over === 'total' ? 'The AI budget of today is used up. New AI work waits until midnight, Dhaka time.' : 'A company used up its AI budget of today.');
-            $this->pipeline->touch($run->daily_log_id);
+            // Nobody waits until tomorrow for a PDF. It comes with the original words, and the next one asks again.
+            $run->step === 'translate' ? $this->translations->finished($run) : $this->pipeline->touch($run->daily_log_id);
 
             return;
         }
@@ -80,14 +84,15 @@ final class Runner
     public function failed(AiRun $run, AiFailure $failure, ?int $start = null): void
     {
         // A wrong answer is asked for once more, with the mistake named. A slow or busy provider gets three more tries.
-        $again = $failure->reason === 'BAD_ANSWER' ? $run->error_code !== 'BAD_ANSWER' : $failure->again() && $run->attempts <= count(self::PAUSES);
+        $pauses = $run->step === 'translate' ? self::PAUSES_TRANSLATE : self::PAUSES;
+        $again = $failure->reason === 'BAD_ANSWER' ? $run->error_code !== 'BAD_ANSWER' : $failure->again() && $run->attempts <= count($pauses);
         $run->update([
             'status' => $again ? 'waiting' : 'failed', 'error_code' => $failure->reason, 'finished_at' => $again ? null : now(),
             'result' => $failure->reason === 'BAD_ANSWER' ? ['wrong' => mb_substr($failure->getMessage(), 0, 300)] : null,
             ...($failure->used === null ? [] : $this->usage($run, $failure->used)), ...($start === null ? [] : ['latency_ms' => intdiv(hrtime(true) - $start, 1_000_000)]),
         ]);
         if ($again) {
-            $minutes = $failure->reason === 'BAD_ANSWER' ? 0 : self::PAUSES[$run->attempts - 1];
+            $minutes = $failure->reason === 'BAD_ANSWER' ? 0 : $pauses[$run->attempts - 1];
             Soon::push(new RunStep($run->company_id, $run->id), $minutes);
 
             return;

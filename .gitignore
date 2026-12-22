@@ -48,6 +48,10 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
-/storage/e2e-*.sqlite
+/storage/e2e-*.sqlite*
 /storage/e2e-results
 /storage/worker.lock
+
+/database/*.sqlite*
+/storage/app/
+/storage/stack/

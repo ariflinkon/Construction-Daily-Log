@@ -14,7 +14,7 @@ final readonly class DeviceKey
 {
     private const WINDOW = 60;
 
-    private const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    private const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
     private function __construct(public string $public, private string $raw) {}
 
@@ -28,7 +28,7 @@ final readonly class DeviceKey
         return new self($public, $raw);
     }
 
-    /** The name the License Panel gives this key. */
+    /** The name the License Panel gives this key, in its own letters (no I, L, O or U). */
     public function id(): string
     {
         $bits = '';

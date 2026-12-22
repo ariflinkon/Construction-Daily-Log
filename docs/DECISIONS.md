@@ -1,0 +1,60 @@
+# Decisions
+
+All made on 22 December 2026 while building phase 1, by the builder unless it says "owner". Anything that changes cost or behaviour is here.
+
+## Money
+
+- **What a log costs.** `php tools/cost.php`: a log with 3 minutes of voice and 6 photos costs about $0.062 = 7.8 taka with Google's prices from 1 January 2027 (about 4.4 taka until then). The prompts, schemas and prices are the real ones; the length of the answers is assumed, because there is no key yet to measure with. Rate: 124.70 taka per dollar (Bangladesh Bank, 17 December 2026). A payment fee of 2.5% is assumed.
+- **What is left at full quota, from 1 January 2027:**
+
+  | Plan | AI cost a month | Left, monthly price | Left, yearly price |
+  |---|---|---|---|
+  | Starter, 30 logs | 234 taka | 253 taka (52%) | 156 taka (40%) |
+  | Pro, 150 logs | 1,168 taka | 99 taka (8%) | **−154 taka** |
+  | Business, 500 logs | 3,892 taka | **−1,455 taka** | **−1,943 taka** |
+
+  Suggested: Pro 70 logs and 210 minutes, Business 150 logs and 450 minutes, or higher prices. The starting limits of the prompt were kept, because prices and quotas are the owner's to decide. They are changed in License Panel → Plans, the words of the packages in Admin → Products.
+- **Models.** `gemini-3.8-flash` hears and writes the log, `gemini-3.5-flash-lite` captions and translates. Prices from ai.google.dev, with the date from which each holds, in the settings. A model without a price is not used, because its cost could not be limited. Soniox `stt-async-v6` is ready but has no confirmed price, so it stays off until one is typed in.
+- **Budgets.** $10 a day for everybody and $1 for one customer. Over budget, logs wait for the next day and nothing is charged.
+- **Free trial.** Pro for 7 days with 15 AI logs and 45 minutes. The first paid licence ends the trial, so a suspended customer cannot go on with the rest of it.
+
+## Licence and quota
+
+- One company per licence owner. States are computed from the last answer of geckox.net. While it is silent, the last answer counts until its own end date, then the app is read-only.
+- A suspended customer can still read and download.
+- Extra units an administrator gives count for the current period only. Made PDFs do not count as storage; photos and recordings do.
+- Months begin at midnight in Dhaka. A trial has its own period and never starts again.
+
+## Logs
+
+- Approving needs a person. Before that a PDF carries `খসড়া / DRAFT` and no signature. A draft cannot be shared with a link.
+- The AI never replaces a row a person changed. Rows carried forward from yesterday are marked for checking until approval.
+- Figures nobody said are removed by a check after the AI, also from photo captions. A translation that changes a figure is dropped and the original words are used.
+- An approved log that is opened again becomes revision 2. The old PDF stays and its QR page says that a newer one exists.
+- Weekly and monthly summaries count approved logs only and use no AI.
+- File names carry `-day` or `-night` when the shift is not the full day.
+
+## Files and phones
+
+- The browser makes photos 1,920 px at most, takes the place out and keeps the time. Sound becomes MP3, 16 kHz mono, in pieces of 5 minutes.
+- What is recorded goes to the phone's own storage at once and is sent when there is a network. The page for a new log opens without a network after one visit.
+- The manifest, the service worker and the health check are served without a session. Safari asks for them without cookies, and a guest's cookie in the answer signed people out at random.
+- mPDF draws ya-phala wrong in some words, so an invisible joiner is added. Pictures of 60 conjuncts and 30 sentences are compared with Chrome in every test run.
+- App calls are signed: `GXSL-APP-V1`, path, time, one-time number and body hash, with an ES256 key of the device.
+
+## Hosting
+
+- Hostinger refuses shell commands and has no worker, so everything runs in the scheduler's process, jobs last 40 seconds at most, and queue, cache and sessions are in the database.
+- Built files are in the repository, because the server has no Node.
+- `install.sh` clears only configuration, routes and views. Clearing everything would also drop limits and running work.
+
+## Changes in the other two apps
+
+- License Panel: one column (`devices.platform`), one product, three plans, two Store API calls, entitlements in the licence object. Nothing existing changed meaning.
+- geckox.net: two tables, a hidden product, device and release calls, a push to the tool, five admin pages. New behaviour is switched on per tool in `config/tools.php`, so Tender Match Engine is as before.
+- geckox.net, an older fault found by the three-app test: the box with the numbers for manual payment never opened at checkout. Fixed.
+- geckox.net admin: a row is written to the audit log before the tool is asked, so an unanswered change is visible too.
+
+## Repository
+
+- The owner said the repository will be made private later. Until then it is public, and holds no secret.

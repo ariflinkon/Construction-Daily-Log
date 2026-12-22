@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 /** Every night: rows that did their work. Nothing here belongs to a customer's record. */
 final class Cleaning
 {
-    public function __construct(private Files $files) {}
+    public function __construct(private Files $files, private Settings $settings) {}
 
     public function run(): void
     {
@@ -21,8 +21,13 @@ final class Cleaning
         DB::table('cache')->where('expiration', '<', now()->timestamp)->delete();
         DB::table('notifications')->where('created_at', '<', now()->subDays(180))->delete();
         DB::table('access_snapshots')->where('created_at', '<', now()->subDays(400))->delete();
-        // An app that was away this long loads everything again.
-        DB::table('change_feed')->where('created_at', '<', now()->subDays(60))->delete();
+        // The newest change of every record stays, because a new app reads the feed from its start. Only the notes that
+        // something is gone are dropped, and an app that was away for longer than that loads everything again.
+        $old = DB::table('change_feed')->where('change', '!=', 'upsert')->where('created_at', '<', now()->subDays(180));
+        if (($last = (clone $old)->max('id')) !== null) {
+            $old->delete();
+            $this->settings->set('feed_starts_at', max((int) $last, (int) $this->settings->get('feed_starts_at')));
+        }
         // The words are in the log. The cost and the timing stay for the statistics.
         DB::table('ai_runs')->whereIn('status', ['done', 'failed'])->where('finished_at', '<', now()->subDays(30))->update(['result' => null]);
         foreach (Report::query()->withoutGlobalScope('company')->where('draft', true)->where('created_at', '<', now()->subDays(7))->get() as $report) {

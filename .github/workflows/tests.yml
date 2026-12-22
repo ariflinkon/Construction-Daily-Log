@@ -1,0 +1,135 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  LARAVEL_BYPASS_ENV_CHECK: 1
+
+jobs:
+  code:
+    name: Style, types, unit tests, build, audits
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: sh tools/verify.sh style audit unit build
+
+  php:
+    name: PHP on ${{ matrix.database }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        database: ['sqlite', 'mariadb:10.11', 'mariadb:11']
+        php: ['8.3']
+        include:
+          - database: sqlite
+            php: '8.4'
+    services:
+      # Runs beside the SQLite job too, where nothing uses it.
+      mariadb:
+        image: ${{ matrix.database == 'sqlite' && 'mariadb:10.11' || matrix.database }}
+        env:
+          MARIADB_ROOT_PASSWORD: test
+          MARIADB_DATABASE: sitelog_test
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          php: ${{ matrix.php }}
+          node: 'false'
+      - run: sudo apt-get update -q && sudo apt-get install -yq poppler-utils
+      - run: sh tools/verify.sh ${{ matrix.database == 'sqlite' && 'php' || 'maria' }}
+        env:
+          MARIADB_URLS: mariadb://root:test@127.0.0.1:3306/sitelog_test
+
+  browser:
+    name: Browser, ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: sh tools/verify.sh ${{ matrix.browser }}
+      - name: What the pages showed
+        if: failure()
+        run: find storage/e2e-results -name error-context.md -print -exec head -c 7000 {} \;; tail -n 40 storage/logs/laravel.log 2>/dev/null | cut -c1-400 || true
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-${{ matrix.browser }}
+          path: storage/e2e-results
+          retention-days: 5
+
+  stack:
+    name: License Panel, Business Hub and Site Log together
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Only needed once those two repositories are private: a token that may read them.
+      TOKEN: ${{ secrets.GECKOX_READ_TOKEN || github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: site-log
+      - name: Pick the branch of the other two
+        id: refs
+        # The same branch name while it exists, else the branch that is live.
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          pick() { git ls-remote --exit-code --heads "https://x-access-token:$TOKEN@github.com/ariflinkon/$1.git" "$BRANCH" >/dev/null && [ "$BRANCH" != main ] && echo "$3=$BRANCH" || echo "$3=$2"; }
+          pick GeckoX-License-Panel claude/project-thread-pmz26f panel >> "$GITHUB_OUTPUT"
+          pick GeckoX-Business-Hub main hub >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ariflinkon/GeckoX-License-Panel
+          ref: ${{ steps.refs.outputs.panel }}
+          token: ${{ env.TOKEN }}
+          persist-credentials: false
+          path: panel
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ariflinkon/GeckoX-Business-Hub
+          ref: ${{ steps.refs.outputs.hub }}
+          token: ${{ env.TOKEN }}
+          persist-credentials: false
+          path: hub
+      - uses: ./site-log/.github/actions/setup
+        with:
+          folder: site-log
+      - run: composer install --no-interaction --prefer-dist --no-progress
+        working-directory: hub
+      - run: npx playwright install --with-deps chromium
+        working-directory: site-log
+      - run: sh tools/verify.sh stack
+        working-directory: site-log
+        env:
+          PANEL: ${{ github.workspace }}/panel
+          HUB: ${{ github.workspace }}/hub

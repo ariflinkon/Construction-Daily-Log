@@ -3,7 +3,7 @@
     $project = $content['project'];
     $items = $content['items'];
     $facts = array_filter([
-        'project' => $report->language === 'en' ? $project['name_en'] ?? $project['name_bn'] : $project['name_bn'], 'number' => $words->num($number),
+        'project' => $report->language === 'en' ? $project['name_en'] ?? $project['name_bn'] : $project['name_bn'], 'number' => $number,
         'location' => $project['location'], 'date' => $words->date($log['date'], true), 'client' => $project['client'], 'shift' => $words->say("shifts.{$log['shift']}"),
         'consultant' => $project['consultant'], 'revision' => 'R'.$report->revision,
         'weather' => $log['weather'] === null ? $log['weather_note'] : $words->say("weathers.{$log['weather']}").($log['weather_note'] === null ? '' : ' ('.$words->num($log['weather_note']).')'),

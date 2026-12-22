@@ -3,6 +3,7 @@
 namespace App\Modules\Logs;
 
 use App\Models\DailyLog;
+use App\Models\LogRevision;
 use App\Models\Photo;
 use App\Models\VoiceNote;
 use App\Modules\Billing\Quota;
@@ -46,11 +47,17 @@ final class Media
 
     public function delete(Photo|VoiceNote $media): DailyLog
     {
-        $log = $this->logs->change($media->log, null, function () use ($media): void {
-            $company = $this->tenant->company();
-            $this->quota->giveBack($company, Quota::STORAGE, $media->path === null ? 0 : $media->bytes, 'all', 'deleted', $media->id);
+        // An approved revision shows this photo for ever, so its file stays and keeps counting.
+        $keep = $media instanceof Photo && LogRevision::query()->where('daily_log_id', $media->daily_log_id)->get()->contains(fn (LogRevision $revision): bool => in_array($media->id, array_column($revision->content['photos'], 'id'), true));
+        $log = $this->logs->change($media->log, null, function () use ($media, $keep): void {
+            if (! $keep) {
+                $this->quota->giveBack($this->tenant->company(), Quota::STORAGE, $media->path === null ? 0 : $media->bytes, 'all', 'deleted', $media->id);
+            }
             $media->delete();
         });
+        if ($keep) {
+            return $log;
+        }
         $this->files->delete($media->path, $media instanceof Photo ? $media->thumb_path : null);
 
         return $log;

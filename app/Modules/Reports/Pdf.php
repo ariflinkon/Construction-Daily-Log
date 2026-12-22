@@ -58,8 +58,9 @@ final class Pdf
                 $pdf->showWatermarkText = true;
             }
             $pdf->WriteHTML(view('pdf.style', ['color' => $color])->render(), HTMLParserMode::HEADER_CSS);
-            $pdf->SetHTMLFooter(view('pdf.footer', $view)->render());
-            $pdf->WriteHTML(view($report->report_type === 'daily' ? 'pdf.daily' : 'pdf.summary', $view)->render(), HTMLParserMode::HTML_BODY);
+            $pdf->defaultPageNumStyle = $report->language === 'bn' && $brand['report_digits'] === 'bn' ? 'bengali' : '1';
+            $pdf->SetHTMLFooter(self::shaped(view('pdf.footer', $view)->render()));
+            $pdf->WriteHTML(self::shaped(view($report->report_type === 'daily' ? 'pdf.daily' : 'pdf.summary', $view)->render()), HTMLParserMode::HTML_BODY);
             $pages = $pdf->page;
 
             return [$pdf->Output('', Destination::STRING_RETURN), $pages];
@@ -81,6 +82,14 @@ final class Pdf
             'margin_left' => 14, 'margin_right' => 14, 'margin_top' => 13, 'margin_bottom' => 24, 'margin_footer' => 7,
             'autoScriptToLang' => false, 'autoLangToFont' => false, 'shrink_tables_to_fit' => 1, 'img_dpi' => 150,
         ]);
+    }
+
+    /**
+     * mPDF loses the ya-phala after ক্ষ and জ্ঞ (লক্ষ্য, সাক্ষ্য). A joiner before it gives the right shape.
+     */
+    public static function shaped(string $html): string
+    {
+        return str_replace(["ক\u{09CD}ষ\u{09CD}য", "জ\u{09CD}ঞ\u{09CD}য"], ["ক\u{09CD}ষ\u{200D}\u{09CD}য", "জ\u{09CD}ঞ\u{200D}\u{09CD}য"], $html);
     }
 
     /** One page with hard letters, to see that the font and the private folder work on this host. */

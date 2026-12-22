@@ -5,10 +5,10 @@ namespace App\Http\Middleware;
 use App\Modules\Companies\Tenant;
 use App\Support\ApiException;
 use Closure;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
@@ -38,7 +38,7 @@ class Idempotent
                 throw new ApiException('REQUEST_IN_PROGRESS');
             }
 
-            return new JsonResponse(Crypt::decryptString($first->response), $first->status, ['Idempotency-Replayed' => 'true'], true);
+            return JsonResponse::fromJsonString(Crypt::decryptString($first->response), $first->status, ['Idempotency-Replayed' => 'true']);
         }
         try {
             $response = $next($request);

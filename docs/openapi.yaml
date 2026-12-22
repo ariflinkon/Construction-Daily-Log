@@ -1,0 +1,3066 @@
+openapi: 3.1.0
+info:
+    title: GeckoX Site Log API
+    version: '1'
+    description: One API for the web app and the native apps. Times are UTC, days are in Asia/Dhaka. Every answer has ok, data or error, and request_id. A record of another company is NOT_FOUND. tests/Feature check every answer against this file.
+servers:
+    - { url: 'https://geckox.net/sitelog/api/v1' }
+security:
+    - { app: [] }
+    - { web: [] }
+paths:
+    /app/config:
+        get:
+            operationId: appConfig
+            summary: Lists and limits every app shares
+            security: []
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/AppConfig' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /app/release:
+        get:
+            operationId: appRelease
+            summary: Is there a newer app, and must it be installed
+            security: []
+            parameters:
+                - { name: platform, in: query, required: true, schema: { type: string, enum: [android, ios, windows, macos] } }
+                - { name: build, in: query, required: true, schema: { type: integer, minimum: 0 } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/AppRelease' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /auth/token:
+        post:
+            operationId: createTokens
+            summary: Change the code of the system browser into tokens. The request is signed with the device key.
+            security: []
+            parameters:
+                - { $ref: '#/components/parameters/AppTime' }
+                - { $ref: '#/components/parameters/AppNonce' }
+                - { $ref: '#/components/parameters/AppSignature' }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [client_id, code, code_verifier, redirect_uri, device]
+                            properties:
+                                client_id: { type: string, enum: [net.geckox.sitelog, net.geckox.sitelog.desktop] }
+                                code: { type: string, maxLength: 100 }
+                                code_verifier: { type: string, pattern: '^[A-Za-z0-9._~-]{43,128}$' }
+                                redirect_uri: { type: string, maxLength: 200 }
+                                device:
+                                    type: object
+                                    additionalProperties: false
+                                    required: [public_key, platform, name]
+                                    properties:
+                                        public_key: { type: string, description: 'P-256, X then Y, 64 bytes in base64url.' }
+                                        platform: { type: string, enum: [android, ios, windows, macos] }
+                                        name: { type: string, maxLength: 120 }
+                                        app_version: { type: [string, 'null'], maxLength: 20 }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Tokens' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /auth/refresh:
+        post:
+            operationId: refreshTokens
+            summary: New tokens. The request is signed with the device key.
+            security: []
+            parameters:
+                - { $ref: '#/components/parameters/AppTime' }
+                - { $ref: '#/components/parameters/AppNonce' }
+                - { $ref: '#/components/parameters/AppSignature' }
+            requestBody:
+                required: true
+                content:
+                    {
+                        application/json:
+                            {
+                                schema:
+                                    {
+                                        type: object,
+                                        additionalProperties: false,
+                                        required: [refresh_token],
+                                        properties: { refresh_token: { type: string, maxLength: 100 } },
+                                    },
+                            },
+                    }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Tokens' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /files/{kind}/{id}:
+        get:
+            operationId: signedFile
+            summary: A file through the address that a "link" answer gave
+            security: []
+            parameters:
+                - { name: kind, in: path, required: true, schema: { type: string } }
+                - { name: id, in: path, required: true, schema: { type: string } }
+                - { name: expires, in: query, required: true, schema: { type: integer } }
+                - { name: signature, in: query, required: true, schema: { type: string } }
+                - { name: number, in: query, required: false, schema: { type: integer } }
+            responses:
+                '200':
+                    description: The file. Range requests work.
+                    content:
+                        audio/mpeg: { schema: { type: string, format: binary } }
+                        image/jpeg: { schema: { type: string, format: binary } }
+                        application/pdf: { schema: { type: string, format: binary } }
+                        application/zip: { schema: { type: string, format: binary } }
+                '206':
+                    description: A part of the file, when the request has a Range header.
+                    content:
+                        audio/mpeg: { schema: { type: string, format: binary } }
+                        image/jpeg: { schema: { type: string, format: binary } }
+                        application/pdf: { schema: { type: string, format: binary } }
+                        application/zip: { schema: { type: string, format: binary } }
+                default: { $ref: '#/components/responses/Error' }
+    /auth/logout:
+        post:
+            operationId: signOut
+            summary: End this app session
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties: { ok: { const: true }, data: { type: 'null' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /me:
+        get:
+            operationId: me
+            summary: Who is signed in, in which company, and what the plan allows
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties: { ok: { const: true }, data: { $ref: '#/components/schemas/Me' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+        patch:
+            operationId: updateMe
+            summary: Language, digits and consent to use AI
+            requestBody:
+                required: false
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            properties:
+                                {
+                                    locale: { type: string, enum: [bn, en] },
+                                    digits: { type: string, enum: [bn, en] },
+                                    ai_consent: { type: boolean },
+                                }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/User' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /notifications:
+        get:
+            operationId: notifications
+            summary: Newest first
+            parameters:
+                - { name: cursor, in: query, required: false, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    ok: { const: true }
+                                    data:
+                                        type: object
+                                        additionalProperties: false
+                                        required: [items, next_cursor]
+                                        properties:
+                                            {
+                                                items: { type: array, items: { $ref: '#/components/schemas/Notification' } },
+                                                next_cursor: { type: [string, 'null'] },
+                                            }
+                                    request_id: { type: string }
+                default: { $ref: '#/components/responses/Error' }
+    /notifications/read:
+        post:
+            operationId: readAllNotifications
+            summary: Mark all as read
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties: { ok: { const: true }, data: { type: 'null' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /notifications/{notification}/read:
+        post:
+            operationId: readNotification
+            summary: Mark one as read
+            parameters:
+                - { name: notification, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    {
+                                        ok: { const: true },
+                                        data: { $ref: '#/components/schemas/Notification' },
+                                        request_id: { type: string },
+                                    }
+                default: { $ref: '#/components/responses/Error' }
+    /sync:
+        get:
+            operationId: sync
+            summary: What changed since the cursor. Without one, a full copy. After BAD_CURSOR start again without one.
+            parameters:
+                - { name: cursor, in: query, required: false, schema: { type: [string, 'null'], maxLength: 60 } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Changes' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /company:
+        get:
+            operationId: company
+            summary: Company and report design
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Company' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+        patch:
+            operationId: updateCompany
+            summary: Change company details and report design
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [lock_version]
+                            properties:
+                                name: { type: string, maxLength: 160 }
+                                name_bn: { type: [string, 'null'], maxLength: 160 }
+                                name_en: { type: [string, 'null'], maxLength: 160 }
+                                address_bn: { type: [string, 'null'], maxLength: 300 }
+                                address_en: { type: [string, 'null'], maxLength: 300 }
+                                phone: { type: [string, 'null'], maxLength: 60 }
+                                email: { type: [string, 'null'], maxLength: 160 }
+                                color: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
+                                report_language: { type: string, enum: [bn, en] }
+                                report_digits: { type: string, enum: [bn, en] }
+                                photo_date_stamp: { type: boolean }
+                                footer: { type: [string, 'null'], maxLength: 200 }
+                                signatories:
+                                    type: array
+                                    items:
+                                        type: object
+                                        additionalProperties: false
+                                        required: [slot]
+                                        properties:
+                                            {
+                                                slot: { type: string, enum: [prepared, checked, approved] },
+                                                name: { type: [string, 'null'], maxLength: 120 },
+                                                title: { type: [string, 'null'], maxLength: 120 },
+                                            }
+                                    maxItems: 3
+                                lock_version: { type: integer }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Company' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /company/members:
+        get:
+            operationId: members
+            summary: People, and open invitations for the owner
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Team' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /company/members/{member}:
+        patch:
+            operationId: updateMember
+            summary: Change a role
+            parameters:
+                - { name: member, in: path, required: true, schema: { type: string } }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [role]
+                            properties: { role: { type: string, enum: [manager, engineer, viewer] }, can_approve: { type: boolean } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Member' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+        delete:
+            operationId: removeMember
+            summary: Remove a person
+            parameters:
+                - { name: member, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties: { ok: { const: true }, data: { type: 'null' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /company/invitations:
+        post:
+            operationId: invite
+            summary: Make an invitation link
+            parameters:
+                - { $ref: '#/components/parameters/IdempotencyKey' }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [email, role]
+                            properties:
+                                { email: { type: string, maxLength: 200 }, role: { type: string, enum: [manager, engineer, viewer] } }
+            responses:
+                '201':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    {
+                                        ok: { const: true },
+                                        data: { $ref: '#/components/schemas/InvitationWithLink' },
+                                        request_id: { type: string },
+                                    }
+                default: { $ref: '#/components/responses/Error' }
+    /company/invitations/{invitation}:
+        delete:
+            operationId: cancelInvitation
+            summary: Cancel an invitation
+            parameters:
+                - { name: invitation, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties: { ok: { const: true }, data: { type: 'null' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /company/devices:
+        get:
+            operationId: devices
+            summary: Phones and computers with the app
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    ok: { const: true }
+                                    data:
+                                        {
+                                            type: object,
+                                            additionalProperties: false,
+                                            required: [devices],
+                                            properties: { devices: { type: array, items: { $ref: '#/components/schemas/Device' } } },
+                                        }
+                                    request_id: { type: string }
+                default: { $ref: '#/components/responses/Error' }
+    /company/devices/{device}:
+        delete:
+            operationId: releaseDevice
+            summary: Sign a device out and free its place
+            parameters:
+                - { name: device, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties: { ok: { const: true }, data: { type: 'null' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /company/images/{image}:
+        get:
+            operationId: companyImage
+            summary: Logo, seal or signature. image is logo, seal, signature-prepared, signature-checked or signature-approved.
+            parameters:
+                - { name: image, in: path, required: true, schema: { type: string } }
+            responses:
+                '200': { description: The file. Range requests work., content: { image/png: { schema: { type: string, format: binary } } } }
+                '206':
+                    {
+                        description: 'A part of the file, when the request has a Range header.',
+                        content: { image/png: { schema: { type: string, format: binary } } },
+                    }
+                default: { $ref: '#/components/responses/Error' }
+        post:
+            operationId: setCompanyImage
+            summary: Replace a logo, seal or signature
+            parameters:
+                - { name: image, in: path, required: true, schema: { type: string } }
+            requestBody:
+                required: true
+                content:
+                    {
+                        multipart/form-data:
+                            {
+                                schema:
+                                    {
+                                        type: object,
+                                        additionalProperties: false,
+                                        required: [file],
+                                        properties: { file: { type: string, format: binary } },
+                                    },
+                            },
+                    }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Company' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+        delete:
+            operationId: removeCompanyImage
+            summary: Remove a logo, seal or signature
+            parameters:
+                - { name: image, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Company' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /company/support:
+        post:
+            operationId: allowSupport
+            summary: Let GeckoX support read the logs for some hours. 0 ends it.
+            requestBody:
+                required: true
+                content:
+                    {
+                        application/json:
+                            {
+                                schema:
+                                    {
+                                        type: object,
+                                        additionalProperties: false,
+                                        required: [hours],
+                                        properties: { hours: { type: integer, enum: [0, 24, 72, 168] } },
+                                    },
+                            },
+                    }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Company' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /company/deletion:
+        post:
+            operationId: requestDeletion
+            summary: Delete the company after 30 days. confirm is its exact name.
+            requestBody:
+                {
+                    required: true,
+                    content:
+                        {
+                            application/json:
+                                {
+                                    schema:
+                                        {
+                                            type: object,
+                                            additionalProperties: false,
+                                            required: [confirm],
+                                            properties: { confirm: { type: string } },
+                                        },
+                                },
+                        },
+                }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Company' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+        delete:
+            operationId: cancelDeletion
+            summary: Keep the company
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Company' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /exports:
+        get:
+            operationId: exports
+            summary: The last ten exports
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    ok: { const: true }
+                                    data:
+                                        {
+                                            type: object,
+                                            additionalProperties: false,
+                                            required: [exports],
+                                            properties: { exports: { type: array, items: { $ref: '#/components/schemas/Export' } } },
+                                        }
+                                    request_id: { type: string }
+                default: { $ref: '#/components/responses/Error' }
+        post:
+            operationId: createExport
+            summary: Everything of the company as ZIP files
+            parameters:
+                - { $ref: '#/components/parameters/IdempotencyKey' }
+            responses:
+                '201':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Export' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /exports/{export}/files/{number}:
+        get:
+            operationId: exportFile
+            summary: One ZIP file, counted from 1
+            parameters:
+                - { name: export, in: path, required: true, schema: { type: string } }
+                - { name: number, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    {
+                        description: The file. Range requests work.,
+                        content: { application/zip: { schema: { type: string, format: binary } } },
+                    }
+                '206':
+                    {
+                        description: 'A part of the file, when the request has a Range header.',
+                        content: { application/zip: { schema: { type: string, format: binary } } },
+                    }
+                default: { $ref: '#/components/responses/Error' }
+    /projects:
+        get:
+            operationId: projects
+            summary: Projects the person may see
+            parameters:
+                - { name: status, in: query, required: false, schema: { type: string, enum: [active, archived] } }
+                - { name: cursor, in: query, required: false, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    ok: { const: true }
+                                    data:
+                                        type: object
+                                        additionalProperties: false
+                                        required: [items, next_cursor]
+                                        properties:
+                                            {
+                                                items: { type: array, items: { $ref: '#/components/schemas/Project' } },
+                                                next_cursor: { type: [string, 'null'] },
+                                            }
+                                    request_id: { type: string }
+                default: { $ref: '#/components/responses/Error' }
+        post:
+            operationId: createProject
+            summary: Open a project
+            parameters:
+                - { $ref: '#/components/parameters/IdempotencyKey' }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [name_bn]
+                            properties:
+                                code: { type: [string, 'null'], maxLength: 20, pattern: '^[A-Za-z0-9][A-Za-z0-9-]*$' }
+                                name_bn: { type: string, maxLength: 200 }
+                                name_en: { type: [string, 'null'], maxLength: 200 }
+                                client: { type: [string, 'null'], maxLength: 200 }
+                                consultant: { type: [string, 'null'], maxLength: 200 }
+                                location: { type: [string, 'null'], maxLength: 400 }
+                                starts_on: { type: [string, 'null'], format: date }
+                                ends_on: { type: [string, 'null'], format: date }
+                                glossary_terms: { type: [array, 'null'], items: { type: string, maxLength: 60 }, maxItems: 30 }
+            responses:
+                '201':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Project' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /projects/{project}:
+        get:
+            operationId: project
+            summary: One project
+            parameters:
+                - { name: project, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Project' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+        patch:
+            operationId: updateProject
+            summary: Change or close a project
+            parameters:
+                - { name: project, in: path, required: true, schema: { type: string } }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [lock_version]
+                            properties:
+                                code: { type: [string, 'null'], maxLength: 20, pattern: '^[A-Za-z0-9][A-Za-z0-9-]*$' }
+                                name_bn: { type: string, maxLength: 200 }
+                                name_en: { type: [string, 'null'], maxLength: 200 }
+                                client: { type: [string, 'null'], maxLength: 200 }
+                                consultant: { type: [string, 'null'], maxLength: 200 }
+                                location: { type: [string, 'null'], maxLength: 400 }
+                                starts_on: { type: [string, 'null'], format: date }
+                                ends_on: { type: [string, 'null'], format: date }
+                                glossary_terms: { type: [array, 'null'], items: { type: string, maxLength: 60 }, maxItems: 30 }
+                                status: { type: string, enum: [active, archived] }
+                                lock_version: { type: integer }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Project' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /projects/{project}/members:
+        put:
+            operationId: setProjectMembers
+            summary: Who works in the project
+            parameters:
+                - { name: project, in: path, required: true, schema: { type: string } }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [member_ids]
+                            properties: { member_ids: { type: array, items: { type: string, format: uuid }, maxItems: 200 } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Project' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /projects/{project}/carry-forward:
+        get:
+            operationId: carryForward
+            summary: Rows of the last log that a new day could start with
+            parameters:
+                - { name: project, in: path, required: true, schema: { type: string } }
+                - { name: date, in: query, required: true, schema: { type: string, format: date } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    {
+                                        ok: { const: true },
+                                        data: { $ref: '#/components/schemas/CarryForward' },
+                                        request_id: { type: string },
+                                    }
+                default: { $ref: '#/components/responses/Error' }
+    /projects/{project}/materials-ledger:
+        get:
+            operationId: materialsLedger
+            summary: Materials received and used in approved logs
+            parameters:
+                - { name: project, in: path, required: true, schema: { type: string } }
+                - { name: from, in: query, required: false, schema: { type: [string, 'null'], format: date } }
+                - { name: to, in: query, required: false, schema: { type: [string, 'null'], format: date } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Ledger' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /projects/{project}/summary-reports:
+        post:
+            operationId: createSummaryReport
+            summary: A weekly report of at most 7 days or a monthly one of at most 31
+            parameters:
+                - { name: project, in: path, required: true, schema: { type: string } }
+                - { $ref: '#/components/parameters/IdempotencyKey' }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [type, from, to, language]
+                            properties:
+                                type: { type: string, enum: [weekly, monthly] }
+                                from: { type: string, format: date }
+                                to: { type: string, format: date }
+                                language: { type: string, enum: [bn, en] }
+            responses:
+                '201':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Report' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /logs:
+        get:
+            operationId: logs
+            summary: Newest day first
+            parameters:
+                - { name: project_id, in: query, required: false, schema: { type: [string, 'null'], format: uuid } }
+                - { name: from, in: query, required: false, schema: { type: [string, 'null'], format: date } }
+                - { name: to, in: query, required: false, schema: { type: [string, 'null'], format: date } }
+                - { name: author_id, in: query, required: false, schema: { type: [string, 'null'], format: uuid } }
+                - {
+                      name: status,
+                      in: query,
+                      required: false,
+                      schema: { type: [string, 'null'], enum: [draft, processing, review, pending_approval, approved, null] },
+                  }
+                - { name: cursor, in: query, required: false, schema: { type: [string, 'null'] } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    ok: { const: true }
+                                    data:
+                                        type: object
+                                        additionalProperties: false
+                                        required: [items, next_cursor]
+                                        properties:
+                                            {
+                                                items: { type: array, items: { $ref: '#/components/schemas/LogLine' } },
+                                                next_cursor: { type: [string, 'null'] },
+                                            }
+                                    request_id: { type: string }
+                default: { $ref: '#/components/responses/Error' }
+        post:
+            operationId: createLog
+            summary: Start the log of a day
+            parameters:
+                - { $ref: '#/components/parameters/IdempotencyKey' }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [project_id, date]
+                            properties:
+                                project_id: { type: string, format: uuid }
+                                date: { type: string, format: date }
+                                shift: { type: string, enum: [full_day, day, night] }
+                                language: { type: string, enum: [bn, en] }
+                                log_type: { type: string, enum: [normal, no_work] }
+                                no_work_reason:
+                                    {
+                                        type: [string, 'null'],
+                                        enum:
+                                            [
+                                                holiday,
+                                                weekly_off,
+                                                weather,
+                                                strike,
+                                                material_shortage,
+                                                labour_shortage,
+                                                client_instruction,
+                                                other,
+                                                null,
+                                            ],
+                                    }
+                                hours_lost: { type: [number, 'null'], minimum: 0, maximum: 24 }
+                                capture_notes: { type: [string, 'null'], maxLength: 5000 }
+                                carry_forward: { type: boolean }
+                                manual: { type: boolean }
+            responses:
+                '201':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Log' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /logs/{log}:
+        get:
+            operationId: log
+            summary: The whole log
+            parameters:
+                - { name: log, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Log' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+        patch:
+            operationId: updateLog
+            summary: Change the day, the summary, the weather or the notes
+            parameters:
+                - { name: log, in: path, required: true, schema: { type: string } }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [lock_version]
+                            properties:
+                                date: { type: string, format: date }
+                                shift: { type: string, enum: [full_day, day, night] }
+                                language: { type: string, enum: [bn, en] }
+                                log_type: { type: string, enum: [normal, no_work] }
+                                no_work_reason:
+                                    {
+                                        type: [string, 'null'],
+                                        enum:
+                                            [
+                                                holiday,
+                                                weekly_off,
+                                                weather,
+                                                strike,
+                                                material_shortage,
+                                                labour_shortage,
+                                                client_instruction,
+                                                other,
+                                                null,
+                                            ],
+                                    }
+                                hours_lost: { type: [number, 'null'], minimum: 0, maximum: 24 }
+                                capture_notes: { type: [string, 'null'], maxLength: 5000 }
+                                summary_bn: { type: [string, 'null'], maxLength: 3000 }
+                                summary_en: { type: [string, 'null'], maxLength: 3000 }
+                                weather: { type: [string, 'null'], enum: [sunny, cloudy, rain, storm, fog, null] }
+                                weather_note: { type: [string, 'null'], maxLength: 300 }
+                                open_questions: { type: array, items: { type: string, maxLength: 300 }, maxItems: 10 }
+                                lock_version: { type: integer }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Log' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+        delete:
+            operationId: deleteLog
+            summary: Delete a log that was never approved
+            parameters:
+                - { name: log, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties: { ok: { const: true }, data: { type: 'null' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /logs/{log}/process:
+        post:
+            operationId: processLog
+            summary: Let the AI write the draft
+            parameters:
+                - { name: log, in: path, required: true, schema: { type: string } }
+            responses:
+                '202':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Log' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /logs/{log}/write:
+        post:
+            operationId: writeLog
+            summary: Open the log for writing by hand, without the AI
+            parameters:
+                - { name: log, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Log' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /logs/{log}/submit:
+        post:
+            operationId: submitLog
+            summary: Send for approval
+            parameters:
+                - { name: log, in: path, required: true, schema: { type: string } }
+            requestBody:
+                required: true
+                content:
+                    {
+                        application/json:
+                            {
+                                schema:
+                                    {
+                                        type: object,
+                                        additionalProperties: false,
+                                        required: [lock_version],
+                                        properties: { lock_version: { type: integer } },
+                                    },
+                            },
+                    }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Log' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /logs/{log}/approve:
+        post:
+            operationId: approveLog
+            summary: Approve, which freezes a revision
+            parameters:
+                - { name: log, in: path, required: true, schema: { type: string } }
+            requestBody:
+                required: true
+                content:
+                    {
+                        application/json:
+                            {
+                                schema:
+                                    {
+                                        type: object,
+                                        additionalProperties: false,
+                                        required: [lock_version],
+                                        properties: { lock_version: { type: integer } },
+                                    },
+                            },
+                    }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Log' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /logs/{log}/reopen:
+        post:
+            operationId: reopenLog
+            summary: Open an approved log again
+            parameters:
+                - { name: log, in: path, required: true, schema: { type: string } }
+            requestBody:
+                required: true
+                content:
+                    {
+                        application/json:
+                            {
+                                schema:
+                                    {
+                                        type: object,
+                                        additionalProperties: false,
+                                        required: [lock_version],
+                                        properties: { lock_version: { type: integer } },
+                                    },
+                            },
+                    }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Log' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /logs/{log}/return:
+        post:
+            operationId: returnLog
+            summary: Send back to the author with a note
+            parameters:
+                - { name: log, in: path, required: true, schema: { type: string } }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            {
+                                type: object,
+                                additionalProperties: false,
+                                required: [lock_version, note],
+                                properties: { note: { type: string, maxLength: 500 }, lock_version: { type: integer } },
+                            }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Log' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /logs/{log}/items:
+        post:
+            operationId: createItem
+            summary: Add a row. data has the fields of its section in /app/config.
+            parameters:
+                - { name: log, in: path, required: true, schema: { type: string } }
+                - { $ref: '#/components/parameters/IdempotencyKey' }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [section, data]
+                            properties:
+                                section:
+                                    { type: string, enum: [work_done, manpower, equipment, materials, issues, safety, visitors, next_day] }
+                                data: { type: object }
+                                position: { type: [integer, 'null'], minimum: 0, maximum: 1000 }
+            responses:
+                '201':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Log' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /logs/{log}/items/order:
+        put:
+            operationId: orderItems
+            summary: Order of the rows of a section
+            parameters:
+                - { name: log, in: path, required: true, schema: { type: string } }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [section, ids]
+                            properties:
+                                section:
+                                    { type: string, enum: [work_done, manpower, equipment, materials, issues, safety, visitors, next_day] }
+                                ids: { type: array, items: { type: string, format: uuid }, maxItems: 200 }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Log' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /items/{item}:
+        patch:
+            operationId: updateItem
+            summary: Change a row or confirm it
+            parameters:
+                - { name: item, in: path, required: true, schema: { type: string } }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [lock_version]
+                            properties: { data: { type: object }, needs_check: { type: boolean }, lock_version: { type: integer } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Log' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+        delete:
+            operationId: deleteItem
+            summary: Delete a row
+            parameters:
+                - { name: item, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Log' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /logs/{log}/media/order:
+        put:
+            operationId: orderMedia
+            summary: Order of photos or recordings
+            parameters:
+                - { name: log, in: path, required: true, schema: { type: string } }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [kind, ids]
+                            properties:
+                                {
+                                    kind: { type: string, enum: [photos, voice_notes] },
+                                    ids: { type: array, items: { type: string, format: uuid }, maxItems: 100 },
+                                }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Log' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /logs/{log}/whatsapp-summary:
+        get:
+            operationId: whatsappSummary
+            summary: A short message to send by hand
+            parameters:
+                - { name: log, in: path, required: true, schema: { type: string } }
+                - { name: lang, in: query, required: true, schema: { type: string, enum: [bn, en] } }
+                - { name: link, in: query, required: false, schema: { type: [string, 'null'], maxLength: 300 } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    {
+                                        ok: { const: true },
+                                        data:
+                                            {
+                                                type: object,
+                                                additionalProperties: false,
+                                                required: [text],
+                                                properties: { text: { type: string } },
+                                            },
+                                        request_id: { type: string },
+                                    }
+                default: { $ref: '#/components/responses/Error' }
+    /logs/{log}/reports:
+        get:
+            operationId: logReports
+            summary: PDF reports of the log
+            parameters:
+                - { name: log, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    ok: { const: true }
+                                    data:
+                                        {
+                                            type: object,
+                                            additionalProperties: false,
+                                            required: [reports],
+                                            properties: { reports: { type: array, items: { $ref: '#/components/schemas/Report' } } },
+                                        }
+                                    request_id: { type: string }
+                default: { $ref: '#/components/responses/Error' }
+        post:
+            operationId: createReport
+            summary: A PDF. Without an approved revision it carries a DRAFT mark.
+            parameters:
+                - { name: log, in: path, required: true, schema: { type: string } }
+                - { $ref: '#/components/parameters/IdempotencyKey' }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [language]
+                            properties: { language: { type: string, enum: [bn, en] }, revision: { type: [integer, 'null'], minimum: 1 } }
+            responses:
+                '201':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Report' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /uploads:
+        post:
+            operationId: createUpload
+            summary: Start sending a recording or a photo. The same file for the same log gives the same upload.
+            parameters:
+                - { $ref: '#/components/parameters/IdempotencyKey' }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [log_id, kind, bytes, sha256]
+                            properties:
+                                log_id: { type: string, format: uuid }
+                                kind: { type: string, enum: [voice, photo] }
+                                bytes: { type: integer, minimum: 1 }
+                                sha256: { type: string, pattern: '^[0-9a-fA-F]{64}$' }
+                                captured_at: { type: [string, 'null'], format: date-time }
+                                position: { type: [integer, 'null'], minimum: 0 }
+            responses:
+                '201':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Upload' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /uploads/{upload}:
+        get:
+            operationId: upload
+            summary: Which parts have arrived
+            parameters:
+                - { name: upload, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Upload' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /uploads/{upload}/parts/{number}:
+        put:
+            operationId: uploadPart
+            summary: The bytes of one part, counted from 1
+            parameters:
+                - { name: upload, in: path, required: true, schema: { type: string } }
+                - { name: number, in: path, required: true, schema: { type: string } }
+                - { name: X-Part-SHA256, in: header, required: false, schema: { type: string } }
+            requestBody: { required: true, content: { application/octet-stream: { schema: { type: string, format: binary } } } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Upload' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /uploads/{upload}/complete:
+        post:
+            operationId: completeUpload
+            summary: Put the parts together
+            parameters:
+                - { name: upload, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    {
+                                        ok: { const: true },
+                                        data: { $ref: '#/components/schemas/UploadedMedia' },
+                                        request_id: { type: string },
+                                    }
+                default: { $ref: '#/components/responses/Error' }
+    /voice-notes/{voice}/file:
+        get:
+            operationId: voiceFile
+            summary: The file itself
+            parameters:
+                - { name: voice, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    { description: The file. Range requests work., content: { audio/mpeg: { schema: { type: string, format: binary } } } }
+                '206':
+                    {
+                        description: 'A part of the file, when the request has a Range header.',
+                        content: { audio/mpeg: { schema: { type: string, format: binary } } },
+                    }
+                default: { $ref: '#/components/responses/Error' }
+    /voice-notes/{voice}/link:
+        get:
+            operationId: voiceLink
+            summary: A short address for a player
+            parameters:
+                - { name: voice, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/FileLink' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /photos/{photo}/file:
+        get:
+            operationId: photoFile
+            summary: The file itself
+            parameters:
+                - { name: photo, in: path, required: true, schema: { type: string } }
+                - { name: size, in: query, required: false, schema: { type: string, enum: [full, thumb] } }
+            responses:
+                '200':
+                    { description: The file. Range requests work., content: { image/jpeg: { schema: { type: string, format: binary } } } }
+                '206':
+                    {
+                        description: 'A part of the file, when the request has a Range header.',
+                        content: { image/jpeg: { schema: { type: string, format: binary } } },
+                    }
+                default: { $ref: '#/components/responses/Error' }
+    /photos/{photo}/link:
+        get:
+            operationId: photoLink
+            summary: A short address for a player
+            parameters:
+                - { name: photo, in: path, required: true, schema: { type: string } }
+                - { name: size, in: query, required: false, schema: { type: string, enum: [full, thumb] } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/FileLink' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /voice-notes/{voice}:
+        patch:
+            operationId: updateVoice
+            summary: Correct what was heard
+            parameters:
+                - { name: voice, in: path, required: true, schema: { type: string } }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [transcript, lock_version]
+                            properties: { transcript: { type: [string, 'null'], maxLength: 20000 }, lock_version: { type: integer } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Log' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+        delete:
+            operationId: deleteVoice
+            summary: Delete a recording
+            parameters:
+                - { name: voice, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Log' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /photos/{photo}:
+        patch:
+            operationId: updatePhoto
+            summary: Caption, kind and place in the report
+            parameters:
+                - { name: photo, in: path, required: true, schema: { type: string } }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [lock_version]
+                            properties:
+                                caption_bn: { type: [string, 'null'], maxLength: 500 }
+                                caption_en: { type: [string, 'null'], maxLength: 500 }
+                                category: { type: [string, 'null'], enum: [progress, material, equipment, issue, safety, other, null] }
+                                related_section:
+                                    {
+                                        type: [string, 'null'],
+                                        enum: [work_done, manpower, equipment, materials, issues, safety, visitors, next_day, null],
+                                    }
+                                include_in_report: { type: boolean }
+                                lock_version: { type: integer }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Log' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+        delete:
+            operationId: deletePhoto
+            summary: Delete a photo
+            parameters:
+                - { name: photo, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Log' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /reports/{report}:
+        get:
+            operationId: report
+            summary: State of a report
+            parameters:
+                - { name: report, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Report' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /reports/{report}/file:
+        get:
+            operationId: reportFile
+            summary: The PDF
+            parameters:
+                - { name: report, in: path, required: true, schema: { type: string } }
+                - { name: download, in: query, required: false, schema: { type: integer, enum: [0, 1] } }
+            responses:
+                '200':
+                    {
+                        description: The file. Range requests work.,
+                        content: { application/pdf: { schema: { type: string, format: binary } } },
+                    }
+                '206':
+                    {
+                        description: 'A part of the file, when the request has a Range header.',
+                        content: { application/pdf: { schema: { type: string, format: binary } } },
+                    }
+                default: { $ref: '#/components/responses/Error' }
+    /reports/{report}/link:
+        get:
+            operationId: reportLink
+            summary: A short address for sharing the file
+            parameters:
+                - { name: report, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/FileLink' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /reports/{report}/revoke:
+        post:
+            operationId: revokeReport
+            summary: Declare a report no longer valid. Its links stop.
+            parameters:
+                - { name: report, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Report' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /reports/{report}/share-links:
+        get:
+            operationId: shareLinks
+            summary: Links for clients
+            parameters:
+                - { name: report, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    ok: { const: true }
+                                    data:
+                                        {
+                                            type: object,
+                                            additionalProperties: false,
+                                            required: [share_links],
+                                            properties: { share_links: { type: array, items: { $ref: '#/components/schemas/ShareLink' } } },
+                                        }
+                                    request_id: { type: string }
+                default: { $ref: '#/components/responses/Error' }
+        post:
+            operationId: createShareLink
+            summary: A link for a client
+            parameters:
+                - { name: report, in: path, required: true, schema: { type: string } }
+                - { $ref: '#/components/parameters/IdempotencyKey' }
+            requestBody:
+                required: false
+                content:
+                    {
+                        application/json:
+                            {
+                                schema:
+                                    {
+                                        type: object,
+                                        additionalProperties: false,
+                                        properties: { days: { type: [integer, 'null'], minimum: 1, maximum: 365 } },
+                                    },
+                            },
+                    }
+            responses:
+                '201':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    {
+                                        ok: { const: true },
+                                        data: { $ref: '#/components/schemas/ShareLinkWithUrl' },
+                                        request_id: { type: string },
+                                    }
+                default: { $ref: '#/components/responses/Error' }
+    /share-links/{share}:
+        delete:
+            operationId: revokeShareLink
+            summary: End a link
+            parameters:
+                - { name: share, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/ShareLink' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+components:
+    securitySchemes:
+        app: { type: http, scheme: bearer, description: Native apps. }
+        web: { type: apiKey, in: cookie, name: sitelog_session, description: The web app. Changes also need the X-XSRF-TOKEN header. }
+    parameters:
+        IdempotencyKey:
+            name: Idempotency-Key
+            in: header
+            required: true
+            description: New for each thing a person makes, and the same when it is sent again.
+            schema: { type: string, pattern: '^[\w.:-]{8,100}$' }
+        AppTime:
+            {
+                name: X-App-Time,
+                in: header,
+                required: true,
+                description: 'Unix seconds, at most a few minutes off.',
+                schema: { type: string },
+            }
+        AppNonce: { name: X-App-Nonce, in: header, required: true, description: 'Random, used once.', schema: { type: string } }
+        AppSignature:
+            name: X-App-Signature
+            in: header
+            required: true
+            description: ECDSA P-256 with SHA-256 over "GXSL-APP-V1\n{path}\n{time}\n{nonce}\n{sha256 of the body}", r then s, 64 bytes in base64url.
+            schema: { type: string }
+    responses: { Error: { description: A refusal, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } } }
+    schemas:
+        WorkDone:
+            type: object
+            additionalProperties: false
+            required: [activity, location, quantity, unit, progress_percent, status]
+            properties:
+                activity: { type: string, maxLength: 300 }
+                location: { type: [string, 'null'], maxLength: 160 }
+                quantity: { type: [number, 'null'], minimum: 0, maximum: 1000000000 }
+                unit: { type: [string, 'null'], maxLength: 24 }
+                progress_percent: { type: [number, 'null'], minimum: 0, maximum: 100 }
+                status: { type: [string, 'null'], enum: [done, in_progress, not_started, null] }
+        Manpower:
+            type: object
+            additionalProperties: false
+            required: [trade, count, hours, contractor]
+            properties:
+                trade: { type: string, maxLength: 120 }
+                count: { type: [integer, 'null'], minimum: 0, maximum: 10000 }
+                hours: { type: [number, 'null'], minimum: 0, maximum: 24 }
+                contractor: { type: [string, 'null'], maxLength: 160 }
+        Equipment:
+            type: object
+            additionalProperties: false
+            required: [name, count, hours, condition]
+            properties:
+                name: { type: string, maxLength: 160 }
+                count: { type: [integer, 'null'], minimum: 0, maximum: 1000 }
+                hours: { type: [number, 'null'], minimum: 0, maximum: 24 }
+                condition: { type: [string, 'null'], enum: [working, idle, broken, null] }
+        Material:
+            type: object
+            additionalProperties: false
+            required: [name, received, used, unit, supplier, note]
+            properties:
+                name: { type: string, maxLength: 160 }
+                received: { type: [number, 'null'], minimum: 0, maximum: 1000000000 }
+                used: { type: [number, 'null'], minimum: 0, maximum: 1000000000 }
+                unit: { type: [string, 'null'], maxLength: 24 }
+                supplier: { type: [string, 'null'], maxLength: 160 }
+                note: { type: [string, 'null'], maxLength: 300 }
+        Issue:
+            type: object
+            additionalProperties: false
+            required: [type, description, impact, action, owner, resolved]
+            properties:
+                type: { type: [string, 'null'], enum: [delay, quality, design, supply, other, null] }
+                description: { type: string, maxLength: 600 }
+                impact: { type: [string, 'null'], maxLength: 300 }
+                action: { type: [string, 'null'], maxLength: 300 }
+                owner: { type: [string, 'null'], maxLength: 160 }
+                resolved: { type: boolean }
+        Safety:
+            type: object
+            additionalProperties: false
+            required: [type, description, action]
+            properties:
+                type: { type: [string, 'null'], enum: [observation, near_miss, incident, toolbox_talk, null] }
+                description: { type: string, maxLength: 600 }
+                action: { type: [string, 'null'], maxLength: 300 }
+        Visitor:
+            type: object
+            additionalProperties: false
+            required: [name, organisation, purpose, instruction]
+            properties:
+                name: { type: string, maxLength: 160 }
+                organisation: { type: [string, 'null'], maxLength: 160 }
+                purpose: { type: [string, 'null'], maxLength: 300 }
+                instruction: { type: [string, 'null'], maxLength: 600 }
+        NextDay:
+            type: object
+            additionalProperties: false
+            required: [plan, needs]
+            properties: { plan: { type: string, maxLength: 600 }, needs: { type: [string, 'null'], maxLength: 300 } }
+        ItemSource:
+            type: object
+            additionalProperties: false
+            required: [type, id, start_ms, end_ms]
+            properties:
+                type: { type: string, enum: [voice, photo, note, user] }
+                id: { type: [string, 'null'], format: uuid }
+                start_ms: { type: [integer, 'null'] }
+                end_ms: { type: [integer, 'null'] }
+        WorkDoneItem:
+            type: object
+            additionalProperties: false
+            required: [id, section, position, data, source, spoken, confidence, needs_check, lock_version]
+            properties:
+                id: { type: string, format: uuid }
+                section: { type: string, const: work_done }
+                position: { type: integer }
+                data: { $ref: '#/components/schemas/WorkDone' }
+                source: { $ref: '#/components/schemas/ItemSource' }
+                spoken: { type: [string, 'null'] }
+                confidence: { type: [number, 'null'], minimum: 0, maximum: 1 }
+                needs_check: { type: boolean }
+                lock_version: { type: integer }
+        ManpowerItem:
+            type: object
+            additionalProperties: false
+            required: [id, section, position, data, source, spoken, confidence, needs_check, lock_version]
+            properties:
+                id: { type: string, format: uuid }
+                section: { type: string, const: manpower }
+                position: { type: integer }
+                data: { $ref: '#/components/schemas/Manpower' }
+                source: { $ref: '#/components/schemas/ItemSource' }
+                spoken: { type: [string, 'null'] }
+                confidence: { type: [number, 'null'], minimum: 0, maximum: 1 }
+                needs_check: { type: boolean }
+                lock_version: { type: integer }
+        EquipmentItem:
+            type: object
+            additionalProperties: false
+            required: [id, section, position, data, source, spoken, confidence, needs_check, lock_version]
+            properties:
+                id: { type: string, format: uuid }
+                section: { type: string, const: equipment }
+                position: { type: integer }
+                data: { $ref: '#/components/schemas/Equipment' }
+                source: { $ref: '#/components/schemas/ItemSource' }
+                spoken: { type: [string, 'null'] }
+                confidence: { type: [number, 'null'], minimum: 0, maximum: 1 }
+                needs_check: { type: boolean }
+                lock_version: { type: integer }
+        MaterialItem:
+            type: object
+            additionalProperties: false
+            required: [id, section, position, data, source, spoken, confidence, needs_check, lock_version]
+            properties:
+                id: { type: string, format: uuid }
+                section: { type: string, const: materials }
+                position: { type: integer }
+                data: { $ref: '#/components/schemas/Material' }
+                source: { $ref: '#/components/schemas/ItemSource' }
+                spoken: { type: [string, 'null'] }
+                confidence: { type: [number, 'null'], minimum: 0, maximum: 1 }
+                needs_check: { type: boolean }
+                lock_version: { type: integer }
+        IssueItem:
+            type: object
+            additionalProperties: false
+            required: [id, section, position, data, source, spoken, confidence, needs_check, lock_version]
+            properties:
+                id: { type: string, format: uuid }
+                section: { type: string, const: issues }
+                position: { type: integer }
+                data: { $ref: '#/components/schemas/Issue' }
+                source: { $ref: '#/components/schemas/ItemSource' }
+                spoken: { type: [string, 'null'] }
+                confidence: { type: [number, 'null'], minimum: 0, maximum: 1 }
+                needs_check: { type: boolean }
+                lock_version: { type: integer }
+        SafetyItem:
+            type: object
+            additionalProperties: false
+            required: [id, section, position, data, source, spoken, confidence, needs_check, lock_version]
+            properties:
+                id: { type: string, format: uuid }
+                section: { type: string, const: safety }
+                position: { type: integer }
+                data: { $ref: '#/components/schemas/Safety' }
+                source: { $ref: '#/components/schemas/ItemSource' }
+                spoken: { type: [string, 'null'] }
+                confidence: { type: [number, 'null'], minimum: 0, maximum: 1 }
+                needs_check: { type: boolean }
+                lock_version: { type: integer }
+        VisitorItem:
+            type: object
+            additionalProperties: false
+            required: [id, section, position, data, source, spoken, confidence, needs_check, lock_version]
+            properties:
+                id: { type: string, format: uuid }
+                section: { type: string, const: visitors }
+                position: { type: integer }
+                data: { $ref: '#/components/schemas/Visitor' }
+                source: { $ref: '#/components/schemas/ItemSource' }
+                spoken: { type: [string, 'null'] }
+                confidence: { type: [number, 'null'], minimum: 0, maximum: 1 }
+                needs_check: { type: boolean }
+                lock_version: { type: integer }
+        NextDayItem:
+            type: object
+            additionalProperties: false
+            required: [id, section, position, data, source, spoken, confidence, needs_check, lock_version]
+            properties:
+                id: { type: string, format: uuid }
+                section: { type: string, const: next_day }
+                position: { type: integer }
+                data: { $ref: '#/components/schemas/NextDay' }
+                source: { $ref: '#/components/schemas/ItemSource' }
+                spoken: { type: [string, 'null'] }
+                confidence: { type: [number, 'null'], minimum: 0, maximum: 1 }
+                needs_check: { type: boolean }
+                lock_version: { type: integer }
+        Person:
+            {
+                type: object,
+                additionalProperties: false,
+                required: [id, name],
+                properties: { id: { type: string, format: uuid }, name: { type: string } },
+            }
+        ProjectName:
+            type: object
+            additionalProperties: false
+            required: [id, code, name_bn, name_en]
+            properties:
+                {
+                    id: { type: string, format: uuid },
+                    code: { type: string },
+                    name_bn: { type: string },
+                    name_en: { type: [string, 'null'] },
+                }
+        User:
+            type: object
+            additionalProperties: false
+            required: [id, name, email, locale, digits, ai_consent]
+            properties:
+                id: { type: string, format: uuid }
+                name: { type: string }
+                email: { type: string }
+                locale: { type: string, enum: [bn, en] }
+                digits: { type: string, enum: [bn, en] }
+                ai_consent: { type: boolean }
+        Role: { type: string, enum: [owner, manager, engineer, viewer] }
+        Usage:
+            type: object
+            additionalProperties: false
+            required: [used, limit, warn, full]
+            properties: { used: { type: integer }, limit: { type: [integer, 'null'] }, warn: { type: boolean }, full: { type: boolean } }
+        Access:
+            type: object
+            additionalProperties: false
+            required:
+                [
+                    state,
+                    plan,
+                    plan_name,
+                    trial,
+                    ends_at,
+                    grace_until,
+                    platforms,
+                    summary_reports,
+                    hide_geckox_mark,
+                    usage,
+                    photos_per_log,
+                    resets_at,
+                ]
+            properties:
+                state: { type: string, enum: [trial, active, grace, read_only, suspended] }
+                plan: { type: [string, 'null'] }
+                plan_name: { type: [string, 'null'] }
+                trial: { type: boolean }
+                ends_at: { type: [string, 'null'], format: date-time }
+                grace_until: { type: [string, 'null'], format: date-time }
+                platforms: { type: array, items: { type: string, enum: [web, android, ios, windows, macos] } }
+                summary_reports: { type: boolean }
+                hide_geckox_mark: { type: boolean }
+                usage:
+                    type: object
+                    additionalProperties: false
+                    required: [ai_logs, voice_minutes, storage_mb, users, projects, mobile_devices, desktop_devices]
+                    properties:
+                        ai_logs: { $ref: '#/components/schemas/Usage' }
+                        voice_minutes: { $ref: '#/components/schemas/Usage' }
+                        storage_mb: { $ref: '#/components/schemas/Usage' }
+                        users: { $ref: '#/components/schemas/Usage' }
+                        projects: { $ref: '#/components/schemas/Usage' }
+                        mobile_devices: { $ref: '#/components/schemas/Usage' }
+                        desktop_devices: { $ref: '#/components/schemas/Usage' }
+                photos_per_log: { type: [integer, 'null'] }
+                resets_at: { type: [string, 'null'], format: date-time }
+        Me:
+            type: object
+            additionalProperties: false
+            required: [user, company, companies, access, unread_notifications_count]
+            properties:
+                user: { $ref: '#/components/schemas/User' }
+                company:
+                    type: object
+                    additionalProperties: false
+                    required: [id, name, role, rights]
+                    properties:
+                        id: { type: string, format: uuid }
+                        name: { type: string }
+                        role: { $ref: '#/components/schemas/Role' }
+                        rights:
+                            type: object
+                            additionalProperties: false
+                            required: [company.manage, projects.write, logs.write, logs.approve, summaries.create, read]
+                            properties:
+                                company.manage: { type: boolean }
+                                projects.write: { type: boolean }
+                                logs.write: { type: boolean }
+                                logs.approve: { type: boolean }
+                                summaries.create: { type: boolean }
+                                read: { type: boolean }
+                companies:
+                    type: array
+                    items:
+                        type: object
+                        additionalProperties: false
+                        required: [id, name, role]
+                        properties:
+                            { id: { type: string, format: uuid }, name: { type: string }, role: { $ref: '#/components/schemas/Role' } }
+                access: { $ref: '#/components/schemas/Access' }
+                unread_notifications_count: { type: integer }
+        Tokens:
+            type: object
+            additionalProperties: false
+            required: [token_type, access_token, expires_in, refresh_token, device_id]
+            properties:
+                token_type: { type: string, const: Bearer }
+                access_token: { type: string }
+                expires_in: { type: integer, description: Seconds. }
+                refresh_token: { type: string, description: Works once. Using an old one ends the session. }
+                device_id: { type: string }
+        Notification:
+            type: object
+            additionalProperties: false
+            required: [id, type, text_bn, text_en, log_id, read_at, created_at]
+            properties:
+                id: { type: string, format: uuid }
+                type: { type: string, enum: [log_submitted, log_approved, log_returned, receipt] }
+                text_bn: { type: string }
+                text_en: { type: string }
+                log_id: { type: [string, 'null'], format: uuid }
+                read_at: { type: [string, 'null'], format: date-time }
+                created_at: { type: string, format: date-time }
+        Signatory:
+            type: object
+            additionalProperties: false
+            required: [slot, name, title, has_signature]
+            properties:
+                {
+                    slot: { type: string, enum: [prepared, checked, approved] },
+                    name: { type: [string, 'null'] },
+                    title: { type: [string, 'null'] },
+                    has_signature: { type: boolean },
+                }
+        Company:
+            type: object
+            additionalProperties: false
+            required:
+                [
+                    id,
+                    name,
+                    name_bn,
+                    name_en,
+                    address_bn,
+                    address_en,
+                    phone,
+                    email,
+                    color,
+                    report_language,
+                    report_digits,
+                    photo_date_stamp,
+                    footer,
+                    lock_version,
+                    has_logo,
+                    has_seal,
+                    signatories,
+                    support_until,
+                    delete_requested_at,
+                ]
+            properties:
+                id: { type: string, format: uuid }
+                name: { type: string }
+                name_bn: { type: [string, 'null'] }
+                name_en: { type: [string, 'null'] }
+                address_bn: { type: [string, 'null'] }
+                address_en: { type: [string, 'null'] }
+                phone: { type: [string, 'null'] }
+                email: { type: [string, 'null'] }
+                color: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
+                report_language: { type: string, enum: [bn, en] }
+                report_digits: { type: string, enum: [bn, en] }
+                photo_date_stamp: { type: boolean }
+                footer: { type: [string, 'null'] }
+                lock_version: { type: integer }
+                has_logo: { type: boolean }
+                has_seal: { type: boolean }
+                signatories: { type: array, items: { $ref: '#/components/schemas/Signatory' } }
+                support_until: { type: [string, 'null'], format: date-time }
+                delete_requested_at: { type: [string, 'null'], format: date-time }
+        Member:
+            type: object
+            additionalProperties: false
+            required: [id, name, email, role, can_approve]
+            properties:
+                {
+                    id: { type: string, format: uuid },
+                    name: { type: string },
+                    email: { type: string },
+                    role: { $ref: '#/components/schemas/Role' },
+                    can_approve: { type: boolean },
+                }
+        Invitation:
+            type: object
+            additionalProperties: false
+            required: [id, email, role, expires_at]
+            properties:
+                {
+                    id: { type: string, format: uuid },
+                    email: { type: string },
+                    role: { $ref: '#/components/schemas/Role' },
+                    expires_at: { type: string, format: date-time },
+                }
+        InvitationWithLink:
+            type: object
+            additionalProperties: false
+            required: [id, email, role, expires_at, link]
+            properties:
+                id: { type: string, format: uuid }
+                email: { type: string }
+                role: { $ref: '#/components/schemas/Role' }
+                expires_at: { type: string, format: date-time }
+                link: { type: string, description: Shown only in this answer. }
+        Team:
+            type: object
+            additionalProperties: false
+            required: [members, invitations]
+            properties:
+                {
+                    members: { type: array, items: { $ref: '#/components/schemas/Member' } },
+                    invitations: { type: array, items: { $ref: '#/components/schemas/Invitation' } },
+                }
+        Device:
+            type: object
+            additionalProperties: false
+            required: [id, name, platform, app_version, user, last_seen_at]
+            properties:
+                id: { type: string }
+                name: { type: string }
+                platform: { type: string, enum: [android, ios, windows, macos] }
+                app_version: { type: [string, 'null'] }
+                user: { $ref: '#/components/schemas/Person' }
+                last_seen_at: { type: [string, 'null'], format: date-time }
+        Export:
+            type: object
+            additionalProperties: false
+            required: [id, status, files, expires_at, created_at]
+            properties:
+                id: { type: string, format: uuid }
+                status: { type: string, enum: [waiting, building, ready, failed] }
+                files:
+                    {
+                        type: array,
+                        items:
+                            {
+                                type: object,
+                                additionalProperties: false,
+                                required: [name, bytes],
+                                properties: { name: { type: string }, bytes: { type: integer } },
+                            },
+                    }
+                expires_at: { type: [string, 'null'], format: date-time }
+                created_at: { type: string, format: date-time }
+        Project:
+            type: object
+            additionalProperties: false
+            required:
+                [
+                    id,
+                    code,
+                    name_bn,
+                    name_en,
+                    client,
+                    consultant,
+                    location,
+                    starts_on,
+                    ends_on,
+                    status,
+                    glossary_terms,
+                    member_ids,
+                    lock_version,
+                    updated_at,
+                ]
+            properties:
+                id: { type: string, format: uuid }
+                code: { type: string }
+                name_bn: { type: string }
+                name_en: { type: [string, 'null'] }
+                client: { type: [string, 'null'] }
+                consultant: { type: [string, 'null'] }
+                location: { type: [string, 'null'] }
+                starts_on: { type: [string, 'null'], format: date }
+                ends_on: { type: [string, 'null'], format: date }
+                status: { type: string, enum: [active, archived] }
+                glossary_terms: { type: array, items: { type: string } }
+                member_ids: { type: array, items: { type: string, format: uuid } }
+                lock_version: { type: integer }
+                updated_at: { type: string, format: date-time }
+        CarryForward:
+            oneOf:
+                - type: object
+                  additionalProperties: false
+                  required: [log_id, date, manpower, equipment, issues, next_day]
+                  properties:
+                      log_id: { type: string, format: uuid }
+                      date: { type: string, format: date }
+                      manpower: { type: array, items: { $ref: '#/components/schemas/ManpowerItem' } }
+                      equipment: { type: array, items: { $ref: '#/components/schemas/EquipmentItem' } }
+                      issues: { type: array, items: { $ref: '#/components/schemas/IssueItem' } }
+                      next_day: { type: array, items: { $ref: '#/components/schemas/NextDayItem' } }
+                - { type: 'null' }
+        Ledger:
+            type: object
+            additionalProperties: false
+            required: [from, to, logs, not_approved, materials]
+            properties:
+                from: { type: string, format: date }
+                to: { type: string, format: date }
+                logs: { type: integer, description: Approved logs that were added up. }
+                not_approved: { type: integer, description: Logs in the period that never were approved and are not counted. }
+                materials:
+                    type: array
+                    items:
+                        type: object
+                        additionalProperties: false
+                        required: [name, unit, received, used, days, last_date, balance]
+                        properties:
+                            name: { type: string }
+                            unit: { type: [string, 'null'] }
+                            received: { type: [number, 'null'] }
+                            used: { type: [number, 'null'] }
+                            days: { type: integer }
+                            last_date: { type: string, format: date }
+                            balance: { type: [number, 'null'] }
+        LogLine:
+            type: object
+            additionalProperties: false
+            required:
+                [
+                    id,
+                    project,
+                    number,
+                    date,
+                    shift,
+                    log_type,
+                    no_work_reason,
+                    status,
+                    revision,
+                    language,
+                    summary_bn,
+                    summary_en,
+                    problem,
+                    lock_version,
+                    author,
+                    approved_at,
+                    updated_at,
+                ]
+            properties:
+                id: { type: string, format: uuid }
+                project: { $ref: '#/components/schemas/ProjectName' }
+                number: { type: integer }
+                date: { type: string, format: date }
+                shift: { type: string, enum: [full_day, day, night] }
+                log_type: { type: string, enum: [normal, no_work] }
+                no_work_reason:
+                    {
+                        type: [string, 'null'],
+                        enum: [holiday, weekly_off, weather, strike, material_shortage, labour_shortage, client_instruction, other, null],
+                    }
+                status: { type: string, enum: [draft, processing, review, pending_approval, approved] }
+                revision: { type: integer }
+                language: { type: string, enum: [bn, en] }
+                summary_bn: { type: [string, 'null'] }
+                summary_en: { type: [string, 'null'] }
+                problem: { type: [string, 'null'], description: Why the AI could not finish. The log can be written by hand. }
+                lock_version: { type: integer }
+                author: { oneOf: [{ $ref: '#/components/schemas/Person' }, { type: 'null' }] }
+                approved_at: { type: [string, 'null'], format: date-time }
+                updated_at: { type: string, format: date-time }
+        Photo:
+            type: object
+            additionalProperties: false
+            required:
+                [
+                    id,
+                    log_id,
+                    position,
+                    caption_bn,
+                    caption_en,
+                    category,
+                    related_section,
+                    include_in_report,
+                    needs_check,
+                    confidence,
+                    taken_at,
+                    taken_from,
+                    width,
+                    height,
+                    bytes,
+                    lock_version,
+                ]
+            properties:
+                id: { type: string, format: uuid }
+                log_id: { type: string, format: uuid }
+                position: { type: integer }
+                caption_bn: { type: [string, 'null'] }
+                caption_en: { type: [string, 'null'] }
+                category: { type: [string, 'null'], enum: [progress, material, equipment, issue, safety, other, null] }
+                related_section:
+                    { type: [string, 'null'], enum: [work_done, manpower, equipment, materials, issues, safety, visitors, next_day, null] }
+                include_in_report: { type: boolean }
+                needs_check: { type: boolean }
+                confidence: { type: [number, 'null'] }
+                taken_at: { type: [string, 'null'], format: date-time }
+                taken_from: { type: [string, 'null'], enum: [exif, phone, upload, null] }
+                width: { type: integer }
+                height: { type: integer }
+                bytes: { type: integer }
+                lock_version: { type: integer }
+        VoiceNote:
+            type: object
+            additionalProperties: false
+            required:
+                [
+                    id,
+                    log_id,
+                    position,
+                    duration_ms,
+                    bytes,
+                    has_audio,
+                    language,
+                    transcript,
+                    segments,
+                    transcript_edited,
+                    recorded_at,
+                    lock_version,
+                ]
+            properties:
+                id: { type: string, format: uuid }
+                log_id: { type: string, format: uuid }
+                position: { type: integer }
+                duration_ms: { type: integer }
+                bytes: { type: integer }
+                has_audio: { type: boolean }
+                language: { type: [string, 'null'] }
+                transcript: { type: [string, 'null'] }
+                segments:
+                    type: array
+                    items:
+                        type: object
+                        additionalProperties: false
+                        required: [start_ms, end_ms, text]
+                        properties: { start_ms: { type: integer }, end_ms: { type: integer }, text: { type: string } }
+                transcript_edited: { type: boolean }
+                recorded_at: { type: [string, 'null'], format: date-time }
+                lock_version: { type: integer }
+        Progress:
+            type: object
+            additionalProperties: false
+            required: [steps, waiting_for]
+            properties:
+                steps:
+                    type: array
+                    items:
+                        type: object
+                        additionalProperties: false
+                        required: [step, done, total, state]
+                        properties:
+                            step: { type: string, enum: [transcribe, photos, extract] }
+                            done: { type: integer }
+                            total: { type: integer }
+                            state: { type: string, enum: [next, waiting, running, done, failed] }
+                waiting_for: { type: [string, 'null'], enum: [budget, provider, null] }
+        Log:
+            type: object
+            additionalProperties: false
+            required:
+                [
+                    id,
+                    project,
+                    number,
+                    date,
+                    shift,
+                    log_type,
+                    no_work_reason,
+                    status,
+                    revision,
+                    language,
+                    summary_bn,
+                    summary_en,
+                    problem,
+                    lock_version,
+                    author,
+                    approved_at,
+                    updated_at,
+                    weather,
+                    weather_note,
+                    hours_lost,
+                    capture_notes,
+                    return_note,
+                    process_count,
+                    open_questions,
+                    carried_from,
+                    submitted_by,
+                    submitted_at,
+                    approved_by,
+                    items,
+                    photos,
+                    voice_notes,
+                    progress,
+                ]
+            properties:
+                id: { type: string, format: uuid }
+                project: { $ref: '#/components/schemas/ProjectName' }
+                number: { type: integer }
+                date: { type: string, format: date }
+                shift: { type: string, enum: [full_day, day, night] }
+                log_type: { type: string, enum: [normal, no_work] }
+                no_work_reason:
+                    {
+                        type: [string, 'null'],
+                        enum: [holiday, weekly_off, weather, strike, material_shortage, labour_shortage, client_instruction, other, null],
+                    }
+                status: { type: string, enum: [draft, processing, review, pending_approval, approved] }
+                revision: { type: integer }
+                language: { type: string, enum: [bn, en] }
+                summary_bn: { type: [string, 'null'] }
+                summary_en: { type: [string, 'null'] }
+                problem: { type: [string, 'null'], description: Why the AI could not finish. The log can be written by hand. }
+                lock_version: { type: integer }
+                author: { oneOf: [{ $ref: '#/components/schemas/Person' }, { type: 'null' }] }
+                approved_at: { type: [string, 'null'], format: date-time }
+                updated_at: { type: string, format: date-time }
+                weather: { type: [string, 'null'], enum: [sunny, cloudy, rain, storm, fog, null] }
+                weather_note: { type: [string, 'null'] }
+                hours_lost: { type: [number, 'null'] }
+                capture_notes: { type: [string, 'null'] }
+                return_note: { type: [string, 'null'] }
+                process_count: { type: integer }
+                open_questions: { type: array, items: { type: string } }
+                carried_from: { type: [string, 'null'], format: uuid }
+                submitted_by: { oneOf: [{ $ref: '#/components/schemas/Person' }, { type: 'null' }] }
+                submitted_at: { type: [string, 'null'], format: date-time }
+                approved_by: { oneOf: [{ $ref: '#/components/schemas/Person' }, { type: 'null' }] }
+                items:
+                    type: object
+                    additionalProperties: false
+                    required: [work_done, manpower, equipment, materials, issues, safety, visitors, next_day]
+                    properties:
+                        work_done: { type: array, items: { $ref: '#/components/schemas/WorkDoneItem' } }
+                        manpower: { type: array, items: { $ref: '#/components/schemas/ManpowerItem' } }
+                        equipment: { type: array, items: { $ref: '#/components/schemas/EquipmentItem' } }
+                        materials: { type: array, items: { $ref: '#/components/schemas/MaterialItem' } }
+                        issues: { type: array, items: { $ref: '#/components/schemas/IssueItem' } }
+                        safety: { type: array, items: { $ref: '#/components/schemas/SafetyItem' } }
+                        visitors: { type: array, items: { $ref: '#/components/schemas/VisitorItem' } }
+                        next_day: { type: array, items: { $ref: '#/components/schemas/NextDayItem' } }
+                photos: { type: array, items: { $ref: '#/components/schemas/Photo' } }
+                voice_notes: { type: array, items: { $ref: '#/components/schemas/VoiceNote' } }
+                progress: { oneOf: [{ $ref: '#/components/schemas/Progress' }, { type: 'null' }] }
+        Upload:
+            type: object
+            additionalProperties: false
+            required: [id, log_id, kind, bytes, part_bytes, parts, received, status, media_id, expires_at]
+            properties:
+                id: { type: string, format: uuid }
+                log_id: { type: string, format: uuid }
+                kind: { type: string, enum: [voice, photo] }
+                bytes: { type: integer }
+                part_bytes: { type: integer }
+                parts: { type: integer }
+                received: { type: array, items: { type: integer } }
+                status: { type: string }
+                media_id: { type: [string, 'null'], format: uuid }
+                expires_at: { type: string, format: date-time }
+        UploadedMedia:
+            type: object
+            additionalProperties: false
+            required: [kind, photo, voice_note]
+            properties:
+                kind: { type: string, enum: [voice, photo] }
+                photo: { oneOf: [{ $ref: '#/components/schemas/Photo' }, { type: 'null' }] }
+                voice_note: { oneOf: [{ $ref: '#/components/schemas/VoiceNote' }, { type: 'null' }] }
+        Report:
+            type: object
+            additionalProperties: false
+            required:
+                [
+                    id,
+                    project_id,
+                    log_id,
+                    type,
+                    language,
+                    revision,
+                    from,
+                    to,
+                    draft,
+                    status,
+                    problem,
+                    translated,
+                    file_name,
+                    bytes,
+                    pages,
+                    verify_url,
+                    revoked_at,
+                    created_at,
+                ]
+            properties:
+                id: { type: string, format: uuid }
+                project_id: { type: string, format: uuid }
+                log_id: { type: [string, 'null'], format: uuid }
+                type: { type: string, enum: [daily, weekly, monthly] }
+                language: { type: string, enum: [bn, en] }
+                revision: { type: integer }
+                from: { type: string, format: date }
+                to: { type: string, format: date }
+                draft: { type: boolean }
+                status: { type: string, enum: [waiting, building, ready, failed] }
+                problem: { type: [string, 'null'] }
+                translated: { type: boolean }
+                file_name: { type: string }
+                bytes: { type: [integer, 'null'] }
+                pages: { type: [integer, 'null'] }
+                verify_url: { type: [string, 'null'] }
+                revoked_at: { type: [string, 'null'], format: date-time }
+                created_at: { type: string, format: date-time }
+        ShareLink:
+            type: object
+            additionalProperties: false
+            required: [id, report_id, expires_at, revoked_at, works, views, created_at, acknowledgements]
+            properties:
+                id: { type: string, format: uuid }
+                report_id: { type: string, format: uuid }
+                expires_at: { type: string, format: date-time }
+                revoked_at: { type: [string, 'null'], format: date-time }
+                works: { type: boolean }
+                views: { type: integer }
+                created_at: { type: string, format: date-time }
+                acknowledgements:
+                    type: array
+                    items:
+                        type: object
+                        additionalProperties: false
+                        required: [id, name, organisation, note, created_at]
+                        properties:
+                            id: { type: string, format: uuid }
+                            name: { type: string }
+                            organisation: { type: [string, 'null'] }
+                            note: { type: [string, 'null'] }
+                            created_at: { type: string, format: date-time }
+        ShareLinkWithUrl:
+            type: object
+            additionalProperties: false
+            required: [id, report_id, expires_at, revoked_at, works, views, created_at, acknowledgements, url]
+            properties:
+                id: { type: string, format: uuid }
+                report_id: { type: string, format: uuid }
+                expires_at: { type: string, format: date-time }
+                revoked_at: { type: [string, 'null'], format: date-time }
+                works: { type: boolean }
+                views: { type: integer }
+                created_at: { type: string, format: date-time }
+                acknowledgements:
+                    type: array
+                    items:
+                        type: object
+                        additionalProperties: false
+                        required: [id, name, organisation, note, created_at]
+                        properties:
+                            id: { type: string, format: uuid }
+                            name: { type: string }
+                            organisation: { type: [string, 'null'] }
+                            note: { type: [string, 'null'] }
+                            created_at: { type: string, format: date-time }
+                url: { type: string, description: Shown only in this answer. }
+        FileLink:
+            type: object
+            additionalProperties: false
+            required: [url, expires_at]
+            properties:
+                {
+                    url: { type: string, description: 'Works without signing in, for 15 minutes.' },
+                    expires_at: { type: string, format: date-time },
+                }
+        AppConfig:
+            type: object
+            additionalProperties: false
+            required:
+                [time_zone, languages, sections, units, shifts, weather, no_work_reasons, photo_categories, upload, support_email, site]
+            properties:
+                time_zone: { type: string }
+                languages: { type: array, items: { type: string, enum: [bn, en] } }
+                sections:
+                    type: object
+                    additionalProperties: false
+                    required: [work_done, manpower, equipment, materials, issues, safety, visitors, next_day]
+                    properties:
+                        work_done: { type: array, items: { $ref: '#/components/schemas/FieldRule' } }
+                        manpower: { type: array, items: { $ref: '#/components/schemas/FieldRule' } }
+                        equipment: { type: array, items: { $ref: '#/components/schemas/FieldRule' } }
+                        materials: { type: array, items: { $ref: '#/components/schemas/FieldRule' } }
+                        issues: { type: array, items: { $ref: '#/components/schemas/FieldRule' } }
+                        safety: { type: array, items: { $ref: '#/components/schemas/FieldRule' } }
+                        visitors: { type: array, items: { $ref: '#/components/schemas/FieldRule' } }
+                        next_day: { type: array, items: { $ref: '#/components/schemas/FieldRule' } }
+                units: { type: array, items: { type: string } }
+                shifts: { type: array, items: { type: string, enum: [full_day, day, night] } }
+                weather: { type: array, items: { type: string, enum: [sunny, cloudy, rain, storm, fog] } }
+                no_work_reasons:
+                    {
+                        type: array,
+                        items:
+                            {
+                                type: string,
+                                enum: [holiday, weekly_off, weather, strike, material_shortage, labour_shortage, client_instruction, other],
+                            },
+                    }
+                photo_categories: { type: array, items: { type: string, enum: [progress, material, equipment, issue, safety, other] } }
+                upload:
+                    type: object
+                    additionalProperties: false
+                    required: [part_bytes, voice_bytes, photo_bytes, voice_seconds, voice_notes_per_log]
+                    properties:
+                        {
+                            part_bytes: { type: integer },
+                            voice_bytes: { type: integer },
+                            photo_bytes: { type: integer },
+                            voice_seconds: { type: integer },
+                            voice_notes_per_log: { type: integer },
+                        }
+                support_email: { type: string }
+                site: { type: string }
+        FieldRule:
+            type: object
+            additionalProperties: false
+            required: [name, type, required, max, options]
+            properties:
+                name: { type: string }
+                type: { type: string, enum: [text, int, number, enum, bool] }
+                required: { type: boolean }
+                max: { type: [integer, 'null'] }
+                options: { type: [array, 'null'], items: { type: string } }
+        AppRelease:
+            type: object
+            additionalProperties: false
+            required: [newest, update]
+            properties:
+                newest:
+                    oneOf:
+                        - type: object
+                          additionalProperties: false
+                          required: [version, build, url, notes_bn, notes_en, sha256]
+                          properties:
+                              version: { type: string }
+                              build: { type: integer }
+                              url: { type: string }
+                              notes_bn: { type: [string, 'null'] }
+                              notes_en: { type: [string, 'null'] }
+                              sha256: { type: [string, 'null'] }
+                        - { type: 'null' }
+                update: { type: string, enum: [none, available, required] }
+        Changes:
+            type: object
+            additionalProperties: false
+            required: [changes, cursor, has_more]
+            properties:
+                changes:
+                    type: array
+                    items:
+                        oneOf:
+                            - type: object
+                              additionalProperties: false
+                              required: [entity, id, change, data]
+                              properties:
+                                  {
+                                      entity: { const: project },
+                                      id: { type: string, format: uuid },
+                                      change: { const: upsert },
+                                      data: { $ref: '#/components/schemas/Project' },
+                                  }
+                            - type: object
+                              additionalProperties: false
+                              required: [entity, id, change, data]
+                              properties:
+                                  {
+                                      entity: { const: log },
+                                      id: { type: string, format: uuid },
+                                      change: { const: upsert },
+                                      data: { $ref: '#/components/schemas/Log' },
+                                  }
+                            - type: object
+                              additionalProperties: false
+                              required: [entity, id, change, data]
+                              properties:
+                                  {
+                                      entity: { const: report },
+                                      id: { type: string, format: uuid },
+                                      change: { const: upsert },
+                                      data: { $ref: '#/components/schemas/Report' },
+                                  }
+                            - type: object
+                              additionalProperties: false
+                              required: [entity, id, change, data]
+                              properties:
+                                  entity: { type: string, enum: [project, log, report, reset] }
+                                  id: { type: string, format: uuid }
+                                  change: { type: string, enum: [delete, reset] }
+                                  data: { type: 'null' }
+                cursor: { type: string }
+                has_more: { type: boolean }
+        Error:
+            type: object
+            additionalProperties: false
+            required: [ok, error, request_id]
+            properties:
+                ok: { const: false }
+                error:
+                    type: object
+                    additionalProperties: false
+                    required: [code, message, message_bn, details]
+                    properties:
+                        code:
+                            type: string
+                            enum:
+                                [
+                                    UNAUTHENTICATED,
+                                    SESSION_ENDED,
+                                    TOKEN_REUSED,
+                                    BAD_SIGNATURE,
+                                    INVALID_GRANT,
+                                    IDEMPOTENCY_KEY_REQUIRED,
+                                    BAD_CURSOR,
+                                    FORBIDDEN,
+                                    READ_ONLY,
+                                    SUSPENDED,
+                                    PLATFORM_NOT_ALLOWED,
+                                    FEATURE_NOT_IN_PLAN,
+                                    CSRF,
+                                    NO_COMPANY,
+                                    CONSENT_REQUIRED,
+                                    NOT_FOUND,
+                                    METHOD_NOT_ALLOWED,
+                                    CONFLICT,
+                                    LOG_EXISTS,
+                                    LOG_LOCKED,
+                                    WRONG_STATE,
+                                    REQUEST_IN_PROGRESS,
+                                    UPLOAD_INCOMPLETE,
+                                    NOT_READY,
+                                    GONE,
+                                    PAYLOAD_TOO_LARGE,
+                                    VALIDATION_FAILED,
+                                    IDEMPOTENCY_MISMATCH,
+                                    NOTHING_TO_PROCESS,
+                                    WRONG_CHECKSUM,
+                                    WRONG_FILE_TYPE,
+                                    FILE_TOO_LARGE,
+                                    VOICE_TOO_LONG,
+                                    NO_APPROVED_LOGS,
+                                    EMPTY_LOG,
+                                    USER_LIMIT_REACHED,
+                                    PROJECT_LIMIT_REACHED,
+                                    PHOTO_LIMIT_REACHED,
+                                    VOICE_NOTE_LIMIT_REACHED,
+                                    STORAGE_FULL,
+                                    AI_QUOTA_REACHED,
+                                    VOICE_QUOTA_REACHED,
+                                    REPROCESS_LIMIT_REACHED,
+                                    DEVICE_LIMIT_REACHED,
+                                    DEVICE_IN_USE,
+                                    DEVICE_RELEASE_LIMIT,
+                                    RATE_LIMITED,
+                                    SERVER_ERROR,
+                                    AI_OFF,
+                                    MAIN_SITE_SILENT,
+                                    MAINTENANCE,
+                                ]
+                        message: { type: string }
+                        message_bn: { type: string }
+                        details:
+                            {
+                                type: object,
+                                description: 'VALIDATION_FAILED has "fields", CONFLICT has the newest version, RATE_LIMITED has "retry_after" in seconds.',
+                            }
+                request_id: { type: string }
+            x-status:
+                UNAUTHENTICATED: 401
+                SESSION_ENDED: 401
+                TOKEN_REUSED: 401
+                BAD_SIGNATURE: 401
+                INVALID_GRANT: 400
+                IDEMPOTENCY_KEY_REQUIRED: 400
+                BAD_CURSOR: 400
+                FORBIDDEN: 403
+                READ_ONLY: 403
+                SUSPENDED: 403
+                PLATFORM_NOT_ALLOWED: 403
+                FEATURE_NOT_IN_PLAN: 403
+                CSRF: 403
+                NO_COMPANY: 403
+                CONSENT_REQUIRED: 403
+                NOT_FOUND: 404
+                METHOD_NOT_ALLOWED: 405
+                CONFLICT: 409
+                LOG_EXISTS: 409
+                LOG_LOCKED: 409
+                WRONG_STATE: 409
+                REQUEST_IN_PROGRESS: 409
+                UPLOAD_INCOMPLETE: 409
+                NOT_READY: 409
+                GONE: 410
+                PAYLOAD_TOO_LARGE: 413
+                VALIDATION_FAILED: 422
+                IDEMPOTENCY_MISMATCH: 422
+                NOTHING_TO_PROCESS: 422
+                WRONG_CHECKSUM: 422
+                WRONG_FILE_TYPE: 422
+                FILE_TOO_LARGE: 422
+                VOICE_TOO_LONG: 422
+                NO_APPROVED_LOGS: 422
+                EMPTY_LOG: 422
+                USER_LIMIT_REACHED: 422
+                PROJECT_LIMIT_REACHED: 422
+                PHOTO_LIMIT_REACHED: 422
+                VOICE_NOTE_LIMIT_REACHED: 422
+                STORAGE_FULL: 422
+                AI_QUOTA_REACHED: 422
+                VOICE_QUOTA_REACHED: 422
+                REPROCESS_LIMIT_REACHED: 422
+                DEVICE_LIMIT_REACHED: 422
+                DEVICE_IN_USE: 409
+                DEVICE_RELEASE_LIMIT: 429
+                RATE_LIMITED: 429
+                SERVER_ERROR: 500
+                AI_OFF: 503
+                MAIN_SITE_SILENT: 503
+                MAINTENANCE: 503

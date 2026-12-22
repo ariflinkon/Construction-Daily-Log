@@ -2,7 +2,7 @@
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="vendor/autoload.php"
-         colors="true"
+         colors="true" defaultTestSuite="Unit,Feature" failOnRisky="true" failOnWarning="true" failOnSkipped="true" failOnIncomplete="true"
 >
     <testsuites>
         <testsuite name="Unit">
@@ -10,6 +10,10 @@
         </testsuite>
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
+        </testsuite>
+        <!-- Needs MariaDB. tools/verify.sh and the checks on GitHub run it. -->
+        <testsuite name="Database">
+            <directory>tests/Database</directory>
         </testsuite>
     </testsuites>
     <source>
@@ -29,8 +33,10 @@
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
-        <env name="PULSE_ENABLED" value="false"/>
-        <env name="TELESCOPE_ENABLED" value="false"/>
-        <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="APP_KEY" value="base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="/>
+        <env name="SITELOG_FAKE_AI" value="true"/>
+        <env name="GECKOX_TOOL_SECRET" value="test-secret"/>
+        <env name="GECKOX_URL" value="https://geckox.test"/>
+        <env name="SITELOG_DISK" value="local"/>
     </php>
 </phpunit>

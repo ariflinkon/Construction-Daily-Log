@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\DailyLog;
 use App\Models\Project;
 use App\Modules\Logs\CarryForward;
 use App\Modules\Projects\Projects;
@@ -61,8 +62,10 @@ class ProjectController extends Controller
 
     public function ledger(Request $request, Project $project, Ledger $ledger): JsonResponse
     {
-        $data = $request->validate(['from' => 'required|date_format:Y-m-d', 'to' => 'required|date_format:Y-m-d|after_or_equal:from']);
-        [$from, $to] = [CarbonImmutable::parse($data['from']), CarbonImmutable::parse($data['to'])];
+        $data = $request->validate(['from' => 'nullable|date_format:Y-m-d', 'to' => 'nullable|date_format:Y-m-d'.($request->filled('from') ? '|after_or_equal:from' : '')]);
+        $to = CarbonImmutable::parse($data['to'] ?? now('Asia/Dhaka')->toDateString());
+        // Without dates: from the first log of the project until today.
+        $from = CarbonImmutable::parse($data['from'] ?? max(DailyLog::query()->where('project_id', $project->id)->min('log_date') ?? '', $to->subDays(1100)->toDateString()));
         if ($from->diffInDays($to) > 1100) {
             throw ValidationException::withMessages(['to' => __('app.period_too_long')]);
         }

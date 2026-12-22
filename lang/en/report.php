@@ -3,7 +3,7 @@
 return [
     'title' => 'Daily Site Report', 'title_weekly' => 'Weekly Summary Report', 'title_monthly' => 'Monthly Summary Report', 'draft' => 'Draft',
     'number' => 'Report no.', 'date' => 'Date', 'period' => 'Period', 'shift' => 'Shift', 'revision' => 'Revision', 'project' => 'Project', 'code' => 'Code', 'client' => 'Client', 'consultant' => 'Consultant', 'location' => 'Location', 'weather' => 'Weather', 'hours_lost' => 'Work stopped for', 'hours_lost_short' => ':hours hours lost', 'hours_n' => ':hours hours',
-    'summary' => 'Summary', 'photos' => 'Photos', 'photo_n' => 'Photo :n', 'no_work' => 'No work today', 'reason' => 'Reason', 'total' => 'Total', 'page' => 'Page :page of :pages',
+    'summary' => 'Summary', 'photos' => 'Photos', 'photo_n' => 'Photo :n', 'no_work' => 'No work on this day', 'reason' => 'Reason', 'total' => 'Total', 'page' => 'Page :page of :pages',
     'people_total' => 'Total manpower', 'issues_count' => 'Open issues', 'and_more' => 'and :count more in the report', 'full_report' => 'Full report',
     'verify_note' => 'Scan the QR code to check that this report is genuine', 'made_with' => 'Made with GeckoX Site Log · geckox.net', 'approved_on' => 'Approved: :time',
     'signers' => ['prepared' => 'Prepared by', 'checked' => 'Checked by', 'approved' => 'Approved by'],

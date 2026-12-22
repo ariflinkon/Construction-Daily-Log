@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source('../');
 @import '@fontsource-variable/outfit/wght.css';
 @import '@fontsource-variable/anek-bangla/wght.css';
 @import '@fontsource-variable/noto-sans-bengali/wght.css';
