@@ -30,13 +30,17 @@ createServer(async (request, response) => {
         return json({});
     }
     if (url.pathname.endsWith('/open')) {
-        return response.writeHead(302, { Location: `${TOOL}/sso?code=abc123&state=${url.searchParams.get('state')}` }).end();
+        // Tests that run side by side say with a cookie who is at this browser. The code carries it on, as the real one does.
+        const who = /test_person=(\d+)/.exec(request.headers.cookie ?? '')?.[1] ?? current.user.id;
+
+        return response.writeHead(302, { Location: `${TOOL}/sso?code=abc${who}&state=${url.searchParams.get('state')}` }).end();
     }
     if (url.pathname.startsWith('/api/')) {
         if (!signed(url.pathname, request, body)) {
             return json({}, 401);
         }
-        const asked = accounts.get(JSON.parse(body || '{}').user);
+        const question = JSON.parse(body || '{}');
+        const asked = accounts.get(question.user ?? Number(question.code?.slice(3)));
         // A test may name an answer of its own, such as {"devices": [422, {...}]} or {"releases": [200, {...}]}.
         const own = (asked ?? current)?.answers?.[url.pathname.split('/').pop()];
         if (own) {

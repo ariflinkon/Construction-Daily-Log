@@ -139,6 +139,7 @@ class WebBrowser {
 
   Future<Uri> open(Uri address, String scheme) async {
     await http.post(Uri.parse('http://127.0.0.1:${port + 1}/test/account'), body: jsonEncode(person));
+    _cookies['test_person'] = '${(person['user'] as Json)['id']}';
     await _go('GET', base.replace(path: '/sitelog/login'));
     await _go('POST', base.replace(path: '/sitelog/start'), {
       'name': 'মেসার্স নির্মাণ ট্রেডার্স',
