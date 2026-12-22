@@ -58,13 +58,13 @@ It checks the whole file first and asks before it replaces anything. People must
 | What you see | What to do |
 |---|---|
 | "Cron has not run" | hPanel → Advanced → Cron Jobs: the line above must be there |
-| AI is OFF (key) | `GEMINI_API_KEY` is empty or refused. After changing `.env`: `php artisan config:cache` |
-| AI is OFF (paid tier) | Turn billing on for the key, then `GEMINI_PAID_TIER=true`. On the free tier Google may use the data, so the app refuses |
-| AI is OFF (budget) | Today's money is spent. It starts again at midnight, or raise the budget in Admin → Site Log → Settings. Logs wait and nothing is lost |
+| AI is OFF (key) | `GEMINI_API_KEY` is empty, or `GEMINI_PAID_TIER` is not `true`. Turn billing on for the key first: on the free tier Google may use the data, so the app refuses. After changing `.env`: `php artisan config:cache` |
+| AI is OFF (price) | Admin → Site Log → Settings → Model prices: the chosen model has no price |
+| Logs wait for the next day | Today's AI money is spent. It starts again at midnight, or raise the budget in Admin → Site Log → Settings. Nothing is lost |
 | A model was retired by Google | Admin → Site Log → Settings: write the new model name and its price, then "Test the connection" |
 | A log failed | Admin → Site Log → AI log → Try again. The customer is not charged twice |
 | geckox.net does not answer | Customers go on with the last known licence until its end date |
-| A customer complains about a log | Ask them to allow support access (Settings → Team). Without it nobody at GeckoX can read a log |
+| A customer complains about a log | Ask them to allow support access (in their Settings). Without it nobody at GeckoX can read a log |
 | The storage is nearly full | Shorten "Keep recordings", or move files to S3: `SITELOG_DISK=s3` with the `AWS_` values |
 
 Errors are in `storage/logs/laravel-DATE.log`. They hold no transcripts, tokens or phone numbers.
