@@ -25,24 +25,28 @@ final class Pipeline
     /** The first time and five more. */
     private const MOST_ROUNDS = 6;
 
-    public function __construct(private Tenant $tenant, private Engine $engine, private Quota $quota, private Draft $draft, private AuditLogger $audit, private Logs $logs) {}
+    public function __construct(private Tenant $tenant, private Engine $engine, private Allowance $allowance, private Quota $quota, private Draft $draft, private AuditLogger $audit, private Logs $logs) {}
 
     public function process(DailyLog $log): DailyLog
     {
         $this->tenant->authorize('logs.write');
-        if ($this->tenant->user()?->ai_consent_at === null) {
-            throw new ApiException('CONSENT_REQUIRED');
-        }
-        if ($this->engine->obstacle() !== null) {
+        $level = $this->allowance->level($this->tenant->company());
+        if ($level === Allowance::NONE) {
             throw new ApiException('AI_OFF');
         }
-        $runs = DB::transaction(function () use ($log): array {
+        $user = $this->tenant->user();
+        if ($user === null || ! $this->allowance->agreed($user)) {
+            throw new ApiException('CONSENT_REQUIRED');
+        }
+        $hears = $level === Allowance::FULL;
+        $runs = DB::transaction(function () use ($log, $hears): array {
             $log = DailyLog::query()->lockForUpdate()->findOrFail($log->id);
             if (! in_array($log->status, ['draft', 'review'], true) || $log->log_type !== 'normal') {
                 throw new ApiException('WRONG_STATE', ['status' => $log->status]);
             }
             $voices = $log->voiceNotes()->get();
-            if ($voices->isEmpty() && $log->photos()->doesntExist() && blank($log->capture_notes)) {
+            $nothing = $hears ? $voices->isEmpty() && $log->photos()->doesntExist() && blank($log->capture_notes) : Material::of($log, $this->engine->free())->empty();
+            if ($nothing) {
                 throw new ApiException('NOTHING_TO_PROCESS');
             }
             if ($log->process_count >= self::MOST_ROUNDS) {
@@ -52,7 +56,7 @@ final class Pipeline
             if ($log->ai_charge === null) {
                 $log->ai_charge = ['period' => $this->quota->take($company, Quota::AI_LOGS, 1, 'process', $log->id)];
             }
-            $unheard = $voices->filter(fn (VoiceNote $note): bool => $note->transcript === null && $note->path !== null);
+            $unheard = $voices->filter(fn (VoiceNote $note): bool => $hears && $note->transcript === null && $note->path !== null);
             foreach ($unheard->whereNull('charged_period') as $note) {
                 $note->update(['charged_period' => $this->quota->take($company, Quota::VOICE, $note->seconds(), 'process', $note->id)]);
             }
@@ -61,7 +65,7 @@ final class Pipeline
             $log->save();
 
             $runs = $unheard->map(fn (VoiceNote $note): AiRun => Runner::prepare($log, $this->engine->step('transcribe'), $note->id, [$note->sha256]));
-            foreach ($log->photos()->whereNull('caption_bn')->whereNull('caption_en')->get()->chunk(self::PHOTOS_PER_CALL) as $photos) {
+            foreach (($hears ? $log->photos()->whereNull('caption_bn')->whereNull('caption_en')->get() : collect())->chunk(self::PHOTOS_PER_CALL) as $photos) {
                 $runs->push(Runner::prepare($log, $this->engine->step('photos'), substr(hash('sha256', $photos->pluck('id')->join(',')), 0, 32), $photos->pluck('sha256')->all(), $photos->pluck('id')->values()->all()));
             }
 
@@ -92,7 +96,7 @@ final class Pipeline
             if ($log->aiRuns()->whereIn('step', ['transcribe', 'photos'])->whereIn('status', ['waiting', 'running', 'budget'])->exists()) {
                 return null;
             }
-            $material = Material::of($log);
+            $material = Material::of($log, $this->engine->free());
             if ($material->empty()) {
                 $this->finish($log, 'voice_failed');
 
@@ -105,7 +109,7 @@ final class Pipeline
             if ($run->status === 'done') {
                 $this->draft->apply($log, $material, $run->result ?? []);
                 $photosFailed = $log->aiRuns()->where(['step' => 'photos', 'status' => 'failed'])->where('finished_at', '>=', $log->processing_since)->exists();
-                $this->finish($log, $this->unheard($log) ? 'voice_failed' : ($photosFailed ? 'photos_failed' : null));
+                $this->finish($log, $this->allowance->level($this->tenant->company()) === Allowance::FULL && $this->unheard($log) ? 'voice_failed' : ($photosFailed ? 'photos_failed' : null));
             } elseif ($run->status === 'failed') {
                 // An old failure of the same work, from before the person asked again, gets a new chance.
                 if ($run->finished_at?->lt($log->processing_since)) {

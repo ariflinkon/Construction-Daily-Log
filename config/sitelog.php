@@ -30,7 +30,7 @@ return [
         'fake' => (bool) env('SITELOG_FAKE_AI', false),
         // The keys live only here. Everything else about the AI is a setting that the administrator changes.
         'gemini_key' => env('GEMINI_API_KEY'),
-        // Google does not use paid-tier data to improve its products. Production refuses to work without this promise.
+        // Google does not use paid-tier data to improve its products. Without this promise only the typed note may be read, and the person is told.
         'gemini_paid' => (bool) env('GEMINI_PAID_TIER', false),
         'soniox_key' => env('SONIOX_API_KEY'),
         'timeout' => 35,
@@ -49,6 +49,10 @@ return [
     // Model ids, prices and dates are from Google's own pages, read on 22 December 2026 (docs/DECISIONS.md).
     'settings' => [
         'ai_on' => true,
+        // Packages that may use the AI for voice and photos: trial, starter, pro, business. None until the administrator chooses some.
+        'ai_plans' => array_values(array_filter(explode(',', (string) env('SITELOG_AI_PLANS', '')))),
+        // Everyone else may have a draft from the typed note. A free key is enough for it.
+        'ai_text' => true,
         'ai_steps' => [
             'transcribe' => ['provider' => 'gemini', 'model' => 'gemini-3.8-flash', 'thinking' => 'low'],
             'photos' => ['provider' => 'gemini', 'model' => 'gemini-3.5-flash-lite', 'thinking' => 'low'],

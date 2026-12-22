@@ -4,6 +4,7 @@ namespace App\Modules\Billing;
 
 use App\Models\Company;
 use App\Models\UsageCounter;
+use App\Modules\Ai\Allowance;
 use App\Support\ApiException;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,7 @@ final class Quota
 
     public const STORAGE = 'storage_bytes';
 
-    public function __construct(private Access $access) {}
+    public function __construct(private Access $access, private Allowance $allowance) {}
 
     /** A trial has one allowance for its whole length. Everyone else starts again on the 1st, Dhaka time. */
     public function period(Company $company, string $feature): string
@@ -98,6 +99,8 @@ final class Quota
             'platforms' => $this->access->list($company, 'platforms'),
             'summary_reports' => $this->access->flag($company, 'summary_reports'),
             'hide_geckox_mark' => $this->access->flag($company, 'hide_geckox_mark'),
+            // "full", "text" (a draft from the typed note only) or "none". Free: Google may use and read the note.
+            'ai' => $this->allowance->level($company), 'ai_free' => $this->allowance->free(),
             'usage' => [
                 'ai_logs' => $this->line(...$ai),
                 'voice_minutes' => $this->line(...$voice),

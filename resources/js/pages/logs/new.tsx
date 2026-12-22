@@ -125,7 +125,7 @@ function Record(props: Props) {
             language,
             note: '',
             carry: false,
-            finish: 'process',
+            finish: shared.company!.access.ai === 'none' ? 'write' : 'process',
         },
         wanted,
     );
@@ -135,7 +135,11 @@ function Record(props: Props) {
     const [sent, setSent] = useState<Draft | null>(null);
     const { act, busy: working, error } = useAct();
     const now = useSending();
-    const empty = media.length === 0 && !draft?.note.trim();
+    const { ai } = shared.company!.access;
+    const noted = Boolean(draft?.note.trim());
+    const empty = media.length === 0 && !noted;
+    /** Is there something here that the AI can read? */
+    const readable = ai === 'full' ? !empty : ai === 'text' && noted;
 
     useEffect(
         () =>
@@ -159,8 +163,11 @@ function Record(props: Props) {
         return <Sent draft={sent} waiting={waiting} signedOut={now.signedOut} part={now.total > 0 ? now.done / now.total : 0} />;
     }
 
-    const finish = () => void capture.finish({ finish: 'process' }).then(setSent);
+    const finish = (how: Draft['finish']) => void capture.finish({ finish: how }).then(setSent);
     async function byHand() {
+        if (!empty) {
+            return finish('write');
+        }
         const log = await act('hand', () =>
             api<Log>('POST', 'logs', {
                 body: {
@@ -208,6 +215,7 @@ function Record(props: Props) {
             <CapturePad
                 capture={capture}
                 limits={{ voice_seconds: lists.upload.voice_seconds, photos: shared.company!.access.photos_per_log }}
+                voice={ai === 'full'}
                 onBusy={setBusy}
             />
             <div className="grid gap-3 border-t border-line pt-6">
@@ -222,29 +230,39 @@ function Record(props: Props) {
                         )}
                     </Notice>
                 )}
-                <Button
-                    className="min-h-14 text-lg"
-                    disabled={empty || busy || working !== null}
-                    onClick={() => (shared.me!.consented || !navigator.onLine ? finish() : setAsking(true))}
-                >
-                    {t('capture.finish')}
-                </Button>
-                {empty && (
+                {ai !== 'none' && (
                     <>
-                        <p className="text-center text-soft">{t('capture.empty')}</p>
-                        <Button look="quiet" disabled={busy || working !== null} onClick={() => void byHand()}>
-                            {t('capture.by_hand')}
+                        <Button
+                            className="min-h-14 text-lg"
+                            disabled={!readable || busy || working !== null}
+                            onClick={() => (shared.me!.consented || !navigator.onLine ? finish('process') : setAsking(true))}
+                        >
+                            {t(ai === 'full' ? 'capture.finish' : 'capture.finish_note')}
                         </Button>
+                        <p className="text-center text-soft">
+                            {readable
+                                ? t('capture.what_next', { date: day(draft.date) })
+                                : t(ai === 'full' ? 'capture.empty' : 'capture.empty_note')}
+                        </p>
                     </>
                 )}
-                {!empty && <p className="text-center text-soft">{t('capture.what_next', { date: day(draft.date) })}</p>}
+                {(ai !== 'full' || empty) && (
+                    <Button
+                        look={ai === 'none' ? undefined : 'quiet'}
+                        className={ai === 'none' ? 'min-h-14 text-lg' : undefined}
+                        disabled={busy || working !== null}
+                        onClick={() => void byHand()}
+                    >
+                        {t('capture.by_hand')}
+                    </Button>
+                )}
             </div>
             <Consent
                 open={asking}
                 onClose={() => setAsking(false)}
                 onAgree={() => {
                     setAsking(false);
-                    finish();
+                    finish('process');
                 }}
             />
         </div>

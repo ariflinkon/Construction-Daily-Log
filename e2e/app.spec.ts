@@ -1,3 +1,4 @@
+import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import axe from 'axe-core';
@@ -164,7 +165,7 @@ test('from the microphone to a report the client has received', async ({ page, b
     await shot(page, 'today-first');
 
     // Record, pause, go on, stop. Then a second one.
-    await page.getByRole('link', { name: 'আজকের লগ রেকর্ড করুন' }).click();
+    await page.getByRole('link', { name: 'আজকের লগ তৈরি করুন' }).click();
     await expect(page.getByText('আগে রেকর্ড করুন, ছবি দিন বা কিছু লিখুন।')).toBeVisible();
     await page.getByRole('button', { name: 'রেকর্ড করুন' }).click();
     await expect(page.getByRole('timer')).toHaveText(/০:০[২-৯]/);
@@ -426,7 +427,7 @@ test('a customer whose plan has ended keeps reading and downloading', async ({ p
     await signIn(page, 'রাকিব হাসান', plan({ active: false, status: 'expired', ends_at: now() - 86_400 }), id);
     await page.waitForURL('**/today');
     await expect(page.getByText('প্ল্যানের মেয়াদ শেষ, তাই নতুন লগ যোগ করা যাবে না।')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'আজকের লগ রেকর্ড করুন' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'আজকের লগ তৈরি করুন' })).toHaveCount(0);
     await page.goto(log);
     await expect(page.getByRole('button', { name: 'আবার খুলুন' })).toHaveCount(0);
     await page.getByRole('link', { name: 'PDF রিপোর্ট' }).click();
@@ -434,4 +435,84 @@ test('a customer whose plan has ended keeps reading and downloading', async ({ p
     await page.goto('settings');
     await page.getByRole('button', { name: 'এক্সপোর্ট তৈরি করুন' }).click();
     await expect(page.getByRole('link', { name: /data\.zip/ })).toBeVisible({ timeout: 60_000 });
+});
+
+/** What the administrator chooses at geckox.net/panel, with a call signed as the main site signs it. */
+async function choose(settings: object) {
+    const path = '/site/admin/settings/save';
+    const body = JSON.stringify({ admin: 1, reason: 'e2e', request: randomUUID(), settings });
+    const time = String(now());
+    const text = ['site-to-tool', path, time, createHash('sha256').update(body).digest('hex')].join('\n');
+    const answer = await fetch(`http://127.0.0.1:${port}/sitelog${path}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            'X-GX-Timestamp': time,
+            'X-GX-Signature': createHmac('sha256', 'e2e-secret').update(text).digest('hex'),
+        },
+        body,
+    });
+    expect(answer.status).toBe(200);
+}
+
+test('a package without voice and photo AI', async ({ page }) => {
+    test.setTimeout(180_000);
+    const problems = watch(page);
+    await signIn(page, 'রাকিব হাসান', plan({ plan: 'starter', plan_name: 'Starter' }));
+    await begin(page);
+
+    // The typed note may become a draft. Nothing offers to record.
+    await page.goto('logs/new');
+    await expect(page.getByRole('button', { name: 'রেকর্ড করুন' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'AI দিয়ে খসড়া করুন' })).toBeDisabled();
+    await page.getByLabel(/লেখা নোট/).fill('আজ ৫টি কলামের শাটারিং হয়েছে।');
+    await fits(page);
+    await accessible(page);
+    await shot(page, 'capture-text');
+    await page.getByRole('button', { name: 'AI দিয়ে খসড়া করুন' }).click();
+    await agree(page);
+    await page.waitForURL(/logs\/[0-9a-f-]{36}$/);
+    await expect(page.getByRole('button', { name: 'অনুমোদন করুন' })).toBeVisible({ timeout: 40_000 });
+
+    // With the AI off altogether, the log is written by hand and keeps the photo and the note.
+    await choose({ ai_text: false });
+    try {
+        await page.goto(`logs/new`);
+        await page.getByLabel('শিফট').selectOption('night');
+        await expect(page.getByText('AI')).toHaveCount(0);
+        await page.getByLabel(/লেখা নোট/).fill('রাতে কিউরিং চলেছে।');
+        await addPicture(page);
+        await expect(page.getByAltText('ছবি ১')).toBeVisible();
+        await accessible(page);
+        await shot(page, 'capture-hand');
+        await page.getByRole('button', { name: 'হাতে লিখে লগ তৈরি করুন' }).click();
+        await page.waitForURL(/logs\/[0-9a-f-]{36}$/, { timeout: 30_000 });
+        // Once as the summary, once as the note itself.
+        await expect(page.getByText('রাতে কিউরিং চলেছে।')).toHaveCount(2);
+        await page.getByRole('button', { name: 'জনবল', exact: true }).click();
+        await page.getByLabel('পেশা').fill('রাজমিস্ত্রি');
+        await page.getByLabel('সংখ্যা').fill('৪');
+        await page.getByRole('dialog').getByRole('button', { name: 'যোগ করুন' }).click();
+        await expect(page.getByRole('region', { name: 'জনবল' })).toContainText('সংখ্যা: ৪');
+        await expect(page.getByText('AI')).toHaveCount(0);
+        await fits(page);
+        await accessible(page);
+        await shot(page, 'review-hand');
+        await approve(page);
+        await page.getByRole('link', { name: 'PDF রিপোর্ট' }).click();
+        await expect(page.getByRole('link', { name: 'ডাউনলোড' })).toBeVisible({ timeout: 60_000 });
+        // Who once agreed can still take it back.
+        await page.goto('settings');
+        await page.getByRole('button', { name: 'অনুমতি তুলে নিন' }).click();
+        await expect(page.getByText('AI')).toHaveCount(0);
+        for (const address of ['plan', 'settings', 'projects', 'today']) {
+            await page.goto(address);
+            await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+            await expect(page.getByText('AI'), address).toHaveCount(0);
+        }
+    } finally {
+        await choose({ ai_text: true });
+    }
+    expect(problems).toEqual([]);
 });

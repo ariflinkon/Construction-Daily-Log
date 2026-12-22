@@ -117,7 +117,7 @@ final class Runner
         [$answer, $schema] = match ($run->step) {
             'transcribe' => [$this->transcribe($step, $run, $hints), Schemas::transcribe()],
             'photos' => [$this->engine->photos($step)->read($step, $this->jpegs($run), $hints), Schemas::photos()],
-            'extract' => [$this->engine->extractor($step)->extract($step, Material::of($log), $run->result['wrong'] ?? null), Schemas::extract()],
+            'extract' => [$this->engine->extractor($step)->extract($step, Material::of($log, $this->engine->free()), $run->result['wrong'] ?? null), Schemas::extract()],
             'translate' => [$this->engine->translator($step)->translate($step, $this->translations->texts($run), $run->subject, $hints), Schemas::translate()],
         };
         if (($problem = Schemas::problem($schema, $answer->data)) !== null) {

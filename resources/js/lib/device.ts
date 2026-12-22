@@ -19,7 +19,7 @@ export interface Draft {
     note: string;
     carry: boolean;
     /** What happens after everything is sent. */
-    finish: 'process' | 'keep';
+    finish: 'process' | 'write' | 'keep';
     state: 'open' | 'ready';
     error: { code: string; bn: string; en: string; log_id?: string } | null;
     created_at: string;

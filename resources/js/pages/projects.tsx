@@ -64,6 +64,8 @@ export default function Projects({ projects, people }: { projects: Project[]; pe
 
 function Edit({ project, people, onDone }: { project: Project | null; people: Member[]; onDone: () => void }) {
     const { t } = useText();
+    // The words are for the AI that hears recordings.
+    const hears = usePage<Shared>().props.company!.access.ai === 'full';
     const { act, busy, problem } = useAct();
     const [chosen, setChosen] = useState(project?.member_ids ?? []);
     const [key] = useState(() => crypto.randomUUID());
@@ -76,7 +78,17 @@ function Edit({ project, people, onDone }: { project: Project | null; people: Me
         { name: 'location', label: t('projects.location'), max: 400, optional: true },
         { name: 'starts_on', label: t('projects.starts'), type: 'date', optional: true },
         { name: 'ends_on', label: t('projects.ends'), type: 'date', optional: true },
-        { name: 'glossary_terms', label: t('projects.words'), type: 'textarea', optional: true, hint: t('projects.words_hint') },
+        ...(hears
+            ? [
+                  {
+                      name: 'glossary_terms',
+                      label: t('projects.words'),
+                      type: 'textarea' as const,
+                      optional: true,
+                      hint: t('projects.words_hint'),
+                  },
+              ]
+            : []),
     ];
 
     return (
@@ -91,7 +103,7 @@ function Edit({ project, people, onDone }: { project: Project | null; people: Me
                         .split(/[,\n،]/)
                         .map((word) => word.trim())
                         .filter(Boolean);
-                    const body = { ...values, glossary_terms: words };
+                    const body = { ...values, glossary_terms: hears ? words : (project?.glossary_terms ?? []) };
                     if (project) {
                         await api('PATCH', `projects/${project.id}`, { body: { ...body, lock_version: project.lock_version } });
                     } else {

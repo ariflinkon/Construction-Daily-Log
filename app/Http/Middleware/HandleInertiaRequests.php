@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\Announcement;
 use App\Models\Notification;
+use App\Modules\Ai\Allowance;
 use App\Modules\Billing\Quota;
 use App\Modules\Companies\Tenant;
 use App\Modules\Site\MainSite;
@@ -27,7 +28,7 @@ class HandleInertiaRequests extends Middleware
             'site' => MainSite::url(),
             'supportEmail' => config('sitelog.support_email'),
             'flash' => fn () => ['success' => $request->session()->get('success'), 'error' => $request->session()->get('error')],
-            'me' => $user === null ? null : ['id' => $user->id, 'name' => $user->name, 'consented' => $user->ai_consent_at !== null],
+            'me' => $user === null ? null : ['id' => $user->id, 'name' => $user->name, 'consented' => app(Allowance::class)->agreed($user)],
             // Evaluated when the page renders, after the company is known.
             'company' => fn () => ($company = $tenant->get()) === null ? null : [
                 'id' => $company->id, 'name' => $company->name, 'role' => $tenant->role(), 'rights' => $tenant->rights(), 'access' => app(Quota::class)->summary($company),

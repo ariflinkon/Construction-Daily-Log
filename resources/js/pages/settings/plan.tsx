@@ -44,7 +44,9 @@ export default function Plan({ access, plans_url }: { access: Access; plans_url:
             </div>
             <Section title={t('plan.usage')}>
                 <ul className="sheet divide-y divide-line">
-                    {LINES.map((name) => {
+                    {LINES.filter((name) =>
+                        name === 'ai_logs' ? access.ai !== 'none' : name !== 'voice_minutes' || access.ai === 'full',
+                    ).map((name) => {
                         const { used, limit, warn, full } = access.usage[name];
 
                         return (

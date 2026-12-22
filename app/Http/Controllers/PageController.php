@@ -8,7 +8,6 @@ use App\Models\LogRevision;
 use App\Models\Notification;
 use App\Models\Project;
 use App\Models\Report;
-use App\Modules\Ai\Engine;
 use App\Modules\Billing\Quota;
 use App\Modules\Companies\Companies;
 use App\Modules\Companies\Exports;
@@ -56,9 +55,9 @@ class PageController extends Controller
         ]);
     }
 
-    public function log(DailyLog $log, Engine $engine): Response
+    public function log(DailyLog $log): Response
     {
-        return Inertia::render('logs/show', ['log' => Resources::log($log->load(Resources::LOG)), 'lists' => SyncController::values(), 'ai_ready' => $engine->obstacle() === null]);
+        return Inertia::render('logs/show', ['log' => Resources::log($log->load(Resources::LOG)), 'lists' => SyncController::values()]);
     }
 
     public function report(DailyLog $log): Response

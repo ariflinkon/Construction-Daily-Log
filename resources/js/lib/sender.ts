@@ -1,5 +1,5 @@
 /*
- * Sends finished drafts: makes the log, uploads the files in parts, then starts the AI. Every step can be repeated
+ * Sends finished drafts: makes the log, uploads the files in parts, then starts the AI or opens the log for writing. Every step can be repeated
  * without making anything twice, so it simply goes on after a lost connection or a closed tab.
  */
 import { api, ApiError } from '@/lib/api';
@@ -119,14 +119,14 @@ async function send(draft: Draft): Promise<void> {
         before += item.bytes;
     }
     let problem: ApiError | null = null;
-    if (draft.finish === 'process') {
+    if (draft.finish !== 'keep') {
         try {
-            await api('POST', `logs/${logId}/process`);
+            await api('POST', `logs/${logId}/${draft.finish}`);
         } catch (error) {
             if (!(error instanceof ApiError) || error.passing) {
                 throw error;
             }
-            // Everything has arrived. Why the AI did not start is shown on the log, with the way to write it by hand.
+            // Everything has arrived. Why it did not go on is shown on the log, with the way to write it by hand.
             problem = error.code === 'WRONG_STATE' ? null : error;
         }
     }

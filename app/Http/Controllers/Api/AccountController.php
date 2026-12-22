@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Notification;
+use App\Modules\Ai\Allowance;
 use App\Modules\Billing\Quota;
 use App\Modules\Companies\Tenant;
 use App\Modules\System\AuditLogger;
@@ -30,12 +31,14 @@ class AccountController extends Controller
         ]);
     }
 
-    public function update(Request $request, AuditLogger $audit): JsonResponse
+    public function update(Request $request, AuditLogger $audit, Allowance $allowance): JsonResponse
     {
         $data = $request->validate(['locale' => 'in:bn,en', 'digits' => 'in:bn,en', 'ai_consent' => 'boolean']);
         if (isset($data['ai_consent'])) {
-            $data['ai_consent_at'] = $data['ai_consent'] ? $request->user()->ai_consent_at ?? now() : null;
-            $audit->record('ai.consent', ['given' => $data['ai_consent']]);
+            $now = $allowance->consent();
+            // Permission is given for the service in use, and taken back for all of them.
+            $data += $data['ai_consent'] ? [$now => $request->user()->$now ?? now()] : ['ai_consent_at' => null, 'ai_consent_free_at' => null];
+            $audit->record('ai.consent', ['given' => $data['ai_consent'], 'free' => $now === 'ai_consent_free_at']);
             unset($data['ai_consent']);
         }
         $request->user()->update($data);

@@ -1,6 +1,6 @@
 # Go live
 
-Nothing here has been done yet. Every step needs the owner's yes. The order matters: the product stays hidden until the last step, so customers see nothing before that.
+Steps 1, 2, 3, 5 and 7 and the shared secret of step 4 were done on 22 December 2026. The AI of step 4 and 6 waits for a key. For another installation every step needs the owner's yes. The order matters: the product stays hidden until the last step, so customers see nothing before that.
 
 ## Before
 
@@ -59,7 +59,7 @@ The first asks Google one question, the second runs 42 example days; together a 
 
 ## 7. Switch the product on
 
-Admin → Catalog → Products → GeckoX Site Log → Active. The page `geckox.net/construction-daily-log` and the Tools menu show it at once. Order the free trial with a customer account and make one report.
+Admin → Catalog → Products → GeckoX Site Log → Active. The page `geckox.net/construction-daily-log` and the Products menu (cloud software) show it at once. Order the free trial with a customer account and make one report.
 **Go back:** switch it off. Existing customers keep their access.
 
 ## The first week

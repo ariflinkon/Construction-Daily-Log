@@ -140,6 +140,7 @@ async function start() {
         GECKOX_URL: hub,
         GECKOX_TOOL_SECRET: secret,
         SITELOG_FAKE_AI: 'true',
+        SITELOG_AI_PLANS: 'trial,starter,pro,business',
     });
     log.artisan('migrate', '--force');
     serve('tool', APP, `127.0.0.1:${port + 2}`, 'e2e/router.php', log.env);
