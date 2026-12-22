@@ -9,7 +9,7 @@ runs:
         path: |
           ~/flutter
           ~/.pub-cache
-        key: flutter-3.50.4-${{ runner.os }}-${{ hashFiles('clients/pubspec.lock') }}
+        key: flutter-3.50.4-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('clients/pubspec.lock') }}
     - shell: bash
       run: |
         [ -x ~/flutter/bin/flutter ] || git clone -q --depth 1 -b 3.50.4 https://github.com/flutter/flutter.git ~/flutter
