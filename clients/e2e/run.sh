@@ -23,7 +23,10 @@ go() { flow "$1" || failed="$failed $1"; }
 
 stage new
 flow sign-in
+# The Android flow uses the airplane mode of the phone. The iPhone simulator has none, so there the server is cut off.
+[ "$(uname)" = Darwin ] && touch "storage/apps-$port.offline"
 go capture
+rm -f "storage/apps-$port.offline"
 go finish
 stage same suspended
 go suspended
