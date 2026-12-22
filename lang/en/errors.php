@@ -53,4 +53,6 @@ return [
     'AI_OFF' => 'The AI is not available now. You can write the log by hand, or try later.',
     'MAIN_SITE_SILENT' => 'geckox.net does not answer now. Try again in a few minutes.',
     'MAINTENANCE' => 'We are updating the app. Try again in a few minutes.',
+    'RECORD_LOCKED' => 'This cannot be changed now. Take it back one step first.',
+    'IN_USE' => 'Other records use this, so it cannot be deleted.',
 ];

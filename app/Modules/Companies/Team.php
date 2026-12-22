@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\Invitation;
 use App\Models\User;
 use App\Modules\Billing\Access;
+use App\Modules\Billing\Plans;
 use App\Modules\Devices\AppSessions;
 use App\Modules\Devices\ChangeFeed;
 use App\Modules\System\AuditLogger;
@@ -17,13 +18,14 @@ use Illuminate\Support\Str;
 
 final class Team
 {
-    public function __construct(private Tenant $tenant, private Access $access, private AuditLogger $audit, private ChangeFeed $feed) {}
+    public function __construct(private Tenant $tenant, private Access $access, private AuditLogger $audit, private ChangeFeed $feed, private Plans $plans) {}
 
     /** @return array{Invitation, string} the invitation and its link, which is shown only once */
     public function invite(string $email, string $role): array
     {
         $this->tenant->authorize('company.manage');
         $company = $this->tenant->company();
+        $this->assertRole($role);
         $email = Str::lower($email);
         $token = Str::random(48);
         $invitation = DB::transaction(function () use ($company, $email, $role, $token): Invitation {
@@ -73,13 +75,14 @@ final class Team
         Invitation::query()->findOrFail($id)->delete();
     }
 
-    public function change(string $userId, string $role, bool $canApprove): User
+    public function change(string $userId, string $role, bool $canApprove, bool $canMoney = false): User
     {
         $member = $this->other($userId);
-        $this->tenant->company()->users()->updateExistingPivot($member->id, ['role' => $role, 'can_approve' => $role === 'engineer' && $canApprove]);
+        $this->assertRole($role);
+        $this->tenant->company()->users()->updateExistingPivot($member->id, ['role' => $role, 'can_approve' => in_array($role, ['engineer', 'accountant'], true) && $canApprove, 'can_money' => in_array($role, ['manager', 'engineer'], true) && $canMoney]);
         // What this person may see has changed, so an app copy starts again.
         $this->feed->reset($this->tenant->idOrFail(), $member->id);
-        $this->audit->record('team.changed', ['user' => $member->id, 'role' => $role, 'can_approve' => $canApprove]);
+        $this->audit->record('team.changed', ['user' => $member->id, 'role' => $role, 'can_approve' => $canApprove, 'can_money' => $canMoney]);
 
         return $this->tenant->company()->users()->findOrFail($member->id);
     }
@@ -105,6 +108,14 @@ final class Team
         }
 
         return $member;
+    }
+
+    /** The two office roles are part of the larger packages. */
+    private function assertRole(string $role): void
+    {
+        if (in_array($role, ['accountant', 'storekeeper'], true)) {
+            $this->plans->require($this->tenant->company(), 'roles');
+        }
     }
 
     private function assertRoom(Company $company, int $waiting): void

@@ -164,7 +164,7 @@ class PageController extends Controller
     /** People who are given projects one by one. @return list<array<string, mixed>> */
     private function people(): array
     {
-        return $this->tenant->can('projects.write') ? $this->tenant->company()->users()->wherePivotIn('role', ['engineer', 'viewer'])->get()->map(Resources::member(...))->all() : [];
+        return $this->tenant->can('projects.write') ? $this->tenant->company()->users()->wherePivotIn('role', ['engineer', 'storekeeper', 'viewer'])->get()->map(Resources::member(...))->all() : [];
     }
 
     private function owner(): void

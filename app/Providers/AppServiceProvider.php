@@ -10,11 +10,14 @@ use App\Models\LogItem;
 use App\Models\Notification;
 use App\Models\Photo;
 use App\Models\Project;
+use App\Models\Record;
+use App\Models\RecordFile;
 use App\Models\Report;
 use App\Models\ShareLink;
 use App\Models\Upload;
 use App\Models\VoiceNote;
 use App\Modules\Companies\Tenant;
+use App\Modules\Records\Records;
 use App\Modules\System\Settings;
 use App\Support\ApiException;
 use Carbon\CarbonImmutable;
@@ -76,6 +79,18 @@ class AppServiceProvider extends ServiceProvider
         $find('device', fn () => AppDevice::query());
         $find('notification', fn () => Notification::query()->where('user_id', $me()));
         $find('export', fn () => Export::query());
+        // Each kind has its own rule about who may see it.
+        $record = function (string $id): Record {
+            $found = Str::isUuid($id) ? Record::query()->find($id) : null;
+
+            return $found !== null && app(Records::class)->mayRead($found) ? $found : throw new ApiException('NOT_FOUND');
+        };
+        Route::bind('record', $record);
+        Route::bind('file', function (string $id) use ($record): RecordFile {
+            $file = Str::isUuid($id) ? RecordFile::query()->find($id) : null;
+
+            return $file !== null && $record($file->record_id)->exists ? $file : throw new ApiException('NOT_FOUND');
+        });
     }
 
     /** Counted per person and installation, so one busy phone does not stop the rest of the team. */

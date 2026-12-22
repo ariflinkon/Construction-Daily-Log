@@ -389,7 +389,7 @@ paths:
                             type: object
                             additionalProperties: false
                             required: [role]
-                            properties: { role: { type: string, enum: [manager, engineer, viewer] }, can_approve: { type: boolean } }
+                            properties: { role: { type: string, enum: [manager, engineer, viewer, accountant, storekeeper] }, can_approve: { type: boolean }, can_money: { type: boolean, description: May see and write prices and accounts. } }
             responses:
                 '200':
                     description: OK
@@ -433,7 +433,7 @@ paths:
                             additionalProperties: false
                             required: [email, role]
                             properties:
-                                { email: { type: string, maxLength: 200 }, role: { type: string, enum: [manager, engineer, viewer] } }
+                                { email: { type: string, maxLength: 200 }, role: { type: string, enum: [manager, engineer, viewer, accountant, storekeeper] } }
             responses:
                 '201':
                     description: OK
@@ -761,6 +761,8 @@ paths:
                                 location: { type: [string, 'null'], maxLength: 400 }
                                 starts_on: { type: [string, 'null'], format: date }
                                 ends_on: { type: [string, 'null'], format: date }
+                                latitude: { type: [number, 'null'], minimum: -90, maximum: 90 }
+                                longitude: { type: [number, 'null'], minimum: -180, maximum: 180 }
                                 glossary_terms: { type: [array, 'null'], items: { type: string, maxLength: 60 }, maxItems: 30 }
             responses:
                 '201':
@@ -814,6 +816,8 @@ paths:
                                 location: { type: [string, 'null'], maxLength: 400 }
                                 starts_on: { type: [string, 'null'], format: date }
                                 ends_on: { type: [string, 'null'], format: date }
+                                latitude: { type: [number, 'null'], minimum: -90, maximum: 90 }
+                                longitude: { type: [number, 'null'], minimum: -180, maximum: 180 }
                                 glossary_terms: { type: [array, 'null'], items: { type: string, maxLength: 60 }, maxItems: 30 }
                                 status: { type: string, enum: [active, archived] }
                                 lock_version: { type: integer }
@@ -1905,6 +1909,315 @@ paths:
                                 properties:
                                     { ok: { const: true }, data: { $ref: '#/components/schemas/ShareLink' }, request_id: { type: string } }
                 default: { $ref: '#/components/responses/Error' }
+    /kinds:
+        get:
+            operationId: kinds
+            summary: Every kind of record with its fields, in the language of the reader
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [kinds], properties: { kinds: { type: array, items: { $ref: '#/components/schemas/Kind' } } } }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /records:
+        get:
+            operationId: records
+            summary: Records of one kind, 50 at a time
+            parameters:
+                - { name: kind, in: query, required: true, schema: { type: string } }
+                - { name: project_id, in: query, required: false, schema: { type: string, format: uuid } }
+                - { name: status, in: query, required: false, schema: { type: string } }
+                - { name: from, in: query, required: false, schema: { type: string, format: date } }
+                - { name: to, in: query, required: false, schema: { type: string, format: date } }
+                - { name: q, in: query, required: false, schema: { type: string } }
+                - { name: party_id, in: query, required: false, schema: { type: string, format: uuid } }
+                - { name: ref_id, in: query, required: false, schema: { type: string, format: uuid } }
+                - { name: cursor, in: query, required: false, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [items, next_cursor], properties: { items: { type: array, items: { $ref: '#/components/schemas/RecordLine' } }, next_cursor: { type: [string, 'null'] } } }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+        post:
+            operationId: createRecord
+            summary: A new record. "data" and "lines" hold the fields of its kind.
+            parameters:
+                - { $ref: '#/components/parameters/IdempotencyKey' }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [kind, data]
+                            properties:
+                                kind: { type: string }
+                                project_id: { type: [string, 'null'], format: uuid }
+                                data: { type: object }
+                                lines: { type: object }
+            responses:
+                '201':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Record' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /choices:
+        get:
+            operationId: choices
+            summary: Short names for choosing a record in a form
+            parameters:
+                - { name: kinds, in: query, required: true, schema: { type: string, description: With commas between them. } }
+                - { name: project_id, in: query, required: false, schema: { type: string, format: uuid } }
+                - { name: q, in: query, required: false, schema: { type: string } }
+                - { name: type, in: query, required: false, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [items], properties: { items: { type: array, items: { type: object, additionalProperties: false, required: [id, kind, title, number, unit, rate, type, status], properties: { id: { type: string, format: uuid }, kind: { type: string }, title: { type: string }, number: { type: string }, unit: { type: [string, 'null'] }, rate: { type: [number, 'null'] }, type: { type: [string, 'null'] }, status: { type: string } } } } } }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /prefill:
+        get:
+            operationId: prefill
+            summary: A new form with what is known already. Nothing is saved.
+            parameters:
+                - { name: kind, in: query, required: true, schema: { type: string } }
+                - { name: project_id, in: query, required: false, schema: { type: string, format: uuid } }
+                - { name: from_id, in: query, required: false, schema: { type: string, format: uuid } }
+                - { name: template, in: query, required: false, schema: { type: string } }
+                - { name: language, in: query, required: false, schema: { type: string, enum: [bn, en] } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [data, lines, refs], properties: { data: { type: object }, lines: { type: object }, refs: { type: object } } }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /records/{record}:
+        get:
+            operationId: record
+            summary: One record with its lines and files
+            parameters:
+                - { name: record, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Record' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+        patch:
+            operationId: updateRecord
+            summary: Change a record. Fields that are not sent stay as they are.
+            parameters:
+                - { name: record, in: path, required: true, schema: { type: string } }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [data, lock_version]
+                            properties:
+                                data: { type: object }
+                                lines: { type: object }
+                                lock_version: { type: integer }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Record' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+        delete:
+            operationId: deleteRecord
+            summary: Take a record away. Its history stays.
+            parameters:
+                - { name: record, in: path, required: true, schema: { type: string } }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [lock_version]
+                            properties:
+                                lock_version: { type: integer }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { type: 'null' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /records/{record}/move:
+        post:
+            operationId: moveRecord
+            summary: Take a record to its next step, such as approved or paid
+            parameters:
+                - { name: record, in: path, required: true, schema: { type: string } }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [status, lock_version]
+                            properties:
+                                status: { type: string }
+                                note: { type: [string, 'null'] }
+                                lock_version: { type: integer }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Record' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /records/{record}/history:
+        get:
+            operationId: recordHistory
+            summary: Who changed what
+            parameters:
+                - { name: record, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { type: object, additionalProperties: false, required: [events], properties: { events: { type: array, items: { $ref: '#/components/schemas/RecordEvent' } } } }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /records/{record}/pdf:
+        get:
+            operationId: recordPdf
+            summary: The bill, voucher or letter as a PDF
+            parameters:
+                - { name: record, in: path, required: true, schema: { type: string } }
+                - { name: language, in: query, required: false, schema: { type: string, enum: [bn, en] } }
+            responses:
+                '200':
+                    description: The file
+                    content:
+                        application/pdf: { schema: { type: string, format: binary } }
+                default: { $ref: '#/components/responses/Error' }
+    /records/{record}/files:
+        post:
+            operationId: addRecordFile
+            summary: Add a photo or a PDF
+            parameters:
+                - { name: record, in: path, required: true, schema: { type: string } }
+                - { $ref: '#/components/parameters/IdempotencyKey' }
+            requestBody:
+                required: true
+                content:
+                    multipart/form-data:
+                        schema:
+                            type: object
+                            additionalProperties: false
+                            required: [file]
+                            properties:
+                                file: { type: string, format: binary }
+            responses:
+                '201':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Record' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /record-files/{file}:
+        get:
+            operationId: recordFile
+            summary: A photo or a PDF of a record
+            parameters:
+                - { name: file, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: The file
+                    content:
+                        image/jpeg: { schema: { type: string, format: binary } }
+                        application/pdf: { schema: { type: string, format: binary } }
+                default: { $ref: '#/components/responses/Error' }
+        delete:
+            operationId: deleteRecordFile
+            summary: Take a file away
+            parameters:
+                - { name: file, in: path, required: true, schema: { type: string } }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/Record' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
 components:
     securitySchemes:
         app: { type: http, scheme: bearer, description: Native apps. }
@@ -1933,6 +2246,12 @@ components:
             schema: { type: string }
     responses: { Error: { description: A refusal, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } } }
     schemas:
+        KindField: { type: object, additionalProperties: false, required: [name, type, label, required, computed, options, kinds, hint], properties: { name: { type: string }, type: { type: string }, label: { type: string }, required: { type: boolean }, computed: { type: boolean }, options: { oneOf: [{ type: 'null' }, { type: array, items: { type: object, additionalProperties: false, required: [value, label], properties: { value: { type: string }, label: { type: string } } } }] }, kinds: { type: [array, 'null'], items: { type: string } }, hint: { type: [string, 'null'] } } }
+        Kind: { type: object, additionalProperties: false, required: [name, label, many, note, area, plan, scope, fields, lines, files, pdf, signature, date, due, statuses], properties: { name: { type: string }, label: { type: string }, many: { type: string }, note: { type: [string, 'null'] }, area: { type: string }, plan: { type: string, enum: [starter, pro, business] }, scope: { type: string, enum: [project, company, either] }, fields: { type: array, items: { $ref: '#/components/schemas/KindField' } }, lines: { type: array, items: { type: object, additionalProperties: false, required: [name, label, fields], properties: { name: { type: string }, label: { type: string }, fields: { type: array, items: { $ref: '#/components/schemas/KindField' } } } } }, files: { type: boolean }, pdf: { type: boolean }, signature: { type: boolean }, date: { type: [string, 'null'] }, due: { type: [string, 'null'] }, statuses: { type: array, items: { type: object, additionalProperties: false, required: [value, label], properties: { value: { type: string }, label: { type: string } } } } } }
+        RecordLine: { type: object, additionalProperties: false, required: [id, kind, number, title, status, status_label, project, date, due, amount, data, refs, lock_version, created_by, created_at, updated_at], properties: { id: { type: string, format: uuid }, kind: { type: string }, number: { type: string }, title: { type: string }, status: { type: string }, status_label: { type: string }, project: { oneOf: [{ type: 'null' }, { type: object, additionalProperties: false, required: [id, code, name], properties: { id: { type: string, format: uuid }, code: { type: string }, name: { type: string } } }] }, date: { type: [string, 'null'], format: date }, due: { type: [string, 'null'], format: date }, amount: { type: [number, 'null'] }, data: { type: object }, refs: { type: object }, lock_version: { type: integer }, created_by: { oneOf: [{ type: 'null' }, { type: object, additionalProperties: false, required: [id, name], properties: { id: { type: string, format: uuid }, name: { type: string } } }] }, created_at: { type: string, format: date-time }, updated_at: { type: string, format: date-time } } }
+        RecordFile: { type: object, additionalProperties: false, required: [id, name, mime, bytes, created_at], properties: { id: { type: string, format: uuid }, name: { type: string }, mime: { type: string }, bytes: { type: integer }, created_at: { type: string, format: date-time } } }
+        Record: { type: object, additionalProperties: false, required: [id, kind, number, title, status, status_label, project, date, due, amount, data, refs, lock_version, created_by, created_at, updated_at, lines, files, decided_by, decided_at, checked_by, can], properties: { id: { type: string, format: uuid }, kind: { type: string }, number: { type: string }, title: { type: string }, status: { type: string }, status_label: { type: string }, project: { oneOf: [{ type: 'null' }, { type: object, additionalProperties: false, required: [id, code, name], properties: { id: { type: string, format: uuid }, code: { type: string }, name: { type: string } } }] }, date: { type: [string, 'null'], format: date }, due: { type: [string, 'null'], format: date }, amount: { type: [number, 'null'] }, data: { type: object }, refs: { type: object }, lock_version: { type: integer }, created_by: { oneOf: [{ type: 'null' }, { type: object, additionalProperties: false, required: [id, name], properties: { id: { type: string, format: uuid }, name: { type: string } } }] }, created_at: { type: string, format: date-time }, updated_at: { type: string, format: date-time }, lines: { type: object }, files: { type: array, items: { $ref: '#/components/schemas/RecordFile' } }, decided_by: { oneOf: [{ type: 'null' }, { type: object, additionalProperties: false, required: [id, name], properties: { id: { type: string, format: uuid }, name: { type: string } } }] }, decided_at: { type: [string, 'null'], format: date-time }, checked_by: { type: [string, 'null'] }, can: { type: object, additionalProperties: false, required: [change, files, steps], properties: { change: { type: boolean }, files: { type: boolean }, steps: { type: array, items: { type: object, additionalProperties: false, required: [value, label, decides], properties: { value: { type: string }, label: { type: string }, decides: { type: boolean } } } } } } } }
+        RecordEvent: { type: object, additionalProperties: false, required: [id, record_id, kind, label, action, by, note, changes, created_at], properties: { id: { type: string, format: uuid }, record_id: { type: string, format: uuid }, kind: { type: string }, label: { type: string }, action: { type: string }, by: { type: [string, 'null'] }, note: { type: [string, 'null'] }, changes: { type: array, items: { type: object, additionalProperties: false, required: [field, type, old, new], properties: { field: { type: string }, type: { type: string }, old: { }, new: { } } } }, created_at: { type: string, format: date-time } } }
         WorkDone:
             type: object
             additionalProperties: false
@@ -2156,7 +2475,7 @@ components:
                 locale: { type: string, enum: [bn, en] }
                 digits: { type: string, enum: [bn, en] }
                 ai_consent: { type: boolean }
-        Role: { type: string, enum: [owner, manager, engineer, viewer] }
+        Role: { type: string, enum: [owner, manager, engineer, viewer, accountant, storekeeper] }
         Usage:
             type: object
             additionalProperties: false
@@ -2181,6 +2500,7 @@ components:
                     usage,
                     photos_per_log,
                     resets_at,
+                    parts,
                 ]
             properties:
                 state: { type: string, enum: [trial, active, grace, read_only, suspended] }
@@ -2212,6 +2532,7 @@ components:
                         mobile_devices: { $ref: '#/components/schemas/Usage' }
                         desktop_devices: { $ref: '#/components/schemas/Usage' }
                 photos_per_log: { type: [integer, 'null'] }
+                parts: { type: object, additionalProperties: { type: boolean }, description: 'Which parts of the app and which kinds of record the package has.' }
                 resets_at: { type: [string, 'null'], format: date-time }
         Me:
             type: object
@@ -2230,7 +2551,7 @@ components:
                         rights:
                             type: object
                             additionalProperties: false
-                            required: [company.manage, projects.write, logs.write, logs.approve, summaries.create, read]
+                            required: [company.manage, projects.write, logs.write, logs.approve, summaries.create, read, money.see, money.approve, records.approve, plan.write, site.write, people.write, store.write, store.see, party.write]
                             properties:
                                 company.manage: { type: boolean }
                                 projects.write: { type: boolean }
@@ -2238,6 +2559,15 @@ components:
                                 logs.approve: { type: boolean }
                                 summaries.create: { type: boolean }
                                 read: { type: boolean }
+                                money.see: { type: boolean }
+                                money.approve: { type: boolean }
+                                records.approve: { type: boolean }
+                                plan.write: { type: boolean }
+                                site.write: { type: boolean }
+                                people.write: { type: boolean }
+                                store.write: { type: boolean }
+                                store.see: { type: boolean }
+                                party.write: { type: boolean }
                 companies:
                     type: array
                     items:
@@ -2261,13 +2591,14 @@ components:
         Notification:
             type: object
             additionalProperties: false
-            required: [id, type, text_bn, text_en, log_id, read_at, created_at]
+            required: [id, type, text_bn, text_en, log_id, record_id, read_at, created_at]
             properties:
                 id: { type: string, format: uuid }
-                type: { type: string, enum: [log_submitted, log_approved, log_returned, receipt] }
+                type: { type: string, enum: [log_submitted, log_approved, log_returned, receipt, record_submitted, record_approved, record_returned, record_over_limit, client_accepted, client_refused, task_given, alert] }
                 text_bn: { type: string }
                 text_en: { type: string }
                 log_id: { type: [string, 'null'], format: uuid }
+                record_id: { type: [string, 'null'], format: uuid }
                 read_at: { type: [string, 'null'], format: date-time }
                 created_at: { type: string, format: date-time }
         Signatory:
@@ -2329,7 +2660,7 @@ components:
         Member:
             type: object
             additionalProperties: false
-            required: [id, name, email, role, can_approve]
+            required: [id, name, email, role, can_approve, can_money]
             properties:
                 {
                     id: { type: string, format: uuid },
@@ -2337,6 +2668,7 @@ components:
                     email: { type: string },
                     role: { $ref: '#/components/schemas/Role' },
                     can_approve: { type: boolean },
+                    can_money: { type: boolean },
                 }
         Invitation:
             type: object
@@ -2414,6 +2746,8 @@ components:
                     starts_on,
                     ends_on,
                     status,
+                    latitude,
+                    longitude,
                     glossary_terms,
                     member_ids,
                     lock_version,
@@ -2430,6 +2764,8 @@ components:
                 starts_on: { type: [string, 'null'], format: date }
                 ends_on: { type: [string, 'null'], format: date }
                 status: { type: string, enum: [active, archived] }
+                latitude: { type: [number, 'null'] }
+                longitude: { type: [number, 'null'] }
                 glossary_terms: { type: array, items: { type: string } }
                 member_ids: { type: array, items: { type: string, format: uuid } }
                 lock_version: { type: integer }
@@ -2981,6 +3317,8 @@ components:
                                     CONFLICT,
                                     LOG_EXISTS,
                                     LOG_LOCKED,
+                                    RECORD_LOCKED,
+                                    IN_USE,
                                     WRONG_STATE,
                                     REQUEST_IN_PROGRESS,
                                     UPLOAD_INCOMPLETE,
@@ -3042,6 +3380,8 @@ components:
                 CONFLICT: 409
                 LOG_EXISTS: 409
                 LOG_LOCKED: 409
+                RECORD_LOCKED: 409
+                IN_USE: 409
                 WRONG_STATE: 409
                 REQUEST_IN_PROGRESS: 409
                 UPLOAD_INCOMPLETE: 409

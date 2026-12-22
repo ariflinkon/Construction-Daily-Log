@@ -69,16 +69,18 @@ final class Pdf
         }
     }
 
-    public static function engine(): Mpdf
+    public static function engine(bool $wide = false): Mpdf
     {
         $folder = storage_path('app/mpdf');
         File::ensureDirectoryExists($folder, 0700);
+        // mPDF refuses a page that is longer than this, and a year of vouchers is.
+        ini_set('pcre.backtrack_limit', (string) max(10_000_000, (int) ini_get('pcre.backtrack_limit')));
 
         // Only our own font is loaded. The current Noto Bengali files stop mPDF.
         return new Mpdf([
             'tempDir' => $folder, 'fontDir' => [...(new ConfigVariables)->getDefaults()['fontDir'], resource_path('fonts')],
             'fontdata' => ['hindsiliguri' => ['R' => 'HindSiliguri-Regular.ttf', 'B' => 'HindSiliguri-Bold.ttf', 'useOTL' => 0xFF]],
-            'default_font' => 'hindsiliguri', 'default_font_size' => 9.5, 'mode' => 'utf-8', 'format' => 'A4',
+            'default_font' => 'hindsiliguri', 'default_font_size' => 9.5, 'mode' => 'utf-8', 'format' => $wide ? 'A4-L' : 'A4',
             'margin_left' => 14, 'margin_right' => 14, 'margin_top' => 13, 'margin_bottom' => 24, 'margin_footer' => 7,
             'autoScriptToLang' => false, 'autoLangToFont' => false, 'shrink_tables_to_fit' => 1, 'img_dpi' => 150,
         ]);
