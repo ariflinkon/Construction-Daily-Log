@@ -73,6 +73,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('app/authorize', [StartController::class, 'authorizeApp'])->name('app.authorize');
     Route::post('app/authorize', [StartController::class, 'approveApp'])->name('app.approve');
 
+    // The "open" buttons of geckox.net lead to /dashboard in every tool.
+    Route::get('dashboard', fn () => redirect()->route('dashboard'))->name('dashboard.old');
     Route::middleware('page.company')->group(function (): void {
         Route::get('today', [PageController::class, 'dashboard'])->name('dashboard');
         Route::get('logs/new', [PageController::class, 'newLog'])->name('logs.new');

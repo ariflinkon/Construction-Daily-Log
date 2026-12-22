@@ -42,6 +42,11 @@ it('explains a sign-in that did not work', function (mixed $answer): void {
     $this->get('/sign-in-problem')->assertOk();
 })->with(['used code' => fn () => Http::response(['ok' => false], 422), 'site is down' => fn () => Http::response('', 500), 'unreadable' => fn () => Http::response('<html>'), 'silent' => fn () => Http::failedConnection()]);
 
+it('opens from the button of geckox.net, which leads to /dashboard in every tool', function (): void {
+    $this->get('/dashboard')->assertRedirect('/login');
+    $this->actingAs(owner())->get('/dashboard')->assertRedirect('/today');
+});
+
 it('sends the first visit through three questions', function (): void {
     $user = User::factory()->create(['access' => licence(['trial' => true])]);
     $this->actingAs($user)->get('/today')->assertRedirect('/start');
