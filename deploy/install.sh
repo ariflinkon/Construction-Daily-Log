@@ -18,7 +18,8 @@ $PHP "$COMPOSER_BIN" install --no-dev --no-interaction --prefer-dist --optimize-
 $PHP artisan down --retry=30 || true
 trap '$PHP artisan up' EXIT
 $PHP artisan migrate --force
-$PHP artisan optimize:clear
+# Not optimize:clear: that would also empty the cache, where limits and running work are kept.
+for part in clear-compiled event:clear config:clear route:clear view:clear; do $PHP artisan "$part" -q; done
 $PHP artisan config:cache
 $PHP artisan route:cache
 $PHP artisan view:cache
