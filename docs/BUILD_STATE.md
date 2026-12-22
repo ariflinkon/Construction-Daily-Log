@@ -24,4 +24,5 @@
 
 - The real Gemini and Soniox. There is no key. The drivers are tested against answers in the documented form, and `sitelog:smoke --live` and `sitelog:evals --live` are ready.
 - The real Hostinger server. The installation was rehearsed on Apache, PHP-FPM with shell functions off, and MariaDB 10.11.
+- Recording in Safari. WebKit has no pretend microphone, so there the tests cover everything except recording; recording is tested in Chromium.
 - Real e-mail, and a real phone with a real microphone.

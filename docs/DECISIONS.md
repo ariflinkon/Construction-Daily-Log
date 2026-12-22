@@ -38,6 +38,7 @@ All made on 22 December 2026 while building phase 1, by the builder unless it sa
 
 - The browser makes photos 1,920 px at most, takes the place out and keeps the time. Sound becomes MP3, 16 kHz mono, in pieces of 5 minutes.
 - What is recorded goes to the phone's own storage at once and is sent when there is a network. The page for a new log opens without a network after one visit.
+- The manifest, the service worker and the health check are served without a session. Safari asks for them without cookies, and a guest's cookie in the answer signed people out at random.
 - mPDF draws ya-phala wrong in some words, so an invisible joiner is added. Pictures of 60 conjuncts and 30 sentences are compared with Chrome in every test run.
 - App calls are signed: `GXSL-APP-V1`, path, time, one-time number and body hash, with an ES256 key of the device.
 
