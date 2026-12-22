@@ -18,12 +18,22 @@ appId: ${APP_ID}
 - takeScreenshot: 1-start
 - tapOn: { below: 'Company, or your own name.*', index: 0 }
 - inputText: 'Nirman Traders'
-- hideKeyboard
+# Only Android has a key that puts the keyboard away. On the iPhone the return key sends the form.
+- runFlow:
+      when: { platform: Android }
+      commands: [hideKeyboard]
 - tapOn: { below: 'Name of your first project.*', index: 0 }
 - inputText: 'Green House Building'
-- hideKeyboard
-- scrollUntilVisible: { element: 'Start', centerElement: true }
-- tapOn: { text: 'Start', index: 0 }
+- runFlow:
+      when: { platform: iOS }
+      commands:
+          - pressKey: Enter
+- runFlow:
+      when: { platform: Android }
+      commands:
+          - hideKeyboard
+          - scrollUntilVisible: { element: 'Start', centerElement: true }
+          - tapOn: { text: 'Start', index: 0 }
 - extendedWaitUntil: { visible: 'Yes, sign in', timeout: 30000 }
 - takeScreenshot: 2-allow
 - tapOn: 'Yes, sign in'

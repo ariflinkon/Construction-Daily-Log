@@ -427,7 +427,9 @@ class RecordPad extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 14,
                   children: [
+                    // Alone, or a screen reader would say the time every second.
                     Semantics(
+                      container: true,
                       liveRegion: true,
                       child: Text(
                         t(switch (recorder.state) {
@@ -440,12 +442,15 @@ class RecordPad extends StatelessWidget {
                         style: context.styles.titleSmall,
                       ),
                     ),
-                    Text(
-                      t.clock(recorder.ms),
-                      textAlign: TextAlign.center,
-                      style: context.styles.headlineMedium!.copyWith(
-                        fontSize: 44,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                    Semantics(
+                      container: true,
+                      child: Text(
+                        t.clock(recorder.ms),
+                        textAlign: TextAlign.center,
+                        style: context.styles.headlineMedium!.copyWith(
+                          fontSize: 44,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
                     ),
                     ExcludeSemantics(

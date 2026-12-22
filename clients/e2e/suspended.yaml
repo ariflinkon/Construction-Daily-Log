@@ -2,6 +2,6 @@
 appId: ${APP_ID}
 ---
 - launchApp
-- extendedWaitUntil: { visible: 'This account is suspended.*', timeout: 60000 }
+- extendedWaitUntil: { visible: '.*This account is suspended.*', timeout: 60000 }
 - assertNotVisible: "Make today's log"
 - takeScreenshot: 13-suspended

@@ -10,5 +10,5 @@ appId: ${APP_ID}
           - tapOn: 'Continue'
 - extendedWaitUntil: { visible: 'Yes, sign in', timeout: 60000 }
 - tapOn: 'Yes, sign in'
-- extendedWaitUntil: { visible: 'Your plan is full: 1 of 1 devices.*', timeout: 30000 }
+- extendedWaitUntil: { visible: '.*Your plan is full: 1 of 1 devices.*', timeout: 30000 }
 - takeScreenshot: 16-full
