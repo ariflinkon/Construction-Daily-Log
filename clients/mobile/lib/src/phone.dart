@@ -159,13 +159,18 @@ class RealPhone implements Phone {
       SharePlus.instance.share(ShareParams(text: text, sharePositionOrigin: from));
 
   @override
-  Future<void> shareFile(File file, String name, Rect? from) => SharePlus.instance.share(
-    ShareParams(
-      files: [XFile(file.path, mimeType: 'application/pdf')],
-      fileNameOverrides: [name],
-      sharePositionOrigin: from,
-    ),
-  );
+  Future<void> shareFile(File file, String name, Rect? from) async {
+    // Who receives it sees the name of the file, and a wish for another name is not heard for a file that exists.
+    final folder = Directory('${(await getTemporaryDirectory()).path}/share');
+    if (folder.existsSync()) {
+      folder.deleteSync(recursive: true);
+    }
+    folder.createSync();
+    final copy = await file.copy('${folder.path}/$name');
+    await SharePlus.instance.share(
+      ShareParams(files: [XFile(copy.path, mimeType: 'application/pdf')], sharePositionOrigin: from),
+    );
+  }
 
   @override
   Future<bool> save(File file, String name) => _device.save(file.path, name, 'application/pdf');

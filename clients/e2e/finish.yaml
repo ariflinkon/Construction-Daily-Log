@@ -12,7 +12,7 @@ appId: ${APP_ID}
 - takeScreenshot: 7-draft
 - scrollUntilVisible: { element: 'This is right', centerElement: true }
 - tapOn: 'This is right'
-- extendedWaitUntil: { notVisible: '.*still to be checked', timeout: 15000 }
+- extendedWaitUntil: { notVisible: 'Entries still to be checked.*', timeout: 15000 }
 - tapOn: 'Approve'
 - extendedWaitUntil: { visible: 'Approve this log.*', timeout: 10000 }
 - tapOn: { text: 'Approve', index: 0, below: 'Approve this log.*' }
@@ -29,6 +29,7 @@ appId: ${APP_ID}
 - extendedWaitUntil: { visible: 'Send', timeout: 10000 }
 - tapOn: 'Send'
 - waitForAnimationToEnd: { timeout: 5000 }
+- extendedWaitUntil: { visible: '.*_R1_.*pdf', timeout: 10000 }
 - takeScreenshot: 11-share
 - assertNotVisible: 'Save to the phone'
 - runFlow:
