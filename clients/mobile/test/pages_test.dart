@@ -9,7 +9,9 @@ import 'package:sitelog/src/report.dart';
 import 'harness.dart';
 
 Future<void> _show(App app, Widget page) async {
-  Navigator.of(app.tester.element(find.byType(Scaffold).last)).push<void>(MaterialPageRoute(builder: (_) => page)).ignore();
+  Navigator.of(app.tester.element(find.byType(Scaffold).last))
+      .push<void>(MaterialPageRoute(builder: (_) => page))
+      .ignore();
   await app.settle();
 }
 
@@ -35,11 +37,18 @@ void main() {
       900,
       (app) async {
         final log = app.store.log(app.review)!, row = log.items.workDone.first;
-        final theirs = {...row.json, 'data': {...row.json['data'] as Json, 'quantity': 400}, 'lock_version': 2};
+        final theirs = {
+          ...row.json,
+          'data': {...row.json['data'] as Json, 'quantity': 400},
+          'lock_version': 2,
+        };
         app.server.answers['PATCH /items/${row.id}'] = (_) => throw ApiError('CONFLICT', details: {'current': theirs});
         app.server.answers['GET /logs/${log.id}'] = (_) {
           final now = readSample()['changes'] as Json;
-          final json = (now['changes'] as List).cast<Json>().map((one) => one['data'] as Json).firstWhere((one) => one['id'] == log.id);
+          final json = (now['changes'] as List)
+              .cast<Json>()
+              .map((one) => one['data'] as Json)
+              .firstWhere((one) => one['id'] == log.id);
           ((json['items'] as Json)['work_done'] as List)[0] = theirs;
           return json;
         };
@@ -56,15 +65,27 @@ void main() {
 
   for (final MapEntry(key: name, value: (height, open)) in pages.entries) {
     for (final (locale, theme, scale) in looks) {
-      testWidgets('$name $locale $theme ${scale.toInt()}', (tester) => onSampleDay(() async {
-        final app = await App.open(tester, locale: locale, theme: theme, scale: scale, size: Size(360, height * (scale == 1 ? 1 : 2)));
-        await open(app);
-        await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/${name}_${locale}_${theme}_${scale.toInt()}.png'));
-        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(textContrastGuideline));
-        await app.close();
-      }));
+      testWidgets(
+        '$name $locale $theme ${scale.toInt()}',
+        (tester) => onSampleDay(() async {
+          final app = await App.open(
+            tester,
+            locale: locale,
+            theme: theme,
+            scale: scale,
+            size: Size(360, height * (scale == 1 ? 1 : 2)),
+          );
+          await open(app);
+          await expectLater(
+            find.byType(MaterialApp),
+            matchesGoldenFile('goldens/${name}_${locale}_${theme}_${scale.toInt()}.png'),
+          );
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await app.close();
+        }),
+      );
     }
   }
 }

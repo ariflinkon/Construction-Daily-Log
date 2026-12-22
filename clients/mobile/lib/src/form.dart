@@ -310,7 +310,9 @@ class Pick extends StatelessWidget {
       decoration: decoration,
       validator: validator,
       onChanged: onChanged,
-      selectedItemBuilder: (_) => [for (final (_, words) in all) Text(words, maxLines: 1, overflow: TextOverflow.ellipsis)],
+      selectedItemBuilder: (_) => [
+        for (final (_, words) in all) Text(words, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ],
       items: [
         for (final (id, words) in all)
           DropdownMenuItem(
@@ -338,7 +340,13 @@ class Segments<T extends Object> extends StatelessWidget {
       minimumSize: const Size(48, 48),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     ),
-    segments: [for (final (id, words) in options) ButtonSegment(value: id, label: Text(words, textAlign: TextAlign.center))],
+    segments: [
+      for (final (id, words) in options)
+        ButtonSegment(
+          value: id,
+          label: Text(words, textAlign: TextAlign.center),
+        ),
+    ],
     selected: {value},
     onSelectionChanged: (chosen) => onChanged(chosen.first),
   );

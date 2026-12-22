@@ -38,7 +38,13 @@ class AccessNotices extends StatelessWidget {
           Notice(
             [t(update == 'required' ? 'app.update_required' : 'app.update_optional'), ?notes].join('\n'),
             tone: update == 'required' ? Tone.stop : Tone.plain,
-            actions: [Press(t('app.update'), look: update == 'required' ? Look.full : Look.plain, onPressed: () => openUpdate(site))],
+            actions: [
+              Press(
+                t('app.update'),
+                look: update == 'required' ? Look.full : Look.plain,
+                onPressed: () => openUpdate(site),
+              ),
+            ],
           ),
         if (access?.state == 'suspended')
           Notice(t('access.suspended'), tone: Tone.stop)

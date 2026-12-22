@@ -76,7 +76,8 @@ class _HomeState extends State<Home> {
                       selectedIndex: _at,
                       onDestinationSelected: choose,
                       destinations: [
-                        for (final (name, icon, selected) in places) NavigationRailDestination(icon: icon, selectedIcon: selected, label: Text(name)),
+                        for (final (name, icon, selected) in places)
+                          NavigationRailDestination(icon: icon, selectedIcon: selected, label: Text(name)),
                       ],
                     ),
                   ),
@@ -89,7 +90,10 @@ class _HomeState extends State<Home> {
               bottomNavigationBar: NavigationBar(
                 selectedIndex: _at,
                 onDestinationSelected: choose,
-                destinations: [for (final (name, icon, selected) in places) NavigationDestination(icon: icon, selectedIcon: selected, label: name)],
+                destinations: [
+                  for (final (name, icon, selected) in places)
+                    NavigationDestination(icon: icon, selectedIcon: selected, label: name),
+                ],
               ),
             ),
     );

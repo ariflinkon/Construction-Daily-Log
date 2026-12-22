@@ -6,7 +6,8 @@ import 'projects.dart';
 import 'update.dart';
 
 /// GHB-007. A log that never reached the server has no number yet.
-String numberOf(LogLine log) => log.number == 0 ? log.project.code : '${log.project.code}-${'${log.number}'.padLeft(3, '0')}';
+String numberOf(LogLine log) =>
+    log.number == 0 ? log.project.code : '${log.project.code}-${'${log.number}'.padLeft(3, '0')}';
 
 class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});
@@ -19,7 +20,11 @@ class TodayScreen extends StatelessWidget {
     final logs = store.lines(day: today);
     final pending = site.approves ? store.lines(statuses: {'pending_approval'}, limit: 50) : const <Line>[];
     final open = [
-      for (final log in store.lines(statuses: {'draft', 'processing', 'review'}, from: dayOf(clock.now().subtract(const Duration(days: 14))), limit: 20))
+      for (final log in store.lines(
+        statuses: {'draft', 'processing', 'review'},
+        from: dayOf(clock.now().subtract(const Duration(days: 14))),
+        limit: 20,
+      ))
         if (log.date != today) log,
     ];
     final mayAdd = site.rights?.projectsWrite ?? false;
@@ -36,7 +41,13 @@ class TodayScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 12,
               children: [
-                Press(t('today.new_log'), look: Look.full, big: true, icon: Icons.mic, onPressed: () => go(context, const CaptureScreen())),
+                Press(
+                  t('today.new_log'),
+                  look: Look.full,
+                  big: true,
+                  icon: Icons.mic,
+                  onPressed: () => go(context, const CaptureScreen()),
+                ),
                 Press(t('today.no_work'), onPressed: () => go(context, const NoWorkForm())),
               ],
             ),
@@ -51,11 +62,17 @@ class TodayScreen extends StatelessWidget {
                     : Empty(
                         t('today.no_projects'),
                         text: t(mayAdd ? 'today.no_projects_owner' : 'today.no_projects_member'),
-                        action: mayAdd ? Press(t('projects.add'), onPressed: () => go(context, const ProjectForm())) : null,
+                        action: mayAdd
+                            ? Press(t('projects.add'), onPressed: () => go(context, const ProjectForm()))
+                            : null,
                       )
               : Sheet(
                   children: [
-                    for (final project in projects) _Project(project, [for (final log in logs) if (log.project.id == project.id) log]),
+                    for (final project in projects)
+                      _Project(project, [
+                        for (final log in logs)
+                          if (log.project.id == project.id) log,
+                      ]),
                   ],
                 ),
         ),
@@ -93,7 +110,11 @@ class _Project extends StatelessWidget {
                     label: '${t('today.start')}: $name',
                     excludeSemantics: true,
                     button: true,
-                    child: Press(t('today.start'), look: Look.quiet, onPressed: () => go(context, CaptureScreen(project: project.id))),
+                    child: Press(
+                      t('today.start'),
+                      look: Look.quiet,
+                      onPressed: () => go(context, CaptureScreen(project: project.id)),
+                    ),
                   ),
               ],
             ),
@@ -105,7 +126,10 @@ class _Project extends StatelessWidget {
                 child: Row(
                   spacing: 10,
                   children: [
-                    Text(log.number == 0 ? t.label('shifts', log.shift) : t('log.number', {'n': log.number}), style: TextStyle(color: context.tones.teal, fontWeight: FontWeight.w500)),
+                    Text(
+                      log.number == 0 ? t.label('shifts', log.shift) : t('log.number', {'n': log.number}),
+                      style: TextStyle(color: context.tones.teal, fontWeight: FontWeight.w500),
+                    ),
                     Flexible(child: Status(log.status)),
                     if (log.waiting > 0) Unsent(log),
                   ],
@@ -143,11 +167,20 @@ class LogList extends StatelessWidget {
 
   Widget _row(BuildContext context, Line log) {
     final t = context.t;
-    final day = Text([t.day(log.date), if (log.shift != 'full_day') t.label('shifts', log.shift), if (log.logType == 'no_work') t('log.no_work')].join(', '));
+    final day = Text(
+      [
+        t.day(log.date),
+        if (log.shift != 'full_day') t.label('shifts', log.shift),
+        if (log.logType == 'no_work') t('log.no_work'),
+      ].join(', '),
+    );
     final state = Row(
       mainAxisSize: MainAxisSize.min,
       spacing: 8,
-      children: [if (log.waiting > 0) Unsent(log), Flexible(child: Status(log.status))],
+      children: [
+        if (log.waiting > 0) Unsent(log),
+        Flexible(child: Status(log.status)),
+      ],
     );
     // Large letters need the whole width.
     final large = MediaQuery.textScalerOf(context).scale(16) > 21;
@@ -176,7 +209,9 @@ class Outbox extends StatelessWidget {
     }
     return Section(
       title: t('outbox.title'),
-      action: waiting.isEmpty || engine.sending != null ? null : Press(t('common.try_again'), look: Look.quiet, onPressed: engine.retry),
+      action: waiting.isEmpty || engine.sending != null
+          ? null
+          : Press(t('common.try_again'), look: Look.quiet, onPressed: engine.retry),
       child: Sheet(
         children: [
           for (final capture in captures) _Capture(capture),
@@ -210,7 +245,9 @@ class _Capture extends StatelessWidget {
     final project = store.project(capture['project'] as String);
     final media = store.media(id);
     return ListTile(
-      title: Text('${project == null ? '' : '${t.project(project.nameBn, project.nameEn)}, '}${t.day(capture['date'] as String)}'),
+      title: Text(
+        '${project == null ? '' : '${t.project(project.nameBn, project.nameEn)}, '}${t.day(capture['date'] as String)}',
+      ),
       subtitle: Text(
         t('outbox.open', {
           'voices': media.where((one) => one.kind == 'voice').length,
@@ -222,7 +259,14 @@ class _Capture extends StatelessWidget {
         color: context.tones.stop,
         tooltip: t('common.delete'),
         onPressed: () async {
-          if (await ask(context, title: t('outbox.delete_title'), text: t('outbox.delete_text'), yes: t('common.yes_delete'), no: t('common.keep'), danger: true)) {
+          if (await ask(
+            context,
+            title: t('outbox.delete_title'),
+            text: t('outbox.delete_text'),
+            yes: t('common.yes_delete'),
+            no: t('common.keep'),
+            danger: true,
+          )) {
             for (final one in media) {
               store.removeMedia(one.id);
             }
@@ -264,7 +308,11 @@ class SendingState extends StatelessWidget {
         if (active && engine.total > 0)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: LinearProgressIndicator(value: engine.sent / engine.total, borderRadius: BorderRadius.circular(4), minHeight: 6),
+            child: LinearProgressIndicator(
+              value: engine.sent / engine.total,
+              borderRadius: BorderRadius.circular(4),
+              minHeight: 6,
+            ),
           ),
       ],
     );
@@ -292,7 +340,12 @@ class NoWorkForm extends StatelessWidget {
       fields: [
         Field('project_id', t('field.project'), kind: Kind.choice, options: projectChoices(t, store)),
         Field('date', t('field.date'), kind: Kind.date),
-        Field('no_work_reason', t('no_work.reason'), kind: Kind.choice, options: choices(t, 'no_work_reasons', config.noWorkReasons)),
+        Field(
+          'no_work_reason',
+          t('no_work.reason'),
+          kind: Kind.choice,
+          options: choices(t, 'no_work_reasons', config.noWorkReasons),
+        ),
         Field('shift', t('field.shift'), kind: Kind.choice, options: choices(t, 'shifts', config.shifts)),
         Field('note', t('no_work.note'), kind: Kind.area, optional: true, max: 5000),
       ],

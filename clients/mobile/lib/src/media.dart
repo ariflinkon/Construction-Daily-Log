@@ -14,7 +14,11 @@ class Kept {
 
   static Future<File> photo(Site site, Photo photo, {bool thumb = false}) async =>
       here(site, photo, thumb: thumb) ??
-      await _fetch(site, 'kept/${photo.id}${thumb ? '.small' : ''}.jpg', () => site.client.photoFile(photo.id, size: thumb ? 'thumb' : null));
+      await _fetch(
+        site,
+        'kept/${photo.id}${thumb ? '.small' : ''}.jpg',
+        () => site.client.photoFile(photo.id, size: thumb ? 'thumb' : null),
+      );
 
   static Future<File> voice(Site site, String id) async {
     for (final end in ['aac', 'mp3']) {
@@ -105,7 +109,8 @@ class _PictureState extends State<Picture> {
         );
 }
 
-String? captionOf(Texts t, Photo photo) => t.isBangla ? photo.captionBn ?? photo.captionEn : photo.captionEn ?? photo.captionBn;
+String? captionOf(Texts t, Photo photo) =>
+    t.isBangla ? photo.captionBn ?? photo.captionEn : photo.captionEn ?? photo.captionBn;
 
 class Photos extends StatelessWidget {
   const Photos(this.log, {required this.editable, super.key});
@@ -135,15 +140,29 @@ class Photos extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            AspectRatio(aspectRatio: 4 / 3, child: Opacity(opacity: photo.includeInReport ? 1 : 0.45, child: Picture(photo, thumb: true))),
+                            AspectRatio(
+                              aspectRatio: 4 / 3,
+                              child: Opacity(
+                                opacity: photo.includeInReport ? 1 : 0.45,
+                                child: Picture(photo, thumb: true),
+                              ),
+                            ),
                             Padding(
                               padding: const EdgeInsets.all(12),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 spacing: 4,
                                 children: [
-                                  Text(captionOf(t, photo) ?? t('photo.no_caption', {'n': n + 1}), maxLines: 3, overflow: TextOverflow.ellipsis),
-                                  if (photo.needsCheck) Text(t('log.check'), style: TextStyle(color: context.tones.gap, fontWeight: FontWeight.w500)),
+                                  Text(
+                                    captionOf(t, photo) ?? t('photo.no_caption', {'n': n + 1}),
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  if (photo.needsCheck)
+                                    Text(
+                                      t('log.check'),
+                                      style: TextStyle(color: context.tones.gap, fontWeight: FontWeight.w500),
+                                    ),
                                   if (!photo.includeInReport) Tag(t('photo.left_out')),
                                 ],
                               ),
@@ -182,7 +201,13 @@ class PhotoScreen extends StatelessWidget {
     final title = t('capture.photo_n', {'n': at + 1});
     void move(int by) {
       final ids = [for (final one in photos) one.id];
-      work.orderMedia(log, 'photos', [...ids]..removeAt(at)..insert(at + by, photo.id));
+      work.orderMedia(
+        log,
+        'photos',
+        [...ids]
+          ..removeAt(at)
+          ..insert(at + by, photo.id),
+      );
     }
 
     final picture = Column(
@@ -197,21 +222,42 @@ class PhotoScreen extends StatelessWidget {
               context,
               Scaffold(
                 backgroundColor: Colors.black,
-                appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text(title, style: const TextStyle(color: Colors.white))),
-                body: InteractiveViewer(maxScale: 6, child: Center(child: Picture(photo, label: captionOf(t, photo) ?? title))),
+                appBar: AppBar(
+                  backgroundColor: Colors.black,
+                  foregroundColor: Colors.white,
+                  title: Text(title, style: const TextStyle(color: Colors.white)),
+                ),
+                body: InteractiveViewer(
+                  maxScale: 6,
+                  child: Center(child: Picture(photo, label: captionOf(t, photo) ?? title)),
+                ),
               ),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(14),
-              child: AspectRatio(aspectRatio: (photo.width / photo.height).clamp(0.8, 2), child: Picture(photo, label: captionOf(t, photo) ?? title)),
+              child: AspectRatio(
+                aspectRatio: (photo.width / photo.height).clamp(0.8, 2),
+                child: Picture(photo, label: captionOf(t, photo) ?? title),
+              ),
             ),
           ),
         ),
-        if (photo.takenAt != null) Text(t(photo.takenFrom == 'upload' ? 'photo.uploaded' : 'photo.taken', {'time': t.time(photo.takenAt!)}), style: context.styles.bodySmall),
+        if (photo.takenAt != null)
+          Text(
+            t(photo.takenFrom == 'upload' ? 'photo.uploaded' : 'photo.taken', {'time': t.time(photo.takenAt!)}),
+            style: context.styles.bodySmall,
+          ),
       ],
     );
     if (!editable) {
-      return Screen(title: title, children: [picture, const SizedBox(height: 12), if (captionOf(t, photo) case final String caption) Text(caption)]);
+      return Screen(
+        title: title,
+        children: [
+          picture,
+          const SizedBox(height: 12),
+          if (captionOf(t, photo) case final String caption) Text(caption),
+        ],
+      );
     }
     return FormPage(
       title: title,
@@ -219,15 +265,32 @@ class PhotoScreen extends StatelessWidget {
       values: photo.json,
       fields: [
         Field('caption_${log.language}', t('photo.caption'), kind: Kind.area, optional: true, max: 500),
-        Field('category', t('photo.category'), kind: Kind.choice, optional: true, options: choices(t, 'photo_categories', site.store.config?.photoCategories ?? const [])),
-        Field('related_section', t('photo.section'), kind: Kind.choice, optional: true, options: choices(t, 'sections', sections)),
+        Field(
+          'category',
+          t('photo.category'),
+          kind: Kind.choice,
+          optional: true,
+          options: choices(t, 'photo_categories', site.store.config?.photoCategories ?? const []),
+        ),
+        Field(
+          'related_section',
+          t('photo.section'),
+          kind: Kind.choice,
+          optional: true,
+          options: choices(t, 'sections', sections),
+        ),
         Field('include_in_report', t('photo.include'), kind: Kind.check),
       ],
       below: (context, close) => Wrap(
         spacing: 8,
         children: [
           Press(t('log.up'), look: Look.quiet, icon: Icons.arrow_upward, onPressed: at > 0 ? () => move(-1) : null),
-          Press(t('log.down'), look: Look.quiet, icon: Icons.arrow_downward, onPressed: at < photos.length - 1 ? () => move(1) : null),
+          Press(
+            t('log.down'),
+            look: Look.quiet,
+            icon: Icons.arrow_downward,
+            onPressed: at < photos.length - 1 ? () => move(1) : null,
+          ),
           Press(
             t('photo.delete'),
             look: Look.danger,
@@ -265,7 +328,9 @@ class _HearState extends State<Hear> {
   Widget build(BuildContext context) {
     final t = context.t;
     final source = ItemSource(widget.source);
-    final voice = widget.log.voiceNotes.where((one) => source.type == 'voice' && one.id == source.id && one.hasAudio).firstOrNull;
+    final voice = widget.log.voiceNotes
+        .where((one) => source.type == 'voice' && one.id == source.id && one.hasAudio)
+        .firstOrNull;
     if (voice == null || source.startMs == null) {
       return const SizedBox.shrink();
     }
@@ -290,7 +355,11 @@ Future<void> playVoice(BuildContext context, String voice, {int from = 0, int? t
   final site = Site.read(context);
   try {
     final file = await Kept.voice(site, voice);
-    await site.phone.sound.play(file, from: Duration(milliseconds: from), to: to == null ? null : Duration(milliseconds: to));
+    await site.phone.sound.play(
+      file,
+      from: Duration(milliseconds: from),
+      to: to == null ? null : Duration(milliseconds: to),
+    );
   } on Exception {
     if (context.mounted) {
       say(context, site.texts('voice.play_failed'));
@@ -335,7 +404,12 @@ class _VoicesState extends State<Voices> {
               children: [
                 Row(
                   children: [
-                    Expanded(child: Text('${t('capture.voice_n', {'n': n + 1})} (${t.clock(voice.durationMs)})', style: context.styles.titleSmall)),
+                    Expanded(
+                      child: Text(
+                        '${t('capture.voice_n', {'n': n + 1})} (${t.clock(voice.durationMs)})',
+                        style: context.styles.titleSmall,
+                      ),
+                    ),
                     if (voice.hasAudio)
                       IconButton(
                         icon: Icon(_playing == voice.id ? Icons.stop : Icons.play_arrow),
@@ -343,14 +417,20 @@ class _VoicesState extends State<Voices> {
                         onPressed: () => _play(voice.id, voice.id),
                       ),
                     if (widget.editable)
-                      IconButton(icon: const Icon(Icons.edit_outlined), tooltip: t('voice.edit'), onPressed: () => go(context, _WordsForm(widget.log, voice, work))),
+                      IconButton(
+                        icon: const Icon(Icons.edit_outlined),
+                        tooltip: t('voice.edit'),
+                        onPressed: () => go(context, _WordsForm(widget.log, voice, work)),
+                      ),
                   ],
                 ),
                 if (voice.segments.isNotEmpty && !voice.transcriptEdited)
                   for (final (m, part) in voice.segments.indexed)
                     InkWell(
                       borderRadius: BorderRadius.circular(8),
-                      onTap: voice.hasAudio ? () => _play('${voice.id}$m', voice.id, from: part.startMs, to: part.endMs) : null,
+                      onTap: voice.hasAudio
+                          ? () => _play('${voice.id}$m', voice.id, from: part.startMs, to: part.endMs)
+                          : null,
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(minHeight: 48),
                         child: Row(
@@ -358,7 +438,13 @@ class _VoicesState extends State<Voices> {
                           children: [
                             Semantics(
                               label: voice.hasAudio ? t('voice.play_from', {'time': t.clock(part.startMs)}) : null,
-                              child: Text(t.clock(part.startMs), style: TextStyle(color: context.tones.teal, fontWeight: _playing == '${voice.id}$m' ? FontWeight.w700 : FontWeight.w500)),
+                              child: Text(
+                                t.clock(part.startMs),
+                                style: TextStyle(
+                                  color: context.tones.teal,
+                                  fontWeight: _playing == '${voice.id}$m' ? FontWeight.w700 : FontWeight.w500,
+                                ),
+                              ),
                             ),
                             Expanded(child: Text(part.text)),
                           ],
@@ -366,7 +452,10 @@ class _VoicesState extends State<Voices> {
                       ),
                     )
                 else
-                  Text(voice.transcript ?? t('voice.not_heard'), style: voice.transcript == null ? TextStyle(color: context.tones.soft) : null),
+                  Text(
+                    voice.transcript ?? t('voice.not_heard'),
+                    style: voice.transcript == null ? TextStyle(color: context.tones.soft) : null,
+                  ),
                 if (!voice.hasAudio) Text(t('voice.audio_gone'), style: context.styles.bodySmall),
               ],
             ),

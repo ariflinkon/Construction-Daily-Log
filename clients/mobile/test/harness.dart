@@ -194,12 +194,20 @@ class FakeServer extends http.BaseClient {
     } on ApiError catch (error) {
       return _json(422, {'ok': false, 'error': _error(error.code, error.details)});
     }
-    return data is List<int> ? http.StreamedResponse(Stream.value(data), 200) : _json(200, {'ok': true, 'data': data, 'request_id': 'r'});
+    return data is List<int>
+        ? http.StreamedResponse(Stream.value(data), 200)
+        : _json(200, {'ok': true, 'data': data, 'request_id': 'r'});
   }
 
-  static Json _error(String code, [Json details = const {}]) => {'code': code, 'message': 'Refused: $code', 'message_bn': 'হয়নি: $code', 'details': details};
+  static Json _error(String code, [Json details = const {}]) => {
+    'code': code,
+    'message': 'Refused: $code',
+    'message_bn': 'হয়নি: $code',
+    'details': details,
+  };
 
-  static http.StreamedResponse _json(int status, Json body) => http.StreamedResponse(Stream.value(utf8.encode(jsonEncode(body))), status);
+  static http.StreamedResponse _json(int status, Json body) =>
+      http.StreamedResponse(Stream.value(utf8.encode(jsonEncode(body))), status);
 }
 
 class App {
@@ -277,7 +285,9 @@ class App {
 
   /// Animations and answers, and then files and pictures, which come from the real disk.
   Future<void> settle() async {
-    bool busy() => find.byType(Waiting).evaluate().isNotEmpty || find.byWidgetPredicate((one) => one is RawImage && one.image == null).evaluate().isNotEmpty;
+    bool busy() =>
+        find.byType(Waiting).evaluate().isNotEmpty ||
+        find.byWidgetPredicate((one) => one is RawImage && one.image == null).evaluate().isNotEmpty;
     for (var n = 0; n < 5 || (n < 30 && busy()); n++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
       await tester.pump(const Duration(milliseconds: 400));

@@ -14,7 +14,15 @@ class Stopped extends StatelessWidget {
     final error = change.error!;
     final current = error.details['current'];
     Future<void> drop(String title, String text) async {
-      if (await ask(context, title: title, text: text, yes: t('common.yes_delete'), no: t('common.keep'), danger: true) && context.mounted) {
+      if (await ask(
+            context,
+            title: title,
+            text: text,
+            yes: t('common.yes_delete'),
+            no: t('common.keep'),
+            danger: true,
+          ) &&
+          context.mounted) {
         final gone = change.kind == 'create' || error.code == 'NOT_FOUND';
         if (gone) {
           Navigator.pop(context);
@@ -42,8 +50,13 @@ class Stopped extends StatelessWidget {
                 Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => LogScreen(other)));
               },
             ),
-          if (other != null && store.log(other) != null) Press(t('log.open_existing'), onPressed: () => go(context, LogScreen(other))),
-          Press(t('common.delete'), look: Look.danger, onPressed: () => drop(t('outbox.delete_title'), t('outbox.delete_text'))),
+          if (other != null && store.log(other) != null)
+            Press(t('log.open_existing'), onPressed: () => go(context, LogScreen(other))),
+          Press(
+            t('common.delete'),
+            look: Look.danger,
+            onPressed: () => drop(t('outbox.delete_title'), t('outbox.delete_text')),
+          ),
         ],
       );
     }
@@ -65,7 +78,11 @@ class Stopped extends StatelessWidget {
       tone: Tone.stop,
       actions: [
         Press(t('common.try_again'), onPressed: () => engine.retry(change.log)),
-        Press(t('app.drop_change'), look: Look.danger, onPressed: () => drop(t('app.drop_change_sure'), t('app.drop_change_text'))),
+        Press(
+          t('app.drop_change'),
+          look: Look.danger,
+          onPressed: () => drop(t('app.drop_change_sure'), t('app.drop_change_text')),
+        ),
       ],
     );
   }
@@ -121,7 +138,8 @@ class Both extends StatelessWidget {
           spacing: 6,
           children: [
             Text(title, style: context.styles.bodySmall),
-            for (final field in fields.isEmpty ? mine.keys : fields) Text(words(values, field), style: context.styles.bodyLarge),
+            for (final field in fields.isEmpty ? mine.keys : fields)
+              Text(words(values, field), style: context.styles.bodyLarge),
             const SizedBox(height: 4),
             Press(button, onPressed: onKeep),
           ],

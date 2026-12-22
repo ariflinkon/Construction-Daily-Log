@@ -22,13 +22,25 @@ void main() {
       'location': 'বনানী, ঢাকা',
       'lock_version': phone.project.lockVersion,
     });
-    await client.createProject({'name_bn': 'মিরপুর গার্মেন্টস শেড', 'name_en': 'Mirpur garment shed', 'code': 'MGS'}, key: newId());
-    await phone.until(() => phone.store.projects().length == 2 && phone.store.projects().every((one) => one.nameEn != null));
+    await client.createProject({
+      'name_bn': 'মিরপুর গার্মেন্টস শেড',
+      'name_en': 'Mirpur garment shed',
+      'code': 'MGS',
+    }, key: newId());
+    await phone.until(
+      () => phone.store.projects().length == 2 && phone.store.projects().every((one) => one.nameEn != null),
+    );
     final [first, second] = phone.store.projects()..sort((a, b) => b.code == 'MGS' ? -1 : 1);
     work.settings({'ai_consent': true});
 
     Future<String> captured(Project project, int ago) async {
-      final id = work.finish(phone.capture(photos: 2), project: project, date: day(ago), language: 'bn', note: 'আজ কলাম ঢালাই হয়েছে।');
+      final id = work.finish(
+        phone.capture(photos: 2),
+        project: project,
+        date: day(ago),
+        language: 'bn',
+        note: 'আজ কলাম ঢালাই হয়েছে।',
+      );
       await phone.until(() => phone.store.changes().isEmpty && phone.log(id).status == 'review');
       return id;
     }

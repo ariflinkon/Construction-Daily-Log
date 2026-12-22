@@ -10,15 +10,25 @@ import 'package:sitelog/src/report.dart';
 import 'harness.dart';
 
 void main() {
-  void check(String name, Future<void> Function(App app) body, {void Function(FakeServer server, Store? store)? prepare, Size size = const Size(400, 1600), bool signedIn = true}) =>
-      testWidgets(name, (tester) => onSampleDay(() async {
-        final app = await App.open(tester, locale: 'en', size: size, prepare: prepare, signedIn: signedIn);
-        await body(app);
-        await app.close();
-      }));
+  void check(
+    String name,
+    Future<void> Function(App app) body, {
+    void Function(FakeServer server, Store? store)? prepare,
+    Size size = const Size(400, 1600),
+    bool signedIn = true,
+  }) => testWidgets(
+    name,
+    (tester) => onSampleDay(() async {
+      final app = await App.open(tester, locale: 'en', size: size, prepare: prepare, signedIn: signedIn);
+      await body(app);
+      await app.close();
+    }),
+  );
 
   Future<void> show(App app, Widget page) async {
-    Navigator.of(app.tester.element(find.byType(Scaffold).last)).push<void>(MaterialPageRoute(builder: (_) => page)).ignore();
+    Navigator.of(app.tester.element(find.byType(Scaffold).last))
+        .push<void>(MaterialPageRoute(builder: (_) => page))
+        .ignore();
     await app.settle();
   }
 
@@ -51,7 +61,8 @@ void main() {
       await app.tap(app.t('capture.stop'));
       expect(app.store.media(app.store.captures().single['id'] as String).single.ms, 2 * 80 * 64);
 
-      final photo = File('${app.phone.root.path}/camera.jpg')..writeAsBytesSync(File('../core/test/picture.jpg').readAsBytesSync());
+      final photo = File('${app.phone.root.path}/camera.jpg')
+        ..writeAsBytesSync(File('../core/test/picture.jpg').readAsBytesSync());
       app.phone.pictures = [photo];
       await app.tap(app.t('capture.camera'));
       await app.tester.enterText(find.byType(TextField).last, 'Rods arrive tomorrow');
@@ -88,19 +99,23 @@ void main() {
       expect(shown(app, 'outbox.open', {'voices': 1, 'photos': 0}), findsOneWidget);
     });
 
-    check('asks before the AI reads anything, and sends nothing when the answer is no', (app) async {
-      await app.tap(app.t('today.new_log'));
-      await app.tester.enterText(find.byType(TextField).last, 'x');
-      await app.settle();
-      await app.tap(find.byType(FilledButton).last);
-      expect(find.text(app.t('consent.title')), findsOneWidget);
-      await app.tap(app.t('common.cancel'));
-      expect(app.store.changes(), isEmpty);
-      expect(app.store.captures(), hasLength(1));
-    }, prepare: (server, store) {
-      user(server)['ai_consent'] = false;
-      store!.setFact('me', jsonEncode(server.sample['me']));
-    });
+    check(
+      'asks before the AI reads anything, and sends nothing when the answer is no',
+      (app) async {
+        await app.tap(app.t('today.new_log'));
+        await app.tester.enterText(find.byType(TextField).last, 'x');
+        await app.settle();
+        await app.tap(find.byType(FilledButton).last);
+        expect(find.text(app.t('consent.title')), findsOneWidget);
+        await app.tap(app.t('common.cancel'));
+        expect(app.store.changes(), isEmpty);
+        expect(app.store.captures(), hasLength(1));
+      },
+      prepare: (server, store) {
+        user(server)['ai_consent'] = false;
+        store!.setFact('me', jsonEncode(server.sample['me']));
+      },
+    );
   });
 
   group('the log', () {
@@ -158,53 +173,97 @@ void main() {
 
   group('the plan and the version', () {
     for (final state in ['suspended', 'read_only']) {
-      check('$state: everything can be read, nothing new is written', (app) async {
-        expect(shown(app, 'access.$state'), findsOneWidget);
-        expect(find.text(app.t('today.new_log')), findsNothing);
-        expect(find.text(app.t('today.no_work')), findsNothing);
-        await show(app, LogScreen(app.review));
-        expect(find.text(app.t('common.edit')), findsNothing);
-        expect(find.text(app.t('log.approve')), findsNothing);
-        await show(app, ReportScreen(app.approved));
-        expect(find.text(app.t('report.send')), findsOneWidget);
-      }, prepare: (server, store) {
-        access(server)['state'] = state;
-        store!.setFact('me', jsonEncode(server.sample['me']));
-      });
+      check(
+        '$state: everything can be read, nothing new is written',
+        (app) async {
+          expect(shown(app, 'access.$state'), findsOneWidget);
+          expect(find.text(app.t('today.new_log')), findsNothing);
+          expect(find.text(app.t('today.no_work')), findsNothing);
+          await show(app, LogScreen(app.review));
+          expect(find.text(app.t('common.edit')), findsNothing);
+          expect(find.text(app.t('log.approve')), findsNothing);
+          await show(app, ReportScreen(app.approved));
+          expect(find.text(app.t('report.send')), findsOneWidget);
+        },
+        prepare: (server, store) {
+          access(server)['state'] = state;
+          store!.setFact('me', jsonEncode(server.sample['me']));
+        },
+      );
     }
 
-    check('says how much is used before it is all used', (app) async {
-      expect(shown(app, 'app.usage_warn', {'what': 'AI logs', 'used': 270, 'limit': 300, 'date': app.t.date(access(app.server)['resets_at'] as String)}), findsOneWidget);
-    }, prepare: (server, store) {
-      (access(server)['usage'] as Json)['ai_logs'] = {'used': 270, 'limit': 300, 'warn': true, 'full': false};
-      store!.setFact('me', jsonEncode(server.sample['me']));
-    });
+    check(
+      'says how much is used before it is all used',
+      (app) async {
+        expect(
+          shown(app, 'app.usage_warn', {
+            'what': 'AI logs',
+            'used': 270,
+            'limit': 300,
+            'date': app.t.date(access(app.server)['resets_at'] as String),
+          }),
+          findsOneWidget,
+        );
+      },
+      prepare: (server, store) {
+        (access(server)['usage'] as Json)['ai_logs'] = {'used': 270, 'limit': 300, 'warn': true, 'full': false};
+        store!.setFact('me', jsonEncode(server.sample['me']));
+      },
+    );
 
-    check('below the oldest allowed version nothing new starts, but what waits is still sent', (app) async {
-      expect(shown(app, 'app.update_required'), findsOneWidget);
-      expect(find.text(app.t('today.new_log')), findsNothing);
-      expect(app.server.asked, contains('POST /logs'));
-      await app.tap(app.t('app.update'));
-      // It came from the store, so the store updates it.
-      expect(app.phone.opened.single.scheme, 'market');
-    }, prepare: (server, store) {
-      server.answers['GET /app/release'] = (_) => {
-        'newest': {'version': '2.0.0', 'build': 9, 'url': 'https://geckox.net/x.apk', 'notes_bn': null, 'notes_en': null, 'sha256': null},
-        'update': 'required',
-      };
-      final project = store!.projects().last;
-      store.add('a', 'create', id: 'a', body: {'project_id': project.id, 'date': '2026-12-01', 'manual': true}, base: {'project': project.json});
-    });
+    check(
+      'below the oldest allowed version nothing new starts, but what waits is still sent',
+      (app) async {
+        expect(shown(app, 'app.update_required'), findsOneWidget);
+        expect(find.text(app.t('today.new_log')), findsNothing);
+        expect(app.server.asked, contains('POST /logs'));
+        await app.tap(app.t('app.update'));
+        // It came from the store, so the store updates it.
+        expect(app.phone.opened.single.scheme, 'market');
+      },
+      prepare: (server, store) {
+        server.answers['GET /app/release'] = (_) => {
+          'newest': {
+            'version': '2.0.0',
+            'build': 9,
+            'url': 'https://geckox.net/x.apk',
+            'notes_bn': null,
+            'notes_en': null,
+            'sha256': null,
+          },
+          'update': 'required',
+        };
+        final project = store!.projects().last;
+        store.add(
+          'a',
+          'create',
+          id: 'a',
+          body: {'project_id': project.id, 'date': '2026-12-01', 'manual': true},
+          base: {'project': project.json},
+        );
+      },
+    );
 
-    check('a file from geckox.net is updated from there', (app) async {
-      app.phone.app.fromStore = false;
-      await app.tap(app.t('app.update'));
-      expect(app.phone.opened.single, Uri.parse('https://geckox.net/x.apk'));
-      expect(find.text(app.t('today.new_log')), findsOneWidget);
-    }, prepare: (server, _) => server.answers['GET /app/release'] = (_) => {
-      'newest': {'version': '2.0.0', 'build': 9, 'url': 'https://geckox.net/x.apk', 'notes_bn': null, 'notes_en': null, 'sha256': null},
-      'update': 'available',
-    });
+    check(
+      'a file from geckox.net is updated from there',
+      (app) async {
+        app.phone.app.fromStore = false;
+        await app.tap(app.t('app.update'));
+        expect(app.phone.opened.single, Uri.parse('https://geckox.net/x.apk'));
+        expect(find.text(app.t('today.new_log')), findsOneWidget);
+      },
+      prepare: (server, _) => server.answers['GET /app/release'] = (_) => {
+        'newest': {
+          'version': '2.0.0',
+          'build': 9,
+          'url': 'https://geckox.net/x.apk',
+          'notes_bn': null,
+          'notes_en': null,
+          'sha256': null,
+        },
+        'update': 'available',
+      },
+    );
   });
 
   group('signing out and deleting', () {
@@ -266,7 +325,9 @@ void main() {
   test('every text exists in both languages', () {
     final keys = <String>{
       for (final file in Directory('lib').listSync(recursive: true).whereType<File>())
-        for (final found in RegExp(r"\bt\(\s*(?:[^'()]*\? )?'([a-z_]+\.[a-z_]+)'(?:\s*:\s*'([a-z_]+\.[a-z_]+)')?").allMatches(file.readAsStringSync())) ...[found[1]!, ?found[2]],
+        for (final found in RegExp(
+          r"\bt\(\s*(?:[^'()]*\? )?'([a-z_]+\.[a-z_]+)'(?:\s*:\s*'([a-z_]+\.[a-z_]+)')?",
+        ).allMatches(file.readAsStringSync())) ...[found[1]!, ?found[2]],
     };
     expect(keys.length, greaterThan(150));
     for (final locale in ['bn', 'en']) {
@@ -278,8 +339,15 @@ void main() {
   });
 
   test('the stores: no price and no way to buy in the app', () {
-    final words = RegExp(r'৳|BDT|\btaka\b|টাকা|/pricing|/plans|/checkout|\bbuy\b|\bupgrade\b|কিনুন|see_plan', caseSensitive: false);
-    for (final file in [...Directory('lib').listSync(recursive: true).whereType<File>(), File('../lang/bn.ts'), File('../lang/en.ts')]) {
+    final words = RegExp(
+      r'৳|BDT|\btaka\b|টাকা|/pricing|/plans|/checkout|\bbuy\b|\bupgrade\b|কিনুন|see_plan',
+      caseSensitive: false,
+    );
+    for (final file in [
+      ...Directory('lib').listSync(recursive: true).whereType<File>(),
+      File('../lang/bn.ts'),
+      File('../lang/en.ts'),
+    ]) {
       expect(words.allMatches(file.readAsStringSync()).map((one) => one[0]), isEmpty, reason: file.path);
     }
   });

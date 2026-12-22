@@ -25,7 +25,8 @@ class LogScreen extends StatelessWidget {
     final local = store.media(id);
     final server = store.serverLog(id) != null;
     final config = store.config;
-    final material = log.voiceNotes.isNotEmpty || log.photos.isNotEmpty || local.isNotEmpty || (log.captureNotes ?? '').isNotEmpty;
+    final material =
+        log.voiceNotes.isNotEmpty || log.photos.isNotEmpty || local.isNotEmpty || (log.captureNotes ?? '').isNotEmpty;
     final writes = site.writes;
     final open = const {'draft', 'review'}.contains(log.status);
     final editable = writes && log.status == 'review' && config != null;
@@ -37,7 +38,8 @@ class LogScreen extends StatelessWidget {
     final fresh = log.status == 'draft' && sendsMaterial;
 
     Future<void> process() async {
-      if (rows.isNotEmpty && !await ask(context, title: t('log.ai_again'), text: t('log.ai_again_text'), yes: t('log.ai_again'))) {
+      if (rows.isNotEmpty &&
+          !await ask(context, title: t('log.ai_again'), text: t('log.ai_again_text'), yes: t('log.ai_again'))) {
         return;
       }
       if (!(site.me?.user.aiConsent ?? false)) {
@@ -53,7 +55,9 @@ class LogScreen extends StatelessWidget {
     return Screen(
       title: t('log.title', {'number': numberOf(line)}),
       onRefresh: site.engine.run,
-      bottom: const {'review', 'pending_approval', 'approved'}.contains(log.status) ? _Bottom(log, unchecked: unchecked) : null,
+      bottom: const {'review', 'pending_approval', 'approved'}.contains(log.status)
+          ? _Bottom(log, unchecked: unchecked)
+          : null,
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: 16),
@@ -62,7 +66,10 @@ class LogScreen extends StatelessWidget {
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text([name, t.date(log.date), if (log.shift != 'full_day') t.label('shifts', log.shift)].join(', '), style: TextStyle(color: context.tones.soft)),
+              Text(
+                [name, t.date(log.date), if (log.shift != 'full_day') t.label('shifts', log.shift)].join(', '),
+                style: TextStyle(color: context.tones.soft),
+              ),
               Status(log.status),
             ],
           ),
@@ -71,7 +78,10 @@ class LogScreen extends StatelessWidget {
         if (waiting.isNotEmpty && waiting.every((change) => change.error == null))
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
-            child: Sheet(padding: const EdgeInsets.all(16), children: [_Sending(id, fresh: fresh)]),
+            child: Sheet(
+              padding: const EdgeInsets.all(16),
+              children: [_Sending(id, fresh: fresh)],
+            ),
           ),
         if (store.jsonFact('note:$id') case final Json note)
           Notice(
@@ -80,7 +90,8 @@ class LogScreen extends StatelessWidget {
             actions: [Press(t('common.close'), look: Look.quiet, onPressed: () => store.setFact('note:$id', null))],
           ),
         if (log.problem != null && log.status == 'review') Notice(t.label('problem', log.problem), tone: Tone.gap),
-        if (log.returnNote != null && log.status == 'review') Notice('${t('log.returned')} ${log.returnNote}', tone: Tone.gap),
+        if (log.returnNote != null && log.status == 'review')
+          Notice('${t('log.returned')} ${log.returnNote}', tone: Tone.gap),
         if (log.status == 'processing')
           _Working(log)
         else if (log.status == 'draft') ...[
@@ -88,17 +99,34 @@ class LogScreen extends StatelessWidget {
         ] else ...[
           Section(
             title: t('log.summary'),
-            action: editable ? Press(t('common.edit'), look: Look.quiet, icon: Icons.edit_outlined, onPressed: () => go(context, _DayForm(log))) : null,
+            action: editable
+                ? Press(
+                    t('common.edit'),
+                    look: Look.quiet,
+                    icon: Icons.edit_outlined,
+                    onPressed: () => go(context, _DayForm(log)),
+                  )
+                : null,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (log.logType == 'no_work') Notice('${t('log.no_work')}: ${t.label('no_work_reasons', log.noWorkReason)}'),
+                if (log.logType == 'no_work')
+                  Notice('${t('log.no_work')}: ${t.label('no_work_reasons', log.noWorkReason)}'),
                 if (summary != null)
-                  Sheet(padding: const EdgeInsets.all(16), children: [Text(summary, style: context.styles.bodyLarge!.copyWith(fontSize: 17))])
+                  Sheet(
+                    padding: const EdgeInsets.all(16),
+                    children: [Text(summary, style: context.styles.bodyLarge!.copyWith(fontSize: 17))],
+                  )
                 else if (log.logType == 'normal')
                   Text(t('log.no_summary'), style: TextStyle(color: context.tones.soft)),
                 Facts([
-                  (t('day.weather'), [t.label('weathers', log.weather), log.weatherNote ?? ''].where((text) => text.isNotEmpty).join(', ')),
+                  (
+                    t('day.weather'),
+                    [
+                      t.label('weathers', log.weather),
+                      log.weatherNote ?? '',
+                    ].where((text) => text.isNotEmpty).join(', '),
+                  ),
                   (t('day.hours_lost'), log.hoursLost == null ? null : t('day.hours', {'n': t.amount(log.hoursLost!)})),
                   (t('field.author'), log.author?.name),
                 ]),
@@ -121,7 +149,10 @@ class LogScreen extends StatelessWidget {
                             t('log.question_done'),
                             look: Look.quiet,
                             onPressed: () => site.work.patch(log, {
-                              'open_questions': [for (final one in log.openQuestions) if (one != question) one],
+                              'open_questions': [
+                                for (final one in log.openQuestions)
+                                  if (one != question) one,
+                              ],
                             }),
                           ),
                         ],
@@ -133,8 +164,17 @@ class LogScreen extends StatelessWidget {
           if (log.logType == 'normal' && config != null) _Rows(log, config, editable: editable),
         ],
         if (log.status != 'processing') ...[
-          if (log.photos.isNotEmpty) Section(title: t('capture.photos'), child: Photos(log, editable: writes && open)),
-          if (log.voiceNotes.isNotEmpty) Section(title: t('voice.title'), note: t('voice.note'), child: Voices(log, editable: writes && open)),
+          if (log.photos.isNotEmpty)
+            Section(
+              title: t('capture.photos'),
+              child: Photos(log, editable: writes && open),
+            ),
+          if (log.voiceNotes.isNotEmpty)
+            Section(
+              title: t('voice.title'),
+              note: t('voice.note'),
+              child: Voices(log, editable: writes && open),
+            ),
         ],
         if (local.isNotEmpty)
           Section(
@@ -143,13 +183,24 @@ class LogScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 12,
               children: [
-                if (local.any((one) => one.kind == 'photo')) LocalPhotos([for (final one in local) if (one.kind == 'photo') one], mayChange: false),
-                if (local.any((one) => one.kind == 'voice')) LocalVoices([for (final one in local) if (one.kind == 'voice') one], mayDelete: false),
+                if (local.any((one) => one.kind == 'photo'))
+                  LocalPhotos([
+                    for (final one in local)
+                      if (one.kind == 'photo') one,
+                  ], mayChange: false),
+                if (local.any((one) => one.kind == 'voice'))
+                  LocalVoices([
+                    for (final one in local)
+                      if (one.kind == 'voice') one,
+                  ], mayDelete: false),
               ],
             ),
           ),
         if ((log.captureNotes ?? '').isNotEmpty && log.status != 'processing')
-          Section(title: t('capture.note'), child: Sheet(padding: const EdgeInsets.all(16), children: [Text(log.captureNotes!)])),
+          Section(
+            title: t('capture.note'),
+            child: Sheet(padding: const EdgeInsets.all(16), children: [Text(log.captureNotes!)]),
+          ),
         if (writes && open && log.logType == 'normal' && !fresh)
           Section(
             title: t('log.more'),
@@ -157,7 +208,11 @@ class LogScreen extends StatelessWidget {
               spacing: 10,
               runSpacing: 10,
               children: [
-                Press(t('log.add_media'), icon: Icons.add_a_photo_outlined, onPressed: () => go(context, CaptureScreen(into: id))),
+                Press(
+                  t('log.add_media'),
+                  icon: Icons.add_a_photo_outlined,
+                  onPressed: () => go(context, CaptureScreen(into: id)),
+                ),
                 if (material)
                   Press(
                     t(log.processCount > 0 ? 'log.ai_again' : 'log.ai'),
@@ -165,7 +220,8 @@ class LogScreen extends StatelessWidget {
                     look: log.status == 'draft' ? Look.full : Look.plain,
                     onPressed: sendsMaterial ? null : process,
                   ),
-                if (log.status == 'draft' && server) Press(t('capture.by_hand'), icon: Icons.edit_outlined, onPressed: () => site.work.write(id)),
+                if (log.status == 'draft' && server)
+                  Press(t('capture.by_hand'), icon: Icons.edit_outlined, onPressed: () => site.work.write(id)),
               ],
             ),
           ),
@@ -177,7 +233,14 @@ class LogScreen extends StatelessWidget {
               look: Look.danger,
               icon: Icons.delete_outline,
               onPressed: () async {
-                if (await ask(context, title: t('log.delete_sure', {'number': numberOf(line)}), text: t('log.delete_text'), yes: t('common.yes_delete'), danger: true) && context.mounted) {
+                if (await ask(
+                      context,
+                      title: t('log.delete_sure', {'number': numberOf(line)}),
+                      text: t('log.delete_text'),
+                      yes: t('common.yes_delete'),
+                      danger: true,
+                    ) &&
+                    context.mounted) {
                   Navigator.pop(context);
                   site.work.delete(id);
                 }
@@ -190,7 +253,9 @@ class LogScreen extends StatelessWidget {
 }
 
 int _unchecked(Log log) =>
-    [for (final list in (log.json['items'] as Json).values) ...(list as List).cast<Json>()].where((row) => row['needs_check'] == true).length +
+    [for (final list in (log.json['items'] as Json).values) ...(list as List).cast<Json>()]
+        .where((row) => row['needs_check'] == true)
+        .length +
     log.photos.where((photo) => photo.needsCheck).length;
 
 class _Sending extends StatelessWidget {
@@ -246,7 +311,10 @@ class _Working extends StatelessWidget {
                         'done' => Icon(Icons.check_circle, color: tones.good),
                         'failed' => Icon(Icons.error, color: tones.stop),
                         'next' => Icon(Icons.circle_outlined, color: tones.edge),
-                        _ => const Padding(padding: EdgeInsets.all(2), child: CircularProgressIndicator(strokeWidth: 2.5)),
+                        _ => const Padding(
+                          padding: EdgeInsets.all(2),
+                          child: CircularProgressIndicator(strokeWidth: 2.5),
+                        ),
                       },
                     ),
                     Expanded(
@@ -257,7 +325,8 @@ class _Working extends StatelessWidget {
                     ),
                   ],
                 ),
-              if (progress?.waitingFor != null) Notice(t.label('working', 'wait_${progress!.waitingFor}'), tone: Tone.gap),
+              if (progress?.waitingFor != null)
+                Notice(t.label('working', 'wait_${progress!.waitingFor}'), tone: Tone.gap),
             ],
           ),
         ],
@@ -278,7 +347,10 @@ class _Rows extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t;
     List<Json> rows(String section) => ((log.json['items'] as Json)[section] as List).cast<Json>();
-    final empty = [for (final section in sections) if (rows(section).isEmpty) section];
+    final empty = [
+      for (final section in sections)
+        if (rows(section).isEmpty) section,
+    ];
     void add(String section) => go(context, RowForm(log.id, section));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -295,7 +367,9 @@ class _Rows extends StatelessWidget {
                       child: Press(t('log.add_row'), look: Look.quiet, icon: Icons.add, onPressed: () => add(section)),
                     )
                   : null,
-              child: Sheet(children: [for (final row in rows(section)) _Row(log, config, section, row, editable: editable)]),
+              child: Sheet(
+                children: [for (final row in rows(section)) _Row(log, config, section, row, editable: editable)],
+              ),
             ),
         if (empty.isNotEmpty)
           Section(
@@ -304,9 +378,15 @@ class _Rows extends StatelessWidget {
                 ? Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: [for (final section in empty) Press(t('sections.$section'), icon: Icons.add, onPressed: () => add(section))],
+                    children: [
+                      for (final section in empty)
+                        Press(t('sections.$section'), icon: Icons.add, onPressed: () => add(section)),
+                    ],
                   )
-                : Text([for (final section in empty) t('sections.$section')].join(', '), style: TextStyle(color: context.tones.soft)),
+                : Text(
+                    [for (final section in empty) t('sections.$section')].join(', '),
+                    style: TextStyle(color: context.tones.soft),
+                  ),
           ),
       ],
     );
@@ -349,15 +429,33 @@ class _Row extends StatelessWidget {
                         spacing: 8,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Text(t('log.check'), style: TextStyle(color: tones.gap, fontWeight: FontWeight.w500)),
-                          if (editable) Press(t('log.is_right'), look: Look.quiet, icon: Icons.check, onPressed: () => Site.read(context).work.checkRow(log, row)),
+                          Text(
+                            t('log.check'),
+                            style: TextStyle(color: tones.gap, fontWeight: FontWeight.w500),
+                          ),
+                          if (editable)
+                            Press(
+                              t('log.is_right'),
+                              look: Look.quiet,
+                              icon: Icons.check,
+                              onPressed: () => Site.read(context).work.checkRow(log, row),
+                            ),
                         ],
                       ),
                   ],
                 ),
               ),
               Hear(log, row['source'] as Json, title: title),
-              if (editable) Padding(padding: const EdgeInsets.all(12), child: Icon(Icons.edit_outlined, size: 20, color: tones.teal, semanticLabel: t('log.edit_row', {'what': title}))),
+              if (editable)
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Icon(
+                    Icons.edit_outlined,
+                    size: 20,
+                    color: tones.teal,
+                    semanticLabel: t('log.edit_row', {'what': title}),
+                  ),
+                ),
             ],
           ),
         ),
@@ -387,7 +485,13 @@ class RowForm extends StatelessWidget {
     final source = now?['source'] as Json?;
     void move(int by) {
       final ids = [for (final one in rows) one['id'] as String];
-      work.orderRows(log, section, [...ids]..removeAt(at)..insert(at + by, ids[at]));
+      work.orderRows(
+        log,
+        section,
+        [...ids]
+          ..removeAt(at)
+          ..insert(at + by, ids[at]),
+      );
     }
 
     return FormPage(
@@ -407,7 +511,13 @@ class RowForm extends StatelessWidget {
                           ? Text(t('log.from_photo'))
                           : Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [Text(t(source?['type'] == 'note' ? 'log.from_note' : 'log.from_voice'), style: context.styles.bodySmall), Text('“$spoken”')],
+                              children: [
+                                Text(
+                                  t(source?['type'] == 'note' ? 'log.from_note' : 'log.from_voice'),
+                                  style: context.styles.bodySmall,
+                                ),
+                                Text('“$spoken”'),
+                              ],
                             ),
                     ),
                     Hear(log, source!, title: spoken ?? ''),
@@ -420,14 +530,29 @@ class RowForm extends StatelessWidget {
           : (context, close) => Wrap(
               spacing: 8,
               children: [
-                Press(t('log.up'), look: Look.quiet, icon: Icons.arrow_upward, onPressed: at > 0 ? () => move(-1) : null),
-                Press(t('log.down'), look: Look.quiet, icon: Icons.arrow_downward, onPressed: at < rows.length - 1 ? () => move(1) : null),
+                Press(
+                  t('log.up'),
+                  look: Look.quiet,
+                  icon: Icons.arrow_upward,
+                  onPressed: at > 0 ? () => move(-1) : null,
+                ),
+                Press(
+                  t('log.down'),
+                  look: Look.quiet,
+                  icon: Icons.arrow_downward,
+                  onPressed: at < rows.length - 1 ? () => move(1) : null,
+                ),
                 Press(
                   t('log.delete_row'),
                   look: Look.danger,
                   icon: Icons.delete_outline,
                   onPressed: () async {
-                    if (await ask(context, title: t('log.delete_row_sure'), yes: t('common.yes_delete'), danger: true)) {
+                    if (await ask(
+                      context,
+                      title: t('log.delete_row_sure'),
+                      yes: t('common.yes_delete'),
+                      danger: true,
+                    )) {
                       close();
                       work.deleteRow(log, row!);
                     }
@@ -457,11 +582,23 @@ class _DayForm extends StatelessWidget {
       values: log.json,
       fields: [
         Field('summary_${log.language}', t('log.summary'), kind: Kind.area, optional: true, max: 3000),
-        if (log.json['summary_$other'] != null) Field('summary_$other', t('day.summary_$other'), kind: Kind.area, optional: true, max: 3000),
-        Field('weather', t('day.weather'), kind: Kind.choice, optional: true, options: choices(t, 'weathers', config.weather)),
+        if (log.json['summary_$other'] != null)
+          Field('summary_$other', t('day.summary_$other'), kind: Kind.area, optional: true, max: 3000),
+        Field(
+          'weather',
+          t('day.weather'),
+          kind: Kind.choice,
+          optional: true,
+          options: choices(t, 'weathers', config.weather),
+        ),
         Field('weather_note', t('day.weather_note'), optional: true, max: 300),
         Field('hours_lost', t('day.hours_lost_n'), kind: Kind.number, optional: true),
-        Field('log_type', t('day.type'), kind: Kind.choice, options: [('normal', t('day.worked')), ('no_work', t('log.no_work'))]),
+        Field(
+          'log_type',
+          t('day.type'),
+          kind: Kind.choice,
+          options: [('normal', t('day.worked')), ('no_work', t('log.no_work'))],
+        ),
         Field(
           'no_work_reason',
           t('no_work.reason'),
@@ -492,7 +629,12 @@ class _Bottom extends StatelessWidget {
     final site = Site.of(context), t = context.t, work = site.work;
     final server = site.store.serverLog(log.id) != null;
     // A decision about something that is not on the server yet would be about something else than what is seen.
-    final waits = site.store.changes(log.id).any((change) => change.error != null || const {'upload', 'process', 'delete'}.contains(change.kind) || change.isDecision);
+    final waits = site.store
+        .changes(log.id)
+        .any(
+          (change) =>
+              change.error != null || const {'upload', 'process', 'delete'}.contains(change.kind) || change.isDecision,
+        );
     final String text;
     final List<Widget> buttons;
     final report = Press(
@@ -502,7 +644,9 @@ class _Bottom extends StatelessWidget {
       onPressed: server ? () => go(context, ReportScreen(log.id)) : null,
     );
     if (log.status == 'approved') {
-      text = log.approvedBy == null || log.approvedAt == null ? '' : t('log.approved_by', {'name': log.approvedBy!.name, 'time': t.time(log.approvedAt!)});
+      text = log.approvedBy == null || log.approvedAt == null
+          ? ''
+          : t('log.approved_by', {'name': log.approvedBy!.name, 'time': t.time(log.approvedAt!)});
       buttons = [
         if (site.approves)
           Press(
@@ -510,7 +654,12 @@ class _Bottom extends StatelessWidget {
             onPressed: waits
                 ? null
                 : () async {
-                    if (await ask(context, title: t('log.reopen_title'), text: t('log.reopen_text', {'n': log.revision + 1}), yes: t('log.reopen'))) {
+                    if (await ask(
+                      context,
+                      title: t('log.reopen_title'),
+                      text: t('log.reopen_text', {'n': log.revision + 1}),
+                      yes: t('log.reopen'),
+                    )) {
                       work.reopen(log);
                     }
                   },
@@ -551,7 +700,12 @@ class _Bottom extends StatelessWidget {
                 ? null
                 : () async {
                     final question = unchecked > 0 ? 'log.approve_unchecked' : 'log.approve_text';
-                    if (await ask(context, title: t('log.approve_title'), text: t(question, {'n': unchecked}), yes: t('log.approve'))) {
+                    if (await ask(
+                      context,
+                      title: t('log.approve_title'),
+                      text: t(question, {'n': unchecked}),
+                      yes: t('log.approve'),
+                    )) {
                       work.approve(log);
                     }
                   },
@@ -565,7 +719,11 @@ class _Bottom extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
       children: [
-        if (text.isNotEmpty) Text(text, style: TextStyle(color: unchecked > 0 && log.status != 'approved' ? context.tones.gap : context.tones.soft)),
+        if (text.isNotEmpty)
+          Text(
+            text,
+            style: TextStyle(color: unchecked > 0 && log.status != 'approved' ? context.tones.gap : context.tones.soft),
+          ),
         Wrap(alignment: WrapAlignment.end, spacing: 10, runSpacing: 10, children: buttons),
       ],
     );

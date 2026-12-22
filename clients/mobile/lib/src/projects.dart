@@ -14,7 +14,14 @@ class ProjectsScreen extends StatelessWidget {
       title: t('nav.projects'),
       onRefresh: site.engine.run,
       children: [
-        if (used?.limit != null) Padding(padding: const EdgeInsets.only(bottom: 14), child: Text(t('projects.used', {'used': used!.used, 'limit': used.limit!}), style: TextStyle(color: context.tones.soft))),
+        if (used?.limit != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Text(
+              t('projects.used', {'used': used!.used, 'limit': used.limit!}),
+              style: TextStyle(color: context.tones.soft),
+            ),
+          ),
         if (writes)
           Padding(
             padding: const EdgeInsets.only(bottom: 20),
@@ -29,7 +36,9 @@ class ProjectsScreen extends StatelessWidget {
                 ListTile(
                   title: Text(t.project(project.nameBn, project.nameEn)),
                   subtitle: Text([project.code, ?project.location].join(', ')),
-                  trailing: project.status == 'active' ? (writes ? const Icon(Icons.chevron_right) : null) : Tag(t('projects.archived')),
+                  trailing: project.status == 'active'
+                      ? (writes ? const Icon(Icons.chevron_right) : null)
+                      : Tag(t('projects.archived')),
                   onTap: writes ? () => go(context, ProjectForm(project: project.id)) : null,
                 ),
             ],
@@ -70,7 +79,14 @@ class _ProjectFormState extends State<ProjectForm> {
         Field('location', t('projects.location'), optional: true, max: 400),
         Field('starts_on', t('projects.starts'), kind: Kind.date, optional: true),
         Field('ends_on', t('projects.ends'), kind: Kind.date, optional: true),
-        Field('glossary_terms', t('projects.words'), kind: Kind.area, optional: true, max: 5000, hint: t('projects.words_hint')),
+        Field(
+          'glossary_terms',
+          t('projects.words'),
+          kind: Kind.area,
+          optional: true,
+          max: 5000,
+          hint: t('projects.words_hint'),
+        ),
       ],
       below: project == null
           ? null
@@ -78,11 +94,19 @@ class _ProjectFormState extends State<ProjectForm> {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 6,
               children: [
-                Text(t(active ? 'projects.archive_note' : 'projects.reopen_note'), style: TextStyle(color: context.tones.soft)),
+                Text(
+                  t(active ? 'projects.archive_note' : 'projects.reopen_note'),
+                  style: TextStyle(color: context.tones.soft),
+                ),
                 Doing(
                   label: t(active ? 'projects.archive' : 'projects.reopen'),
                   work: () async {
-                    store.putProject((await site.client.updateProject(project.id, {'status': active ? 'archived' : 'active', 'lock_version': project.lockVersion})).json);
+                    store.putProject(
+                      (await site.client.updateProject(project.id, {
+                        'status': active ? 'archived' : 'active',
+                        'lock_version': project.lockVersion,
+                      })).json,
+                    );
                     close();
                   },
                 ),

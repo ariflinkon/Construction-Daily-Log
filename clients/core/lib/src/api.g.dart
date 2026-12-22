@@ -4,161 +4,317 @@ part of 'client.dart';
 
 /// Every address of the API. A refusal is thrown as [ApiError].
 mixin Api {
-  Future<T> call<T>(String method, String path, T Function(Object? data) read, {Json? body, Map<String, Object?> query, String? key, bool open, bool signed});
+  Future<T> call<T>(
+    String method,
+    String path,
+    T Function(Object? data) read, {
+    Json? body,
+    Map<String, Object?> query,
+    String? key,
+    bool open,
+    bool signed,
+  });
   Future<Uint8List> file(String path, {Map<String, Object?> query});
   Future<Upload> part(String path, Uint8List bytes);
+
   /// Lists and limits every app shares
   Future<AppConfig> appConfig() => call('GET', '/app/config', (data) => AppConfig(data as Json), open: true);
+
   /// Is there a newer app, and must it be installed
-  Future<AppRelease> appRelease({required String platform, required int build}) => call('GET', '/app/release', (data) => AppRelease(data as Json), query: {'platform': platform, 'build': build}, open: true);
+  Future<AppRelease> appRelease({required String platform, required int build}) => call(
+    'GET',
+    '/app/release',
+    (data) => AppRelease(data as Json),
+    query: {'platform': platform, 'build': build},
+    open: true,
+  );
+
   /// Change the code of the system browser into tokens. The request is signed with the device key.
-  Future<Tokens> createTokens(Json body) => call('POST', '/auth/token', (data) => Tokens(data as Json), body: body, open: true, signed: true);
+  Future<Tokens> createTokens(Json body) =>
+      call('POST', '/auth/token', (data) => Tokens(data as Json), body: body, open: true, signed: true);
+
   /// New tokens. The request is signed with the device key.
-  Future<Tokens> refreshTokens(Json body) => call('POST', '/auth/refresh', (data) => Tokens(data as Json), body: body, open: true, signed: true);
+  Future<Tokens> refreshTokens(Json body) =>
+      call('POST', '/auth/refresh', (data) => Tokens(data as Json), body: body, open: true, signed: true);
+
   /// End this app session
   Future<void> signOut() => call('POST', '/auth/logout', (data) => null);
+
   /// Who is signed in, in which company, and what the plan allows
   Future<Me> me() => call('GET', '/me', (data) => Me(data as Json));
+
   /// Language, digits and consent to use AI
   Future<User> updateMe(Json body) => call('PATCH', '/me', (data) => User(data as Json), body: body);
+
   /// Delete the account after 30 days, with the company when it belongs to this person.
   Future<User> requestAccountDeletion() => call('POST', '/me/deletion', (data) => User(data as Json));
+
   /// Keep the account, and the company.
   Future<User> cancelAccountDeletion() => call('DELETE', '/me/deletion', (data) => User(data as Json));
+
   /// Newest first
-  Future<Notifications> notifications({String? cursor}) => call('GET', '/notifications', (data) => Notifications(data as Json), query: {'cursor': cursor});
+  Future<Notifications> notifications({String? cursor}) =>
+      call('GET', '/notifications', (data) => Notifications(data as Json), query: {'cursor': cursor});
+
   /// Mark all as read
   Future<void> readAllNotifications() => call('POST', '/notifications/read', (data) => null);
+
   /// Mark one as read
-  Future<Notification> readNotification(String notification) => call('POST', '/notifications/$notification/read', (data) => Notification(data as Json));
+  Future<Notification> readNotification(String notification) =>
+      call('POST', '/notifications/$notification/read', (data) => Notification(data as Json));
+
   /// What changed since the cursor. Without one, a full copy. After BAD_CURSOR start again without one.
-  Future<Changes> sync({String? cursor}) => call('GET', '/sync', (data) => Changes(data as Json), query: {'cursor': cursor});
+  Future<Changes> sync({String? cursor}) =>
+      call('GET', '/sync', (data) => Changes(data as Json), query: {'cursor': cursor});
+
   /// Company and report design
   Future<Company> company() => call('GET', '/company', (data) => Company(data as Json));
+
   /// Change company details and report design
   Future<Company> updateCompany(Json body) => call('PATCH', '/company', (data) => Company(data as Json), body: body);
+
   /// People, and open invitations for the owner
   Future<Team> members() => call('GET', '/company/members', (data) => Team(data as Json));
+
   /// Change a role
-  Future<Member> updateMember(String member, Json body) => call('PATCH', '/company/members/$member', (data) => Member(data as Json), body: body);
+  Future<Member> updateMember(String member, Json body) =>
+      call('PATCH', '/company/members/$member', (data) => Member(data as Json), body: body);
+
   /// Remove a person
   Future<void> removeMember(String member) => call('DELETE', '/company/members/$member', (data) => null);
+
   /// Make an invitation link
-  Future<InvitationWithLink> invite(Json body, {required String key}) => call('POST', '/company/invitations', (data) => InvitationWithLink(data as Json), body: body, key: key);
+  Future<InvitationWithLink> invite(Json body, {required String key}) =>
+      call('POST', '/company/invitations', (data) => InvitationWithLink(data as Json), body: body, key: key);
+
   /// Cancel an invitation
-  Future<void> cancelInvitation(String invitation) => call('DELETE', '/company/invitations/$invitation', (data) => null);
+  Future<void> cancelInvitation(String invitation) =>
+      call('DELETE', '/company/invitations/$invitation', (data) => null);
+
   /// Phones and computers with the app
   Future<Devices> devices() => call('GET', '/company/devices', (data) => Devices(data as Json));
+
   /// Sign a device out and free its place
   Future<void> releaseDevice(String device) => call('DELETE', '/company/devices/$device', (data) => null);
+
   /// Logo, seal or signature. image is logo, seal, signature-prepared, signature-checked or signature-approved.
   Future<Uint8List> companyImage(String image) => file('/company/images/$image');
+
   /// Remove a logo, seal or signature
-  Future<Company> removeCompanyImage(String image) => call('DELETE', '/company/images/$image', (data) => Company(data as Json));
+  Future<Company> removeCompanyImage(String image) =>
+      call('DELETE', '/company/images/$image', (data) => Company(data as Json));
+
   /// Let GeckoX support read the logs for some hours. 0 ends it.
-  Future<Company> allowSupport(Json body) => call('POST', '/company/support', (data) => Company(data as Json), body: body);
+  Future<Company> allowSupport(Json body) =>
+      call('POST', '/company/support', (data) => Company(data as Json), body: body);
+
   /// Delete the company after 30 days. confirm is its exact name.
-  Future<Company> requestDeletion(Json body) => call('POST', '/company/deletion', (data) => Company(data as Json), body: body);
+  Future<Company> requestDeletion(Json body) =>
+      call('POST', '/company/deletion', (data) => Company(data as Json), body: body);
+
   /// Keep the company
   Future<Company> cancelDeletion() => call('DELETE', '/company/deletion', (data) => Company(data as Json));
+
   /// The last ten exports
   Future<Exports> exports() => call('GET', '/exports', (data) => Exports(data as Json));
+
   /// Everything of the company as ZIP files
-  Future<Export> createExport({required String key}) => call('POST', '/exports', (data) => Export(data as Json), key: key);
+  Future<Export> createExport({required String key}) =>
+      call('POST', '/exports', (data) => Export(data as Json), key: key);
+
   /// One ZIP file, counted from 1
   Future<Uint8List> exportFile(String export, int number) => file('/exports/$export/files/$number');
+
   /// Projects the person may see
-  Future<Projects> projects({String? status, String? cursor}) => call('GET', '/projects', (data) => Projects(data as Json), query: {'status': status, 'cursor': cursor});
+  Future<Projects> projects({String? status, String? cursor}) =>
+      call('GET', '/projects', (data) => Projects(data as Json), query: {'status': status, 'cursor': cursor});
+
   /// Open a project
-  Future<Project> createProject(Json body, {required String key}) => call('POST', '/projects', (data) => Project(data as Json), body: body, key: key);
+  Future<Project> createProject(Json body, {required String key}) =>
+      call('POST', '/projects', (data) => Project(data as Json), body: body, key: key);
+
   /// One project
   Future<Project> project(String project) => call('GET', '/projects/$project', (data) => Project(data as Json));
+
   /// Change or close a project
-  Future<Project> updateProject(String project, Json body) => call('PATCH', '/projects/$project', (data) => Project(data as Json), body: body);
+  Future<Project> updateProject(String project, Json body) =>
+      call('PATCH', '/projects/$project', (data) => Project(data as Json), body: body);
+
   /// Who works in the project
-  Future<Project> setProjectMembers(String project, Json body) => call('PUT', '/projects/$project/members', (data) => Project(data as Json), body: body);
+  Future<Project> setProjectMembers(String project, Json body) =>
+      call('PUT', '/projects/$project/members', (data) => Project(data as Json), body: body);
+
   /// Rows of the last log that a new day could start with
-  Future<CarryForward?> carryForward(String project, {required String date}) => call('GET', '/projects/$project/carry-forward', (data) => data == null ? null : CarryForward(data as Json), query: {'date': date});
+  Future<CarryForward?> carryForward(String project, {required String date}) => call(
+    'GET',
+    '/projects/$project/carry-forward',
+    (data) => data == null ? null : CarryForward(data as Json),
+    query: {'date': date},
+  );
+
   /// Materials received and used in approved logs
-  Future<Ledger> materialsLedger(String project, {String? from, String? to}) => call('GET', '/projects/$project/materials-ledger', (data) => Ledger(data as Json), query: {'from': from, 'to': to});
+  Future<Ledger> materialsLedger(String project, {String? from, String? to}) => call(
+    'GET',
+    '/projects/$project/materials-ledger',
+    (data) => Ledger(data as Json),
+    query: {'from': from, 'to': to},
+  );
+
   /// A weekly report of at most 7 days or a monthly one of at most 31
-  Future<Report> createSummaryReport(String project, Json body, {required String key}) => call('POST', '/projects/$project/summary-reports', (data) => Report(data as Json), body: body, key: key);
+  Future<Report> createSummaryReport(String project, Json body, {required String key}) =>
+      call('POST', '/projects/$project/summary-reports', (data) => Report(data as Json), body: body, key: key);
+
   /// Newest day first
-  Future<Logs> logs({String? projectId, String? from, String? to, String? authorId, String? status, String? cursor}) => call('GET', '/logs', (data) => Logs(data as Json), query: {'project_id': projectId, 'from': from, 'to': to, 'author_id': authorId, 'status': status, 'cursor': cursor});
+  Future<Logs> logs({String? projectId, String? from, String? to, String? authorId, String? status, String? cursor}) =>
+      call(
+        'GET',
+        '/logs',
+        (data) => Logs(data as Json),
+        query: {
+          'project_id': projectId,
+          'from': from,
+          'to': to,
+          'author_id': authorId,
+          'status': status,
+          'cursor': cursor,
+        },
+      );
+
   /// Start the log of a day
-  Future<Log> createLog(Json body, {required String key}) => call('POST', '/logs', (data) => Log(data as Json), body: body, key: key);
+  Future<Log> createLog(Json body, {required String key}) =>
+      call('POST', '/logs', (data) => Log(data as Json), body: body, key: key);
+
   /// The whole log
   Future<Log> log(String log) => call('GET', '/logs/$log', (data) => Log(data as Json));
+
   /// Change the day, the summary, the weather or the notes
   Future<Log> updateLog(String log, Json body) => call('PATCH', '/logs/$log', (data) => Log(data as Json), body: body);
+
   /// Delete a log that was never approved
   Future<void> deleteLog(String log) => call('DELETE', '/logs/$log', (data) => null);
+
   /// Let the AI write the draft
   Future<Log> processLog(String log) => call('POST', '/logs/$log/process', (data) => Log(data as Json));
+
   /// Open the log for writing by hand, without the AI
   Future<Log> writeLog(String log) => call('POST', '/logs/$log/write', (data) => Log(data as Json));
+
   /// Send for approval
-  Future<Log> submitLog(String log, Json body) => call('POST', '/logs/$log/submit', (data) => Log(data as Json), body: body);
+  Future<Log> submitLog(String log, Json body) =>
+      call('POST', '/logs/$log/submit', (data) => Log(data as Json), body: body);
+
   /// Approve, which freezes a revision
-  Future<Log> approveLog(String log, Json body) => call('POST', '/logs/$log/approve', (data) => Log(data as Json), body: body);
+  Future<Log> approveLog(String log, Json body) =>
+      call('POST', '/logs/$log/approve', (data) => Log(data as Json), body: body);
+
   /// Open an approved log again
-  Future<Log> reopenLog(String log, Json body) => call('POST', '/logs/$log/reopen', (data) => Log(data as Json), body: body);
+  Future<Log> reopenLog(String log, Json body) =>
+      call('POST', '/logs/$log/reopen', (data) => Log(data as Json), body: body);
+
   /// Send back to the author with a note
-  Future<Log> returnLog(String log, Json body) => call('POST', '/logs/$log/return', (data) => Log(data as Json), body: body);
+  Future<Log> returnLog(String log, Json body) =>
+      call('POST', '/logs/$log/return', (data) => Log(data as Json), body: body);
+
   /// Add a row. data has the fields of its section in /app/config.
-  Future<Log> createItem(String log, Json body, {required String key}) => call('POST', '/logs/$log/items', (data) => Log(data as Json), body: body, key: key);
+  Future<Log> createItem(String log, Json body, {required String key}) =>
+      call('POST', '/logs/$log/items', (data) => Log(data as Json), body: body, key: key);
+
   /// Order of the rows of a section
-  Future<Log> orderItems(String log, Json body) => call('PUT', '/logs/$log/items/order', (data) => Log(data as Json), body: body);
+  Future<Log> orderItems(String log, Json body) =>
+      call('PUT', '/logs/$log/items/order', (data) => Log(data as Json), body: body);
+
   /// Change a row or confirm it
-  Future<Log> updateItem(String item, Json body) => call('PATCH', '/items/$item', (data) => Log(data as Json), body: body);
+  Future<Log> updateItem(String item, Json body) =>
+      call('PATCH', '/items/$item', (data) => Log(data as Json), body: body);
+
   /// Delete a row
   Future<Log> deleteItem(String item) => call('DELETE', '/items/$item', (data) => Log(data as Json));
+
   /// Order of photos or recordings
-  Future<Log> orderMedia(String log, Json body) => call('PUT', '/logs/$log/media/order', (data) => Log(data as Json), body: body);
+  Future<Log> orderMedia(String log, Json body) =>
+      call('PUT', '/logs/$log/media/order', (data) => Log(data as Json), body: body);
+
   /// A short message to send by hand
-  Future<WhatsappSummary> whatsappSummary(String log, {required String lang, String? link}) => call('GET', '/logs/$log/whatsapp-summary', (data) => WhatsappSummary(data as Json), query: {'lang': lang, 'link': link});
+  Future<WhatsappSummary> whatsappSummary(String log, {required String lang, String? link}) => call(
+    'GET',
+    '/logs/$log/whatsapp-summary',
+    (data) => WhatsappSummary(data as Json),
+    query: {'lang': lang, 'link': link},
+  );
+
   /// PDF reports of the log
   Future<LogReports> logReports(String log) => call('GET', '/logs/$log/reports', (data) => LogReports(data as Json));
+
   /// A PDF. Without an approved revision it carries a DRAFT mark.
-  Future<Report> createReport(String log, Json body, {required String key}) => call('POST', '/logs/$log/reports', (data) => Report(data as Json), body: body, key: key);
+  Future<Report> createReport(String log, Json body, {required String key}) =>
+      call('POST', '/logs/$log/reports', (data) => Report(data as Json), body: body, key: key);
+
   /// Start sending a recording or a photo. The same file for the same log gives the same upload.
-  Future<Upload> createUpload(Json body, {required String key}) => call('POST', '/uploads', (data) => Upload(data as Json), body: body, key: key);
+  Future<Upload> createUpload(Json body, {required String key}) =>
+      call('POST', '/uploads', (data) => Upload(data as Json), body: body, key: key);
+
   /// Which parts have arrived
   Future<Upload> upload(String upload) => call('GET', '/uploads/$upload', (data) => Upload(data as Json));
+
   /// The bytes of one part, counted from 1
-  Future<Upload> uploadPart(String upload, int number, Uint8List bytes) => part('/uploads/$upload/parts/$number', bytes);
+  Future<Upload> uploadPart(String upload, int number, Uint8List bytes) =>
+      part('/uploads/$upload/parts/$number', bytes);
+
   /// Put the parts together
-  Future<UploadedMedia> completeUpload(String upload) => call('POST', '/uploads/$upload/complete', (data) => UploadedMedia(data as Json));
+  Future<UploadedMedia> completeUpload(String upload) =>
+      call('POST', '/uploads/$upload/complete', (data) => UploadedMedia(data as Json));
+
   /// The file itself
   Future<Uint8List> voiceFile(String voice) => file('/voice-notes/$voice/file');
+
   /// A short address for a player
   Future<FileLink> voiceLink(String voice) => call('GET', '/voice-notes/$voice/link', (data) => FileLink(data as Json));
+
   /// The file itself
   Future<Uint8List> photoFile(String photo, {String? size}) => file('/photos/$photo/file', query: {'size': size});
+
   /// A short address for a player
-  Future<FileLink> photoLink(String photo, {String? size}) => call('GET', '/photos/$photo/link', (data) => FileLink(data as Json), query: {'size': size});
+  Future<FileLink> photoLink(String photo, {String? size}) =>
+      call('GET', '/photos/$photo/link', (data) => FileLink(data as Json), query: {'size': size});
+
   /// Correct what was heard
-  Future<Log> updateVoice(String voice, Json body) => call('PATCH', '/voice-notes/$voice', (data) => Log(data as Json), body: body);
+  Future<Log> updateVoice(String voice, Json body) =>
+      call('PATCH', '/voice-notes/$voice', (data) => Log(data as Json), body: body);
+
   /// Delete a recording
   Future<Log> deleteVoice(String voice) => call('DELETE', '/voice-notes/$voice', (data) => Log(data as Json));
+
   /// Caption, kind and place in the report
-  Future<Log> updatePhoto(String photo, Json body) => call('PATCH', '/photos/$photo', (data) => Log(data as Json), body: body);
+  Future<Log> updatePhoto(String photo, Json body) =>
+      call('PATCH', '/photos/$photo', (data) => Log(data as Json), body: body);
+
   /// Delete a photo
   Future<Log> deletePhoto(String photo) => call('DELETE', '/photos/$photo', (data) => Log(data as Json));
+
   /// State of a report
   Future<Report> report(String report) => call('GET', '/reports/$report', (data) => Report(data as Json));
+
   /// The PDF
-  Future<Uint8List> reportFile(String report, {int? download}) => file('/reports/$report/file', query: {'download': download});
+  Future<Uint8List> reportFile(String report, {int? download}) =>
+      file('/reports/$report/file', query: {'download': download});
+
   /// A short address for sharing the file
   Future<FileLink> reportLink(String report) => call('GET', '/reports/$report/link', (data) => FileLink(data as Json));
+
   /// Declare a report no longer valid. Its links stop.
   Future<Report> revokeReport(String report) => call('POST', '/reports/$report/revoke', (data) => Report(data as Json));
+
   /// Links for clients
-  Future<ShareLinks> shareLinks(String report) => call('GET', '/reports/$report/share-links', (data) => ShareLinks(data as Json));
+  Future<ShareLinks> shareLinks(String report) =>
+      call('GET', '/reports/$report/share-links', (data) => ShareLinks(data as Json));
+
   /// A link for a client
-  Future<ShareLinkWithUrl> createShareLink(String report, Json body, {required String key}) => call('POST', '/reports/$report/share-links', (data) => ShareLinkWithUrl(data as Json), body: body, key: key);
+  Future<ShareLinkWithUrl> createShareLink(String report, Json body, {required String key}) =>
+      call('POST', '/reports/$report/share-links', (data) => ShareLinkWithUrl(data as Json), body: body, key: key);
+
   /// End a link
-  Future<ShareLink> revokeShareLink(String share) => call('DELETE', '/share-links/$share', (data) => ShareLink(data as Json));
+  Future<ShareLink> revokeShareLink(String share) =>
+      call('DELETE', '/share-links/$share', (data) => ShareLink(data as Json));
 }
 
 extension type const WorkDone(Json json) {
@@ -536,7 +692,9 @@ extension type const Ledger(Json json) {
   String get to => json['to'] as String;
   int get logs => (json['logs'] as num).toInt();
   int get notApproved => (json['not_approved'] as num).toInt();
-  List<LedgerMaterialsItem> get materials => [for (final one in json['materials'] as List) LedgerMaterialsItem(one as Json)];
+  List<LedgerMaterialsItem> get materials => [
+    for (final one in json['materials'] as List) LedgerMaterialsItem(one as Json),
+  ];
 }
 
 extension type const LogLine(Json json) {
@@ -593,7 +751,9 @@ extension type const VoiceNote(Json json) {
   bool get hasAudio => json['has_audio'] as bool;
   String? get language => json['language'] as String?;
   String? get transcript => json['transcript'] as String?;
-  List<VoiceNoteSegmentsItem> get segments => [for (final one in json['segments'] as List) VoiceNoteSegmentsItem(one as Json)];
+  List<VoiceNoteSegmentsItem> get segments => [
+    for (final one in json['segments'] as List) VoiceNoteSegmentsItem(one as Json),
+  ];
   bool get transcriptEdited => json['transcript_edited'] as bool;
   String? get recordedAt => json['recorded_at'] as String?;
   int get lockVersion => (json['lock_version'] as num).toInt();
@@ -713,7 +873,9 @@ extension type const ShareLink(Json json) {
   bool get works => json['works'] as bool;
   int get views => (json['views'] as num).toInt();
   String get createdAt => json['created_at'] as String;
-  List<ShareLinkAcknowledgementsItem> get acknowledgements => [for (final one in json['acknowledgements'] as List) ShareLinkAcknowledgementsItem(one as Json)];
+  List<ShareLinkAcknowledgementsItem> get acknowledgements => [
+    for (final one in json['acknowledgements'] as List) ShareLinkAcknowledgementsItem(one as Json),
+  ];
 }
 
 extension type const ShareLinkWithUrlAcknowledgementsItem(Json json) {
@@ -732,7 +894,9 @@ extension type const ShareLinkWithUrl(Json json) {
   bool get works => json['works'] as bool;
   int get views => (json['views'] as num).toInt();
   String get createdAt => json['created_at'] as String;
-  List<ShareLinkWithUrlAcknowledgementsItem> get acknowledgements => [for (final one in json['acknowledgements'] as List) ShareLinkWithUrlAcknowledgementsItem(one as Json)];
+  List<ShareLinkWithUrlAcknowledgementsItem> get acknowledgements => [
+    for (final one in json['acknowledgements'] as List) ShareLinkWithUrlAcknowledgementsItem(one as Json),
+  ];
   String get url => json['url'] as String;
 }
 
@@ -779,7 +943,8 @@ extension type const FieldRule(Json json) {
   String get type => json['type'] as String;
   bool get required => json['required'] as bool;
   int? get max => (json['max'] as num?)?.toInt();
-  List<String>? get options => json['options'] == null ? null : [for (final one in json['options'] as List) one as String];
+  List<String>? get options =>
+      json['options'] == null ? null : [for (final one in json['options'] as List) one as String];
 }
 
 extension type const AppReleaseNewest(Json json) {

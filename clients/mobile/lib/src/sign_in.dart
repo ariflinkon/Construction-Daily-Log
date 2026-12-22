@@ -55,8 +55,17 @@ class _SignInScreenState extends State<SignInScreen> {
                   Wrap(
                     alignment: WrapAlignment.spaceBetween,
                     children: [
-                      Press(t.isBangla ? 'English' : 'বাংলা', look: Look.quiet, icon: Icons.translate, onPressed: () => site.setLocale(t.isBangla ? 'en' : 'bn')),
-                      Press(t('account.privacy'), look: Look.quiet, onPressed: () => site.phone.open(privacyPage(site))),
+                      Press(
+                        t.isBangla ? 'English' : 'বাংলা',
+                        look: Look.quiet,
+                        icon: Icons.translate,
+                        onPressed: () => site.setLocale(t.isBangla ? 'en' : 'bn'),
+                      ),
+                      Press(
+                        t('account.privacy'),
+                        look: Look.quiet,
+                        onPressed: () => site.phone.open(privacyPage(site)),
+                      ),
                     ],
                   ),
                 ],
@@ -74,6 +83,9 @@ class Logo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: ClipRRect(borderRadius: BorderRadius.circular(18), child: Image.asset('assets/icon.png', width: 72, height: 72)),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: Image.asset('assets/icon.png', width: 72, height: 72),
+    ),
   );
 }

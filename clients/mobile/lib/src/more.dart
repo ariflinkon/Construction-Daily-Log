@@ -30,14 +30,22 @@ class MoreScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(me.user.name, style: context.styles.titleMedium),
-                Text('${me.company.name}, ${t('role.${me.company.role}')}', style: TextStyle(color: context.tones.soft)),
+                Text(
+                  '${me.company.name}, ${t('role.${me.company.role}')}',
+                  style: TextStyle(color: context.tones.soft),
+                ),
               ],
             ),
           ),
         Section(
           child: Sheet(
             children: [
-              row(Icons.notifications_outlined, t('nav.notifications'), const NewsScreen(), trailing: news == 0 ? null : Tag(t('nav.unread', {'n': news}), tone: Tone.gap)),
+              row(
+                Icons.notifications_outlined,
+                t('nav.notifications'),
+                const NewsScreen(),
+                trailing: news == 0 ? null : Tag(t('nav.unread', {'n': news}), tone: Tone.gap),
+              ),
               row(Icons.apartment, t('nav.projects'), const ProjectsScreen()),
               row(Icons.inventory_2_outlined, t('nav.materials'), const MaterialsScreen()),
               row(Icons.summarize_outlined, t('nav.summaries'), const SummariesScreen()),
@@ -110,7 +118,11 @@ class _LoadedState<T> extends State<Loaded<T>> {
   Widget build(BuildContext context) {
     final t = context.t, value = _value;
     if (_problem != null) {
-      return Notice(_problem!.text(t.locale), tone: Tone.stop, actions: [Press(t('common.try_again'), onPressed: _again)]);
+      return Notice(
+        _problem!.text(t.locale),
+        tone: Tone.stop,
+        actions: [Press(t('common.try_again'), onPressed: _again)],
+      );
     }
     return value == null ? Waiting(t('common.loading')) : widget.builder(context, value, _again);
   }
@@ -150,8 +162,13 @@ class NewsScreen extends StatelessWidget {
                       children: [
                         for (final one in news.items)
                           ListTile(
-                            title: Text(t.isBangla ? one.textBn : one.textEn, style: TextStyle(fontWeight: one.readAt == null ? FontWeight.w600 : null)),
-                            subtitle: Text([t.time(one.createdAt), if (one.readAt == null) t('notifications.new')].join(', ')),
+                            title: Text(
+                              t.isBangla ? one.textBn : one.textEn,
+                              style: TextStyle(fontWeight: one.readAt == null ? FontWeight.w600 : null),
+                            ),
+                            subtitle: Text(
+                              [t.time(one.createdAt), if (one.readAt == null) t('notifications.new')].join(', '),
+                            ),
                             trailing: one.logId == null ? null : const Icon(Icons.chevron_right),
                             onTap: one.logId == null
                                 ? null
@@ -203,8 +220,14 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
                 t('field.project'),
                 Pick(value: project, options: projects, onChanged: (value) => setState(() => _project = value)),
               ),
-              Labelled(t('field.from'), DateField(value: _from, clear: true, onChanged: (value) => setState(() => _from = value))),
-              Labelled(t('field.to'), DateField(value: _to, clear: true, onChanged: (value) => setState(() => _to = value))),
+              Labelled(
+                t('field.from'),
+                DateField(value: _from, clear: true, onChanged: (value) => setState(() => _from = value)),
+              ),
+              Labelled(
+                t('field.to'),
+                DateField(value: _to, clear: true, onChanged: (value) => setState(() => _to = value)),
+              ),
             ],
           ),
           const SizedBox(height: 24),
@@ -227,14 +250,18 @@ class _Ledger extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t;
-    String cell(num? value, String? unit) => value == null ? t('log.not_mentioned') : [t.amount(value), if (unit != null) t.label('units', unit)].join(' ');
+    String cell(num? value, String? unit) =>
+        value == null ? t('log.not_mentioned') : [t.amount(value), if (unit != null) t.label('units', unit)].join(' ');
     final negative = ledger.materials.any((one) => (one.balance ?? 0) < 0);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: Text(t('materials.period', {'from': t.date(ledger.from), 'to': t.date(ledger.to), 'n': ledger.logs}), style: TextStyle(color: context.tones.soft)),
+          child: Text(
+            t('materials.period', {'from': t.date(ledger.from), 'to': t.date(ledger.to), 'n': ledger.logs}),
+            style: TextStyle(color: context.tones.soft),
+          ),
         ),
         if (ledger.notApproved > 0) Notice(t('materials.not_approved', {'n': ledger.notApproved}), tone: Tone.gap),
         if (negative) Notice(t('materials.negative'), tone: Tone.stop),
@@ -252,7 +279,10 @@ class _Ledger extends StatelessWidget {
                       Text(one.name, style: context.styles.titleSmall),
                       Text(
                         '${t('materials.balance')}: ${one.balance == null ? t('materials.unknown') : cell(one.balance, one.unit)}',
-                        style: TextStyle(fontWeight: FontWeight.w600, color: (one.balance ?? 0) < 0 ? context.tones.stop : null),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: (one.balance ?? 0) < 0 ? context.tones.stop : null,
+                        ),
                       ),
                       Facts([
                         (t('materials.received'), cell(one.received, one.unit)),
@@ -291,8 +321,13 @@ class SummariesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final site = Site.of(context), t = context.t, store = site.store;
-    final makes = site.running && (site.rights?.summariesCreate ?? false) && (site.me?.access.summaryReports ?? false) && store.projects().isNotEmpty;
-    final reports = [for (final project in store.projects(all: true)) ...store.reports(project: project.id)]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final makes =
+        site.running &&
+        (site.rights?.summariesCreate ?? false) &&
+        (site.me?.access.summaryReports ?? false) &&
+        store.projects().isNotEmpty;
+    final reports = [for (final project in store.projects(all: true)) ...store.reports(project: project.id)]
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return Screen(
       title: t('nav.summaries'),
       note: t('summaries.note'),
@@ -356,9 +391,23 @@ class _SummaryFormState extends State<_SummaryForm> {
       values: {'project_id': projects.first.$1, 'type': 'weekly', 'to': dayOf(clock.now()), 'language': t.locale},
       fields: [
         Field('project_id', t('field.project'), kind: Kind.choice, options: projects),
-        Field('type', t('summaries.type'), kind: Kind.choice, options: [for (final type in const ['weekly', 'monthly']) (type, t('summaries.$type'))]),
+        Field(
+          'type',
+          t('summaries.type'),
+          kind: Kind.choice,
+          options: [
+            for (final type in const ['weekly', 'monthly']) (type, t('summaries.$type')),
+          ],
+        ),
         Field('to', t('summaries.last_day'), kind: Kind.date),
-        Field('language', t('report.language'), kind: Kind.choice, options: [for (final one in const ['bn', 'en']) (one, t('report.$one'))]),
+        Field(
+          'language',
+          t('report.language'),
+          kind: Kind.choice,
+          options: [
+            for (final one in const ['bn', 'en']) (one, t('report.$one')),
+          ],
+        ),
       ],
       onSend: (values) async {
         final project = values.remove('project_id') as String;
@@ -395,8 +444,13 @@ class SettingsScreen extends StatelessWidget {
           child: Sheet(
             children: [
               pick(t('settings.language'), t.locale, const [('bn', 'বাংলা'), ('en', 'English')], site.setLocale),
-              pick(t('settings.digits'), me.user.digits, [('bn', t('digits.bn')), ('en', t('digits.en'))], (value) => site.work.settings({'digits': value})),
-              pick(t('app.theme'), site.theme, [for (final one in const ['system', 'light', 'dark']) (one, t('app.theme_$one'))], (value) => site.theme = value),
+              pick(t('settings.digits'), me.user.digits, [
+                ('bn', t('digits.bn')),
+                ('en', t('digits.en')),
+              ], (value) => site.work.settings({'digits': value})),
+              pick(t('app.theme'), site.theme, [
+                for (final one in const ['system', 'light', 'dark']) (one, t('app.theme_$one')),
+              ], (value) => site.theme = value),
               SwitchListTile(
                 title: Text(t('app.wifi_only')),
                 subtitle: Text(t('app.wifi_only_note')),
@@ -423,7 +477,10 @@ class SettingsScreen extends StatelessWidget {
                   ('users', usage.users),
                   ('mobile_devices', usage.mobileDevices),
                 ])
-                  (t('usage.$name'), one.limit == null ? t.num_(one.used) : t('app.used_of', {'used': one.used, 'limit': one.limit!})),
+                  (
+                    t('usage.$name'),
+                    one.limit == null ? t.num_(one.used) : t('app.used_of', {'used': one.used, 'limit': one.limit!}),
+                  ),
                 (t('app.starts_again'), me.access.resetsAt == null ? null : t.date(me.access.resetsAt!)),
               ]),
             ],
@@ -436,7 +493,10 @@ class SettingsScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 8,
             children: [
-              Text(t(me.user.aiConsent ? 'settings.ai_given' : 'settings.ai_not_given'), style: const TextStyle(fontWeight: FontWeight.w500)),
+              Text(
+                t(me.user.aiConsent ? 'settings.ai_given' : 'settings.ai_not_given'),
+                style: const TextStyle(fontWeight: FontWeight.w500),
+              ),
               if (me.user.aiConsent)
                 Press(t('settings.ai_stop'), onPressed: () => site.work.settings({'ai_consent': false}))
               else
@@ -461,11 +521,19 @@ class SettingsScreen extends StatelessWidget {
                   title: Text(store.config!.supportEmail),
                   onTap: () => site.phone.open(Uri(scheme: 'mailto', path: store.config!.supportEmail)),
                 ),
-              ListTile(leading: const Icon(Icons.lock_outline), title: Text(t('account.privacy')), onTap: () => site.phone.open(privacyPage(site))),
+              ListTile(
+                leading: const Icon(Icons.lock_outline),
+                title: Text(t('account.privacy')),
+                onTap: () => site.phone.open(privacyPage(site)),
+              ),
               ListTile(
                 leading: const Icon(Icons.info_outline),
                 title: Text(t('app.version', {'version': site.info.version, 'build': site.info.build})),
-                onTap: () => showLicensePage(context: context, applicationName: 'GeckoX Site Log', applicationVersion: site.info.version),
+                onTap: () => showLicensePage(
+                  context: context,
+                  applicationName: 'GeckoX Site Log',
+                  applicationVersion: site.info.version,
+                ),
               ),
             ],
           ),
@@ -483,7 +551,9 @@ class SettingsScreen extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: leaves != null
                 ? Notice(
-                    t('account.on', {'date': t.date(DateTime.parse(leaves).add(const Duration(days: 30)).toUtc().toIso8601String())}),
+                    t('account.on', {
+                      'date': t.date(DateTime.parse(leaves).add(const Duration(days: 30)).toUtc().toIso8601String()),
+                    }),
                     tone: Tone.stop,
                     actions: [
                       Doing(
@@ -500,7 +570,13 @@ class SettingsScreen extends StatelessWidget {
                     look: Look.danger,
                     work: () async {
                       final note = t(me.company.role == 'owner' ? 'account.note_owner' : 'account.note');
-                      if (await ask(context, title: t('account.sure'), text: note, yes: t('account.yes'), danger: true)) {
+                      if (await ask(
+                        context,
+                        title: t('account.sure'),
+                        text: note,
+                        yes: t('account.yes'),
+                        danger: true,
+                      )) {
                         await site.client.requestAccountDeletion();
                         await site.engine.run();
                       }
@@ -521,14 +597,22 @@ Future<void> signOut(BuildContext context) async {
   final sure = await ask(
     context,
     title: t('app.sign_out_sure'),
-    text: waiting == 0 ? t('app.sign_out_text') : t('app.sign_out_unsent', {'n': waiting, 'voices': left.voices, 'photos': left.photos}),
+    text: waiting == 0
+        ? t('app.sign_out_text')
+        : t('app.sign_out_unsent', {'n': waiting, 'voices': left.voices, 'photos': left.photos}),
     yes: t(waiting == 0 ? 'nav.logout' : 'app.sign_out_lose'),
     danger: waiting > 0,
   );
   if (!sure || await site.signOut() || !context.mounted) {
     return;
   }
-  if (await ask(context, title: t('app.sign_out_offline'), text: t('app.sign_out_offline_text'), yes: t('app.sign_out_anyway'), danger: true)) {
+  if (await ask(
+    context,
+    title: t('app.sign_out_offline'),
+    text: t('app.sign_out_offline_text'),
+    yes: t('app.sign_out_anyway'),
+    danger: true,
+  )) {
     await site.signOut(anyway: true);
   }
 }

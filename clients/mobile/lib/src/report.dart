@@ -53,7 +53,13 @@ class _BuiltState extends State<Built> {
         site.store.putReport(report.json);
         await _show(site, report);
       } else {
-        _timer = Timer(wait, () => _look(() => site.client.report(report.id), wait * 1.4 > const Duration(seconds: 8) ? const Duration(seconds: 8) : wait * 1.4));
+        _timer = Timer(
+          wait,
+          () => _look(
+            () => site.client.report(report.id),
+            wait * 1.4 > const Duration(seconds: 8) ? const Duration(seconds: 8) : wait * 1.4,
+          ),
+        );
       }
     } on ApiError catch (error) {
       if (!mounted) {
@@ -101,7 +107,9 @@ class _BuiltState extends State<Built> {
         ],
       );
     }
-    return report == null ? Waiting(t('report.building')) : _Card(report, _file!, onChanged: (now) => setState(() => _report = now));
+    return report == null
+        ? Waiting(t('report.building'))
+        : _Card(report, _file!, onChanged: (now) => setState(() => _report = now));
   }
 }
 
@@ -129,19 +137,31 @@ class _Card extends StatelessWidget {
               runSpacing: 6,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text('${t('report.pages', {'n': report.pages ?? 0})}, ${t.bytes(report.bytes ?? 0)}', style: TextStyle(color: context.tones.soft)),
+                Text(
+                  '${t('report.pages', {'n': report.pages ?? 0})}, ${t.bytes(report.bytes ?? 0)}',
+                  style: TextStyle(color: context.tones.soft),
+                ),
                 if (report.draft) Tag(t('report.draft'), tone: Tone.gap),
                 if (report.revokedAt != null) Tag(t('report.revoked'), tone: Tone.stop),
               ],
             ),
             if (!report.translated) Text(t('report.not_translated'), style: TextStyle(color: context.tones.gap)),
-            Press(t('report.open'), look: Look.full, icon: Icons.picture_as_pdf_outlined, onPressed: () => go(context, PdfScreen(file, report.fileName))),
+            Press(
+              t('report.open'),
+              look: Look.full,
+              icon: Icons.picture_as_pdf_outlined,
+              onPressed: () => go(context, PdfScreen(file, report.fileName)),
+            ),
             Wrap(
               spacing: 10,
               runSpacing: 10,
               children: [
                 Builder(
-                  builder: (context) => Doing(label: t('report.send'), icon: Icons.share_outlined, work: () => phone.shareFile(file, report.fileName, placeOf(context))),
+                  builder: (context) => Doing(
+                    label: t('report.send'),
+                    icon: Icons.share_outlined,
+                    work: () => phone.shareFile(file, report.fileName, placeOf(context)),
+                  ),
                 ),
                 Doing(
                   label: t('app.save_file'),
@@ -153,7 +173,11 @@ class _Card extends StatelessWidget {
                   },
                 ),
                 if (site.writes && !report.draft && report.revokedAt == null)
-                  Press(t('share.title'), icon: Icons.link, onPressed: () => go(context, ShareScreen(report, onRevoked: onChanged))),
+                  Press(
+                    t('share.title'),
+                    icon: Icons.link,
+                    onPressed: () => go(context, ShareScreen(report, onRevoked: onChanged)),
+                  ),
               ],
             ),
           ],
@@ -197,7 +221,10 @@ class _ReportScreenState extends State<ReportScreen> {
     }
     final language = _language ?? log.language;
     final approved = log.status == 'approved';
-    final kept = store.reports(log: log.id).where((one) => one.language == language && one.draft == !approved && one.revision == log.revision).firstOrNull;
+    final kept = store
+        .reports(log: log.id)
+        .where((one) => one.language == language && one.draft == !approved && one.revision == log.revision)
+        .firstOrNull;
     final earlier = [
       for (final one in store.reports(log: log.id))
         if (!one.draft && one.language == language && (one.revision != log.revision || !approved)) one,
@@ -212,24 +239,42 @@ class _ReportScreenState extends State<ReportScreen> {
           padding: const EdgeInsets.only(bottom: 16),
           child: Labelled(
             t('report.language'),
-            Segments(value: language, options: [for (final one in const ['bn', 'en']) (one, t('report.$one'))], onChanged: (value) => setState(() => _language = value)),
+            Segments(
+              value: language,
+              options: [
+                for (final one in const ['bn', 'en']) (one, t('report.$one')),
+              ],
+              onChanged: (value) => setState(() => _language = value),
+            ),
           ),
         ),
         Section(
           child: Built(
-            () => site.client.createReport(log.id, {'language': language, 'revision': approved ? log.revision : null}, key: newId()),
+            () => site.client.createReport(log.id, {
+              'language': language,
+              'revision': approved ? log.revision : null,
+            }, key: newId()),
             key: ValueKey('${log.lockVersion}$language$approved'),
             kept: kept,
           ),
         ),
-        if (approved) Section(title: t('whatsapp.title'), child: Align(alignment: AlignmentDirectional.centerStart, child: WhatsAppButton(log, language: language))),
+        if (approved)
+          Section(
+            title: t('whatsapp.title'),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: WhatsAppButton(log, language: language),
+            ),
+          ),
         if (earlier.isNotEmpty)
           Section(
             title: t('report.which'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 10,
-              children: [for (final one in earlier) Built(() => site.client.report(one.id), kept: one, key: ValueKey(one.id))],
+              children: [
+                for (final one in earlier) Built(() => site.client.report(one.id), kept: one, key: ValueKey(one.id)),
+              ],
             ),
           ),
       ],
@@ -322,7 +367,13 @@ class _ShareScreenState extends State<ShareScreen> {
                   }
                 },
               ),
-              Builder(builder: (context) => Press(t('report.send'), icon: Icons.share_outlined, onPressed: () => site.phone.shareText(_new!, placeOf(context)))),
+              Builder(
+                builder: (context) => Press(
+                  t('report.send'),
+                  icon: Icons.share_outlined,
+                  onPressed: () => site.phone.shareText(_new!, placeOf(context)),
+                ),
+              ),
             ],
           ),
         Section(
@@ -332,7 +383,13 @@ class _ShareScreenState extends State<ShareScreen> {
             runSpacing: 12,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Segments(value: _days, options: [for (final days in const [3, 7, 30]) (days, t('share.days', {'n': days}))], onChanged: (value) => setState(() => _days = value)),
+              Segments(
+                value: _days,
+                options: [
+                  for (final days in const [3, 7, 30]) (days, t('share.days', {'n': days})),
+                ],
+                onChanged: (value) => setState(() => _days = value),
+              ),
               Doing(
                 label: t('share.make'),
                 look: Look.full,
@@ -361,10 +418,19 @@ class _ShareScreenState extends State<ShareScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(link.works ? t('share.until', {'date': t.date(link.expiresAt)}) : t(link.revokedAt == null ? 'share.ended' : 'share.stopped')),
+                              Text(
+                                link.works
+                                    ? t('share.until', {'date': t.date(link.expiresAt)})
+                                    : t(link.revokedAt == null ? 'share.ended' : 'share.stopped'),
+                              ),
                               Text(t('share.views', {'n': link.views}), style: context.styles.bodySmall),
                               for (final receipt in link.acknowledgements)
-                                Text(t('share.received', {'name': [receipt.name, ?receipt.organisation].join(', ')}), style: TextStyle(color: context.tones.good)),
+                                Text(
+                                  t('share.received', {
+                                    'name': [receipt.name, ?receipt.organisation].join(', '),
+                                  }),
+                                  style: TextStyle(color: context.tones.good),
+                                ),
                             ],
                           ),
                         ),
@@ -390,7 +456,13 @@ class _ShareScreenState extends State<ShareScreen> {
               label: t('share.revoke'),
               look: Look.danger,
               work: () async {
-                if (await ask(context, title: t('share.revoke'), text: t('share.revoke_sure'), yes: t('share.revoke'), danger: true)) {
+                if (await ask(
+                  context,
+                  title: t('share.revoke'),
+                  text: t('share.revoke_sure'),
+                  yes: t('share.revoke'),
+                  danger: true,
+                )) {
                   final report = await _client.revokeReport(widget.report.id);
                   site.store.putReport(report.json);
                   widget.onRevoked(report);

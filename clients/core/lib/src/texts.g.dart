@@ -4,7 +4,8 @@
 const bn = <String, String>{
   'access.deleting': 'এই কোম্পানির সব তথ্য মুছে ফেলার অনুরোধ আছে। রাখতে চাইলে সেটিংসে গিয়ে বাতিল করুন।',
   'access.grace': 'প্ল্যানের মেয়াদ শেষ হয়েছে। {date} পর্যন্ত সব আগের মতো চলবে। এর মধ্যে রিনিউ করুন।',
-  'access.read_only': 'প্ল্যানের মেয়াদ শেষ, তাই নতুন লগ যোগ করা যাবে না। আগের সব লগ দেখা, ডাউনলোড ও এক্সপোর্ট করা যাবে।',
+  'access.read_only':
+      'প্ল্যানের মেয়াদ শেষ, তাই নতুন লগ যোগ করা যাবে না। আগের সব লগ দেখা, ডাউনলোড ও এক্সপোর্ট করা যাবে।',
   'access.see_plan': 'প্ল্যান দেখুন',
   'access.suspended': 'অ্যাকাউন্টটি স্থগিত আছে। আগের লগ দেখা ও এক্সপোর্ট করা যাবে। সাপোর্টে যোগাযোগ করুন।',
   'access.viewer': 'আপনি শুধু দেখতে পারেন। লগ লিখতে চাইলে কোম্পানির মালিককে বলুন।',
@@ -62,7 +63,8 @@ const bn = <String, String>{
   'app.sign_out_offline_text': 'এখন সাইন আউট করলে এই ফোন আপনার প্ল্যানে একটি জায়গা দখল করে থাকবে, যতক্ষণ না মালিক ওয়েবসাইট থেকে সরান। ইন্টারনেট এলে আবার চেষ্টা করা ভালো।',
   'app.sign_out_sure': 'সাইন আউট করবেন?',
   'app.sign_out_text': 'এই ফোনে রাখা সব লগ আর ছবি মুছে যাবে। আবার সাইন ইন করলে সার্ভার থেকে ফিরে আসবে।',
-  'app.sign_out_unsent': '{n}টি লগ এখনো পুরো পাঠানো হয়নি ({voices}টি রেকর্ডিং, {photos}টি ছবি)। সাইন আউট করলে এগুলো চিরতরে মুছে যাবে।',
+  'app.sign_out_unsent':
+      '{n}টি লগ এখনো পুরো পাঠানো হয়নি ({voices}টি রেকর্ডিং, {photos}টি ছবি)। সাইন আউট করলে এগুলো চিরতরে মুছে যাবে।',
   'app.starts_again': 'আবার শুরু',
   'app.still_do': 'হ্যাঁ, তাও করুন',
   'app.theirs': 'অন্যজনের লেখা',
@@ -127,7 +129,8 @@ const bn = <String, String>{
   'capture.import': 'অডিও ফাইল দিন',
   'capture.kept': 'সব এই ফোনে রাখা আছে। ইন্টারনেট না থাকলেও হারাবে না।',
   'capture.length': 'রেকর্ডিংয়ের সময়',
-  'capture.no_storage': 'এই ব্রাউজার কিছু জমা রাখতে দিচ্ছে না, তাই রেকর্ড করা যাবে না। প্রাইভেট উইন্ডো হলে সাধারণ উইন্ডোতে খুলুন।',
+  'capture.no_storage':
+      'এই ব্রাউজার কিছু জমা রাখতে দিচ্ছে না, তাই রেকর্ড করা যাবে না। প্রাইভেট উইন্ডো হলে সাধারণ উইন্ডোতে খুলুন।',
   'capture.note': 'লেখা নোট',
   'capture.note_hint': 'চাইলে এখানে লিখুন, যেমন: কাল সকালে রড আসবে।',
   'capture.pause': 'থামান',
@@ -173,7 +176,8 @@ const bn = <String, String>{
   'condition.working': 'সচল',
   'consent.agree': 'আমি রাজি',
   'consent.go_on': 'এগিয়ে যান',
-  'consent.promise': 'AI-এর লেখা খসড়া মাত্র। আপনি না দেখে কিছু চূড়ান্ত হয় না। যেকোনো সময় সেটিংস থেকে অনুমতি তুলে নিতে পারবেন।',
+  'consent.promise':
+      'AI-এর লেখা খসড়া মাত্র। আপনি না দেখে কিছু চূড়ান্ত হয় না। যেকোনো সময় সেটিংস থেকে অনুমতি তুলে নিতে পারবেন।',
   'consent.title': 'AI-কে পড়তে দেবেন?',
   'consent.what': 'লগ লেখার জন্য আপনার রেকর্ডিং, ছবি ও নোট Google-সহ আমাদের AI সেবাদাতার কাছে পাঠানো হয়। যাঁদের কথা রেকর্ড করছেন, তাঁদের জানিয়ে নিন।',
   'day.hours': '{n} ঘণ্টা',
@@ -434,7 +438,8 @@ const bn = <String, String>{
   'platform.ios': 'iPhone',
   'platform.macos': 'Mac',
   'platform.windows': 'Windows',
-  'problem.extract_failed': 'AI এবার খসড়া লিখতে পারেনি। আপনার রেকর্ডিং ও ছবি আছে, কোটাও খরচ হয়নি। আবার চেষ্টা করুন বা হাতে লিখুন।',
+  'problem.extract_failed':
+      'AI এবার খসড়া লিখতে পারেনি। আপনার রেকর্ডিং ও ছবি আছে, কোটাও খরচ হয়নি। আবার চেষ্টা করুন বা হাতে লিখুন।',
   'problem.photos_failed': 'কিছু ছবি AI পড়তে পারেনি। সেগুলোর কথা নিজে লিখুন বা আবার পড়ান।',
   'problem.stuck': 'AI অনেক সময় নিচ্ছিল, তাই থামানো হয়েছে। কোটা খরচ হয়নি। আবার চেষ্টা করুন বা হাতে লিখুন।',
   'problem.voice_failed': 'কিছু রেকর্ডিং AI শুনতে পারেনি, তাই সব তথ্য নাও থাকতে পারে। রেকর্ডিং শুনে মিলিয়ে নিন।',
@@ -673,13 +678,15 @@ const bn = <String, String>{
 const en = <String, String>{
   'access.deleting': 'Deletion of all data of this company was requested. To keep it, cancel the request in Settings.',
   'access.grace': 'Your plan has ended. Everything keeps working until {date}. Please renew before then.',
-  'access.read_only': 'Your plan has ended, so nothing new can be added. You can still read, download and export everything.',
+  'access.read_only':
+      'Your plan has ended, so nothing new can be added. You can still read, download and export everything.',
   'access.see_plan': 'See the plan',
   'access.suspended': 'This account is suspended. You can still read and export. Please contact support.',
   'access.viewer': 'You can only read. Ask the owner of the company if you need to write logs.',
   'account.delete': 'Delete my account',
   'account.keep': 'Do not delete, keep my account',
-  'account.note': 'Your name, email address and devices are deleted after 30 days. Logs you wrote stay with the company.',
+  'account.note':
+      'Your name, email address and devices are deleted after 30 days. Logs you wrote stay with the company.',
   'account.note_owner': 'After 30 days your account is deleted, and also your company with all its projects, logs, photos, recordings and reports. Export them first.',
   'account.on': 'Your account will be deleted on {date}.',
   'account.privacy': 'Privacy',
@@ -687,7 +694,8 @@ const en = <String, String>{
   'account.yes': 'Yes, delete it',
   'app.both_text': 'Choose which one stays.',
   'app.both_title': 'Two people changed the same thing',
-  'app.camera_denied': 'The camera is not allowed. Allow it in the settings of your phone, or choose a photo from the gallery.',
+  'app.camera_denied':
+      'The camera is not allowed. Allow it in the settings of your phone, or choose a photo from the gallery.',
   'app.changed_since': '{what}, but the log has changed since. Please look at it as it is now.',
   'app.did_approve': 'You approved it',
   'app.did_reopen': 'You reopened it',
@@ -707,7 +715,8 @@ const en = <String, String>{
   'app.log_gone': 'This log is gone',
   'app.log_gone_text': 'Somebody deleted it, or it was added to another log.',
   'app.log_there': 'There is already a log for {date}. This will be added to it.',
-  'app.log_there_closed': 'The log of {date} was already submitted or approved. Choose another shift, or reopen that log.',
+  'app.log_there_closed':
+      'The log of {date} was already submitted or approved. Choose another shift, or reopen that log.',
   'app.mic_denied': 'The microphone is not allowed. Allow it in the settings of your phone, or type a note.',
   'app.mic_text': 'It records what you say, and only after you press the button. Your phone will ask you next.',
   'app.mic_title': 'The microphone is needed',
@@ -730,7 +739,8 @@ const en = <String, String>{
   'app.sign_out_offline': 'The server could not be told',
   'app.sign_out_offline_text': 'If you sign out now, this phone still counts in your plan until the owner removes it on the website. It is better to try again with internet.',
   'app.sign_out_sure': 'Sign out?',
-  'app.sign_out_text': 'The logs and photos kept on this phone are deleted. They come back from the server when you sign in again.',
+  'app.sign_out_text':
+      'The logs and photos kept on this phone are deleted. They come back from the server when you sign in again.',
   'app.sign_out_unsent': '{n} logs are not sent completely ({voices} recordings, {photos} photos). If you sign out, they are lost for good.',
   'app.starts_again': 'Starts again',
   'app.still_do': 'Do it anyway',
@@ -743,7 +753,8 @@ const en = <String, String>{
   'app.update_optional': 'There is a new version of the app.',
   'app.update_required': 'Please update the app before you write a new log. What is still waiting will be sent.',
   'app.usage': 'What you have used',
-  'app.usage_full': '{what}: all used for now ({used} of {limit}). It starts again on {date}. You can still write logs by hand.',
+  'app.usage_full':
+      '{what}: all used for now ({used} of {limit}). It starts again on {date}. You can still write logs by hand.',
   'app.usage_warn': '{what}: {used} of {limit} used. It starts again on {date}.',
   'app.used_of': '{used} of {limit}',
   'app.version': 'Version {version} ({build})',
@@ -796,7 +807,8 @@ const en = <String, String>{
   'capture.import': 'Add an audio file',
   'capture.kept': 'Everything is kept on this device. It is safe without internet too.',
   'capture.length': 'Length of the recording',
-  'capture.no_storage': 'This browser does not allow storage, so recording is off. If this is a private window, open a normal one.',
+  'capture.no_storage':
+      'This browser does not allow storage, so recording is off. If this is a private window, open a normal one.',
   'capture.note': 'Written note',
   'capture.note_hint': 'Write here if you like, for example: rods arrive tomorrow morning.',
   'capture.pause': 'Pause',
@@ -857,7 +869,8 @@ const en = <String, String>{
   'day.worked': 'Work was done',
   'delete.confirm': 'To confirm, type the name of the company: {name}',
   'delete.keep': 'Do not delete, keep everything',
-  'delete.note': 'All projects, logs, photos, recordings and reports are deleted for good after 30 days. Export them first.',
+  'delete.note':
+      'All projects, logs, photos, recordings and reports are deleted for good after 30 days. Export them first.',
   'delete.on': 'Everything will be deleted on {date}.',
   'delete.start': 'Request deletion',
   'delete.title': 'Delete the company',
@@ -884,7 +897,8 @@ const en = <String, String>{
   'error.home': 'Go to the start',
   'export.building': 'being made',
   'export.failed': 'it failed, please start again',
-  'export.note': 'Download all logs, photos, recordings and reports as ZIP files. This works after your plan has ended too.',
+  'export.note':
+      'Download all logs, photos, recordings and reports as ZIP files. This works after your plan has ended too.',
   'export.ready': 'ready',
   'export.running': 'The export is being made',
   'export.start': 'Make an export',
@@ -1055,7 +1069,8 @@ const en = <String, String>{
   'notifications.none': 'No notifications',
   'notifications.none_note': 'News about approvals and returned logs will appear here.',
   'notifications.read_all': 'Mark all as read',
-  'offline.notice': 'You are offline. You can go on recording and taking photos. They are sent when you are back online.',
+  'offline.notice':
+      'You are offline. You can go on recording and taking photos. They are sent when you are back online.',
   'outbox.add_to_existing': 'Add to that log',
   'outbox.continue': 'Finish it',
   'outbox.delete_text': 'The recordings and photos kept on this device are deleted. They cannot be brought back.',
@@ -1106,7 +1121,8 @@ const en = <String, String>{
   'problem.extract_failed': 'The AI could not write a draft this time. Your recordings and photos are safe and nothing was counted. Try again or write it by hand.',
   'problem.photos_failed': 'The AI could not read some photos. Write their captions yourself or let it read again.',
   'problem.stuck': 'The AI took too long and was stopped. Nothing was counted. Try again or write it by hand.',
-  'problem.voice_failed': 'The AI could not hear some recordings, so something may be missing. Please listen and compare.',
+  'problem.voice_failed':
+      'The AI could not hear some recordings, so something may be missing. Please listen and compare.',
   'projects.add': 'New project',
   'projects.archive': 'Close the project',
   'projects.archive_note': 'Close it when the work is over. Its logs stay, and it frees a place in your plan.',
@@ -1151,7 +1167,8 @@ const en = <String, String>{
   'report.title': 'Report {number}',
   'report.which': 'Which revision',
   'role.engineer': 'Engineer',
-  'role.engineer_can': 'Writes logs of their own projects and sends them for approval. The owner can let them approve too.',
+  'role.engineer_can':
+      'Writes logs of their own projects and sends them for approval. The owner can let them approve too.',
   'role.manager': 'Manager',
   'role.manager_can': 'Sees all projects, writes and approves logs, and opens projects.',
   'role.owner': 'Owner',
