@@ -12,7 +12,7 @@ class HistoryScreen extends StatefulWidget {
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
-  late DateTime _month = _first(DateTime.now().toUtc().add(dhaka));
+  late DateTime _month = _first(clock.now().toUtc().add(dhaka));
   String? _project, _status, _day;
   int _shown = 30;
 
@@ -84,18 +84,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   Widget _filter(String label, String? value, List<(String, String)> options, ValueChanged<String?> set) => Labelled(
     label,
-    DropdownButtonFormField<String?>(
-      key: ValueKey('$label$value'),
-      initialValue: value,
-      isExpanded: true,
-      itemHeight: null,
-      items: [
-        DropdownMenuItem(value: null, child: Text(context.t('history.all'))),
-        for (final (id, name) in options)
-          DropdownMenuItem(value: id, child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(name))),
-      ],
-      onChanged: (value) => setState(() => set(value)),
-    ),
+    Pick(value: value, none: context.t('history.all'), options: options, onChanged: (value) => setState(() => set(value))),
   );
 }
 
@@ -114,7 +103,7 @@ class _Month extends StatelessWidget {
     // The week starts on Saturday in Bangladesh.
     final before = (month.weekday + 1) % 7;
     final days = DateTime.utc(month.year, month.month + 1, 0).day;
-    final today = dayOf(DateTime.now());
+    final today = dayOf(clock.now());
     Widget cell(int number) {
       if (number < 1 || number > days) {
         return const SizedBox.shrink();

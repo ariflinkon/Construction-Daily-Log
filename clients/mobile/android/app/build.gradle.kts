@@ -1,8 +1,16 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// The key of the owner, see docs/STORES.md. It is never made here: losing it would end the updates of every phone.
+val key = Properties().apply {
+    rootProject.file("key.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+val signed = key.containsKey("storeFile")
 
 android {
     namespace = "net.geckox.sitelog"
@@ -15,25 +23,38 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "net.geckox.sitelog"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
-        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
-        // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Only a test against a server on this computer may go without https: flutter build apk -P sitelog.local=true
+        manifestPlaceholders["cleartext"] = (findProperty("sitelog.local") == "true").toString()
+        manifestPlaceholders["label"] = "Site Log"
+    }
+
+    signingConfigs {
+        if (signed) {
+            create("owner") {
+                storeFile = rootProject.file(key.getProperty("storeFile"))
+                storePassword = key.getProperty("storePassword")
+                keyAlias = key.getProperty("keyAlias")
+                keyPassword = key.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            if (signed) {
+                signingConfig = signingConfigs.getByName("owner")
+            } else {
+                // An app of its own beside the real one, which could not be updated from it.
+                signingConfig = signingConfigs.getByName("debug")
+                applicationIdSuffix = ".test"
+                versionNameSuffix = "-test"
+                manifestPlaceholders["label"] = "Site Log TEST"
+            }
         }
     }
 }

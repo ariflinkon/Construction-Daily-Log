@@ -291,7 +291,7 @@ class Phone {
     for (final end = DateTime.now().add(Duration(seconds: seconds)); !what();) {
       if (DateTime.now().isAfter(end)) {
         fail(
-          'Not in $seconds s. Waiting: ${[for (final one in store.changes()) '${one.kind} ${one.error ?? ''}']}, offline: ${engine.offline}, signed out: ${engine.signedOut}',
+          'Not in $seconds s. Waiting: ${[for (final one in store.changes()) '${one.kind} ${one.error == null ? '' : jsonEncode(one.error)}']}, offline: ${engine.offline}, signed out: ${engine.signedOut}',
         );
       }
       await engine.run();

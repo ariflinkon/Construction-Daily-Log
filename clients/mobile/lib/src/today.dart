@@ -14,12 +14,12 @@ class TodayScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final site = Site.of(context), t = context.t, store = site.store;
-    final today = dayOf(DateTime.now());
+    final today = dayOf(clock.now());
     final projects = store.projects();
     final logs = store.lines(day: today);
     final pending = site.approves ? store.lines(statuses: {'pending_approval'}, limit: 50) : const <Line>[];
     final open = [
-      for (final log in store.lines(statuses: {'draft', 'processing', 'review'}, from: dayOf(DateTime.now().subtract(const Duration(days: 14))), limit: 20))
+      for (final log in store.lines(statuses: {'draft', 'processing', 'review'}, from: dayOf(clock.now().subtract(const Duration(days: 14))), limit: 20))
         if (log.date != today) log,
     ];
     final mayAdd = site.rights?.projectsWrite ?? false;
@@ -139,25 +139,23 @@ class LogList extends StatelessWidget {
   final List<Line> logs;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Sheet(children: [for (final log in logs) _row(context, log)]);
+
+  Widget _row(BuildContext context, Line log) {
     final t = context.t;
-    return Sheet(
-      children: [
-        for (final log in logs)
-          ListTile(
-            title: Text(t.project(log.project.nameBn, log.project.nameEn)),
-            subtitle: Text([t.day(log.date), if (log.shift != 'full_day') t.label('shifts', log.shift), if (log.logType == 'no_work') t('log.no_work')].join(', ')),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 8,
-              children: [
-                if (log.waiting > 0) Unsent(log),
-                ConstrainedBox(constraints: const BoxConstraints(maxWidth: 150), child: Status(log.status)),
-              ],
-            ),
-            onTap: () => go(context, LogScreen(log.id)),
-          ),
-      ],
+    final day = Text([t.day(log.date), if (log.shift != 'full_day') t.label('shifts', log.shift), if (log.logType == 'no_work') t('log.no_work')].join(', '));
+    final state = Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 8,
+      children: [if (log.waiting > 0) Unsent(log), Flexible(child: Status(log.status))],
+    );
+    // Large letters need the whole width.
+    final large = MediaQuery.textScalerOf(context).scale(16) > 21;
+    return ListTile(
+      title: Text(t.project(log.project.nameBn, log.project.nameEn)),
+      subtitle: large ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [day, state]) : day,
+      trailing: large ? null : ConstrainedBox(constraints: const BoxConstraints(maxWidth: 170), child: state),
+      onTap: () => go(context, LogScreen(log.id)),
     );
   }
 }
@@ -290,7 +288,7 @@ class NoWorkForm extends StatelessWidget {
       title: t('today.no_work'),
       send: t('no_work.save'),
       above: Text(t('no_work.free'), style: TextStyle(color: context.tones.soft)),
-      values: {'project_id': likelyProject(store).id, 'date': dayOf(DateTime.now()), 'shift': 'full_day'},
+      values: {'project_id': likelyProject(store).id, 'date': dayOf(clock.now()), 'shift': 'full_day'},
       fields: [
         Field('project_id', t('field.project'), kind: Kind.choice, options: projectChoices(t, store)),
         Field('date', t('field.date'), kind: Kind.date),

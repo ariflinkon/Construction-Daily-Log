@@ -26,6 +26,9 @@ class _CaptureScreenState extends State<CaptureScreen> {
   final _note = TextEditingController();
   bool _saved = false, _done = false;
 
+  /// Photos that are being copied. The log waits for them.
+  Future<void> _keeping = Future.value();
+
   Store get _store => _site.store;
   String get _id => _draft['id'] as String;
 
@@ -41,7 +44,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
           'id': newId(),
           'into': widget.into,
           'project': into?.project.id ?? likelyProject(_store, widget.project).id,
-          'date': into?.date ?? dayOf(DateTime.now()),
+          'date': into?.date ?? dayOf(clock.now()),
           'shift': into?.shift ?? 'full_day',
           'note': '',
           'carry': false,
@@ -90,7 +93,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
       final id = newId();
       final path = 'media/$id.${jpeg ? 'jpg' : 'png'}';
       final copy = await photo.copy(_store.file(path).path);
-      _store.addMedia(id: id, log: _id, kind: 'photo', path: path, at: DateTime.now(), bytes: await copy.length());
+      _store.addMedia(id: id, log: _id, kind: 'photo', path: path, at: clock.now(), bytes: await copy.length());
       await photo.delete().then((_) {}, onError: (Object _) {});
     }
     if (unread > 0 && mounted) {
@@ -100,7 +103,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
 
   Future<void> _photos(Future<List<File>> Function() take) async {
     try {
-      await _keep(await take());
+      await (_keeping = _keep(await take()));
     } on FileSystemException {
       _say('trouble.full');
     } on Exception {
@@ -135,6 +138,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
 
   Future<void> _finish({String? into, bool process = true}) async {
     await _site.recorder.stop();
+    await _keeping.catchError((Object _) {});
     if (!mounted || process && !await _agreed() || !mounted) {
       return;
     }
@@ -207,28 +211,17 @@ class _CaptureScreenState extends State<CaptureScreen> {
               if (!more) ...[
                 Labelled(
                   t('field.project'),
-                  DropdownButtonFormField<String>(
-                    initialValue: project,
-                    isExpanded: true,
-                    itemHeight: null,
-                    items: [
-                      for (final (id, name) in projectChoices(t, store))
-                        DropdownMenuItem(value: id, child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(name))),
-                    ],
-                    onChanged: (value) => _change({'project': value}),
-                  ),
+                  Pick(value: project, options: projectChoices(t, store), onChanged: (value) => _change({'project': value})),
                 ),
                 const SizedBox(height: 14),
                 Labelled(t('field.date'), DateField(value: date, onChanged: (value) => _change({'date': value}))),
                 const SizedBox(height: 14),
                 Labelled(
                   t('field.shift'),
-                  SegmentedButton<String>(
-                    showSelectedIcon: false,
-                    style: SegmentedButton.styleFrom(selectedBackgroundColor: context.tones.noteWash, minimumSize: const Size(48, 48)),
-                    segments: [for (final (value, name) in choices(t, 'shifts', store.config?.shifts ?? const ['full_day'])) ButtonSegment(value: value, label: Text(name))],
-                    selected: {_draft['shift'] as String},
-                    onSelectionChanged: (value) => _change({'shift': value.first}),
+                  Segments(
+                    value: _draft['shift'] as String,
+                    options: choices(t, 'shifts', store.config?.shifts ?? const ['full_day']),
+                    onChanged: (value) => _change({'shift': value}),
                   ),
                 ),
                 const SizedBox(height: 20),

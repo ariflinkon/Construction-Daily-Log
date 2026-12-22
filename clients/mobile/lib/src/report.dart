@@ -212,13 +212,7 @@ class _ReportScreenState extends State<ReportScreen> {
           padding: const EdgeInsets.only(bottom: 16),
           child: Labelled(
             t('report.language'),
-            SegmentedButton<String>(
-              showSelectedIcon: false,
-              style: SegmentedButton.styleFrom(selectedBackgroundColor: context.tones.noteWash, minimumSize: const Size(48, 48)),
-              segments: [ButtonSegment(value: 'bn', label: Text(t('report.bn'))), ButtonSegment(value: 'en', label: Text(t('report.en')))],
-              selected: {language},
-              onSelectionChanged: (value) => setState(() => _language = value.first),
-            ),
+            Segments(value: language, options: [for (final one in const ['bn', 'en']) (one, t('report.$one'))], onChanged: (value) => setState(() => _language = value)),
           ),
         ),
         Section(
@@ -338,13 +332,7 @@ class _ShareScreenState extends State<ShareScreen> {
             runSpacing: 12,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              SegmentedButton<int>(
-                showSelectedIcon: false,
-                style: SegmentedButton.styleFrom(selectedBackgroundColor: context.tones.noteWash, minimumSize: const Size(48, 48)),
-                segments: [for (final days in const [3, 7, 30]) ButtonSegment(value: days, label: Text(t('share.days', {'n': days})))],
-                selected: {_days},
-                onSelectionChanged: (value) => setState(() => _days = value.first),
-              ),
+              Segments(value: _days, options: [for (final days in const [3, 7, 30]) (days, t('share.days', {'n': days}))], onChanged: (value) => setState(() => _days = value)),
               Doing(
                 label: t('share.make'),
                 look: Look.full,

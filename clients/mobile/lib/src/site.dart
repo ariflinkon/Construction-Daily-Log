@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/widgets.dart';
 import 'package:path/path.dart' as p;
 import 'package:sitelog_core/sitelog_core.dart';
@@ -13,14 +14,17 @@ import 'recorder.dart';
 /// Only a test build goes anywhere else.
 final siteAddress = Uri.parse(const String.fromEnvironment('SITELOG_URL', defaultValue: 'https://geckox.net/sitelog'));
 
+Client _realClient(Uri base, Vault vault, DeviceKey key) => Client(base: base, vault: vault, key: key);
+
 enum Stage { starting, signIn, ready }
 
 /// Who is signed in on this phone, their copy of the logs, and everything the screens share.
 class Site extends ChangeNotifier with WidgetsBindingObserver {
-  Site(this.phone, {Uri? address}) : address = address ?? siteAddress;
+  Site(this.phone, {Uri? address, this.newClient = _realClient}) : address = address ?? siteAddress;
 
   final Phone phone;
   final Uri address;
+  final Client Function(Uri base, Vault vault, DeviceKey key) newClient;
 
   Stage stage = Stage.starting;
   late AppInfo info;
@@ -93,7 +97,7 @@ class Site extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
-  Client _newClient() => Client(base: address, vault: phone.vault, key: phone.key);
+  Client _newClient() => newClient(address, phone.vault, phone.key);
 
   void _open(Directory folder) {
     final store = _store = Store.open(folder);
@@ -205,7 +209,7 @@ class Site extends ChangeNotifier with WidgetsBindingObserver {
 
   // ---- coming and going
 
-  DateTime _left = DateTime.now();
+  DateTime _left = clock.now();
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -216,11 +220,11 @@ class Site extends ChangeNotifier with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       store.look();
       unawaited(engine.run());
-      if (DateTime.now().difference(_left).inHours >= 6) {
+      if (clock.now().difference(_left).inHours >= 6) {
         unawaited(checkRelease());
       }
     } else if (state == AppLifecycleState.paused) {
-      _left = DateTime.now();
+      _left = clock.now();
       if (store.changes().any((change) => change.error == null)) {
         unawaited(phone.sendLater(wifiOnly: store.fact('wifi_only') == '1'));
       }

@@ -199,7 +199,7 @@ class _FormPageState extends State<FormPage> {
     final label = field.optional && field.kind != Kind.check
         ? '${field.label} (${context.t('common.optional')})'
         : field.label;
-    final look = InputDecoration(helperText: field.hint);
+    final look = InputDecoration(helperText: field.hint, helperMaxLines: 6);
     if (field.kind == Kind.check) {
       return CheckboxListTile(
         contentPadding: EdgeInsets.zero,
@@ -212,22 +212,14 @@ class _FormPageState extends State<FormPage> {
     final Widget input;
     switch (field.kind) {
       case Kind.choice:
-        input = DropdownButtonFormField<String?>(
+        input = Pick(
           key: ValueKey(field.name),
-          initialValue: _values[field.name] as String?,
-          isExpanded: true,
-          itemHeight: null,
+          value: _values[field.name] as String?,
+          none: field.optional ? '–' : null,
+          options: field.options,
           decoration: look,
           validator: (_) => _wrong(field),
           onChanged: (value) => _set(field.name, value),
-          items: [
-            if (field.optional) DropdownMenuItem(value: null, child: Text('–', semanticsLabel: context.t('common.no'))),
-            for (final (value, words) in field.options)
-              DropdownMenuItem(
-                value: value,
-                child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(words)),
-              ),
-          ],
         );
       case Kind.date:
         input = DateField(
@@ -283,6 +275,75 @@ class _FormPageState extends State<FormPage> {
   }
 }
 
+/// One of a list. Long names have more lines in the list, and one in the box.
+class Pick extends StatelessWidget {
+  const Pick({
+    required this.value,
+    required this.options,
+    required this.onChanged,
+    this.none,
+    this.decoration = const InputDecoration(),
+    this.validator,
+    super.key,
+  });
+
+  final String? value;
+
+  /// Value and words.
+  final List<(String, String)> options;
+
+  /// The words for no choice, where that is allowed.
+  final String? none;
+  final ValueChanged<String?> onChanged;
+  final InputDecoration decoration;
+  final String? Function(String?)? validator;
+
+  @override
+  Widget build(BuildContext context) {
+    final all = [if (none != null) (null, none!), ...options];
+    return DropdownButtonFormField<String?>(
+      key: ValueKey(value),
+      initialValue: value,
+      isExpanded: true,
+      itemHeight: null,
+      style: context.styles.bodyLarge,
+      decoration: decoration,
+      validator: validator,
+      onChanged: onChanged,
+      selectedItemBuilder: (_) => [for (final (_, words) in all) Text(words, maxLines: 1, overflow: TextOverflow.ellipsis)],
+      items: [
+        for (final (id, words) in all)
+          DropdownMenuItem(
+            value: id,
+            child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(words)),
+          ),
+      ],
+    );
+  }
+}
+
+/// A few choices beside each other.
+class Segments<T extends Object> extends StatelessWidget {
+  const Segments({required this.value, required this.options, required this.onChanged, super.key});
+
+  final T value;
+  final List<(T, String)> options;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) => SegmentedButton<T>(
+    showSelectedIcon: false,
+    style: SegmentedButton.styleFrom(
+      selectedBackgroundColor: context.tones.noteWash,
+      minimumSize: const Size(48, 48),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    ),
+    segments: [for (final (id, words) in options) ButtonSegment(value: id, label: Text(words, textAlign: TextAlign.center))],
+    selected: {value},
+    onSelectionChanged: (chosen) => onChanged(chosen.first),
+  );
+}
+
 /// The name stands above its box, where it stays readable while somebody types.
 class Labelled extends StatelessWidget {
   const Labelled(this.label, this.child, {super.key});
@@ -317,7 +378,7 @@ class DateField extends StatelessWidget {
     builder: (state) => InkWell(
       borderRadius: BorderRadius.circular(10),
       onTap: () async {
-        final now = DateTime.now().toUtc().add(dhaka);
+        final now = clock.now().toUtc().add(dhaka);
         final picked = await showDatePicker(
           context: context,
           initialDate: value == null ? DateTime(now.year, now.month, now.day) : DateTime.parse(value!),

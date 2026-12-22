@@ -9,6 +9,7 @@ environment:
   flutter: ^3.50.0
 
 dependencies:
+  clock: ^1.1.2
   connectivity_plus: ^7.3.2
   flutter:
     sdk: flutter

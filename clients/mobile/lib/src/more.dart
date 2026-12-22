@@ -201,12 +201,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
             children: [
               Labelled(
                 t('field.project'),
-                DropdownButtonFormField<String>(
-                  initialValue: project,
-                  isExpanded: true,
-                  items: [for (final (id, name) in projects) DropdownMenuItem(value: id, child: Text(name, overflow: TextOverflow.ellipsis))],
-                  onChanged: (value) => setState(() => _project = value),
-                ),
+                Pick(value: project, options: projects, onChanged: (value) => setState(() => _project = value)),
               ),
               Labelled(t('field.from'), DateField(value: _from, clear: true, onChanged: (value) => setState(() => _from = value))),
               Labelled(t('field.to'), DateField(value: _to, clear: true, onChanged: (value) => setState(() => _to = value))),
@@ -358,7 +353,7 @@ class _SummaryFormState extends State<_SummaryForm> {
     return FormPage(
       title: t('nav.summaries'),
       send: t('summaries.make'),
-      values: {'project_id': projects.first.$1, 'type': 'weekly', 'to': dayOf(DateTime.now()), 'language': t.locale},
+      values: {'project_id': projects.first.$1, 'type': 'weekly', 'to': dayOf(clock.now()), 'language': t.locale},
       fields: [
         Field('project_id', t('field.project'), kind: Kind.choice, options: projects),
         Field('type', t('summaries.type'), kind: Kind.choice, options: [for (final type in const ['weekly', 'monthly']) (type, t('summaries.$type'))]),
@@ -389,13 +384,7 @@ class SettingsScreen extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       child: Labelled(
         label,
-        DropdownButtonFormField<String>(
-          key: ValueKey('$label$value'),
-          initialValue: value,
-          isExpanded: true,
-          items: [for (final (id, name) in options) DropdownMenuItem(value: id, child: Text(name))],
-          onChanged: (chosen) => chosen == null ? null : set(chosen),
-        ),
+        Pick(value: value, options: options, onChanged: (chosen) => chosen == null ? null : set(chosen)),
       ),
     );
     return Screen(

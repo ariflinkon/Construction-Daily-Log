@@ -1,0 +1,1411 @@
+{
+ "at": "2026-12-22T15:59:54.044729Z",
+ "review": "01a29e7a-fe56-70a9-bc09-b624cc8cb246",
+ "approved": "01a29e7a-e1eb-76b4-9d3d-589ed548b752",
+ "waiting": "01a29e7a-f156-78bc-85e8-d0692fbc962e",
+ "me": {
+  "user": {
+   "id": "01a29e7a-cf15-749b-910e-2903629a5c96",
+   "name": "রাকিব হাসান",
+   "email": "person619565941@example.com",
+   "locale": "bn",
+   "digits": "bn",
+   "ai_consent": true,
+   "delete_requested_at": null
+  },
+  "company": {
+   "id": "01a29e7a-cf7b-7368-955a-40732ad289bb",
+   "name": "মেসার্স নির্মাণ ট্রেডার্স",
+   "role": "owner",
+   "rights": {
+    "company.manage": true,
+    "projects.write": true,
+    "logs.write": true,
+    "logs.approve": true,
+    "summaries.create": true,
+    "read": true
+   }
+  },
+  "companies": [
+   {
+    "id": "01a29e7a-cf7b-7368-955a-40732ad289bb",
+    "name": "মেসার্স নির্মাণ ট্রেডার্স",
+    "role": "owner"
+   }
+  ],
+  "access": {
+   "state": "active",
+   "plan": "pro",
+   "plan_name": "Pro",
+   "trial": false,
+   "ends_at": "2027-01-11T15:59:38Z",
+   "grace_until": null,
+   "platforms": [
+    "web",
+    "android",
+    "ios",
+    "windows",
+    "macos"
+   ],
+   "summary_reports": true,
+   "hide_geckox_mark": false,
+   "usage": {
+    "ai_logs": {
+     "used": 3,
+     "limit": 300,
+     "warn": false,
+     "full": false
+    },
+    "voice_minutes": {
+     "used": 1,
+     "limit": 900,
+     "warn": false,
+     "full": false
+    },
+    "storage_mb": {
+     "used": 1,
+     "limit": 25600,
+     "warn": false,
+     "full": false
+    },
+    "users": {
+     "used": 1,
+     "limit": 10,
+     "warn": false,
+     "full": false
+    },
+    "projects": {
+     "used": 2,
+     "limit": 15,
+     "warn": false,
+     "full": false
+    },
+    "mobile_devices": {
+     "used": 1,
+     "limit": 10,
+     "warn": false,
+     "full": false
+    },
+    "desktop_devices": {
+     "used": 0,
+     "limit": 2,
+     "warn": false,
+     "full": false
+    }
+   },
+   "photos_per_log": 30,
+   "resets_at": "2026-12-31T18:00:00Z"
+  },
+  "unread_notifications_count": 0
+ },
+ "config": {
+  "time_zone": "Asia/Dhaka",
+  "languages": [
+   "bn",
+   "en"
+  ],
+  "sections": {
+   "work_done": [
+    {
+     "name": "activity",
+     "type": "text",
+     "required": true,
+     "max": 300,
+     "options": null
+    },
+    {
+     "name": "location",
+     "type": "text",
+     "required": false,
+     "max": 160,
+     "options": null
+    },
+    {
+     "name": "quantity",
+     "type": "number",
+     "required": false,
+     "max": 1000000000,
+     "options": null
+    },
+    {
+     "name": "unit",
+     "type": "text",
+     "required": false,
+     "max": 24,
+     "options": null
+    },
+    {
+     "name": "progress_percent",
+     "type": "number",
+     "required": false,
+     "max": 100,
+     "options": null
+    },
+    {
+     "name": "status",
+     "type": "enum",
+     "required": false,
+     "max": null,
+     "options": [
+      "done",
+      "in_progress",
+      "not_started"
+     ]
+    }
+   ],
+   "manpower": [
+    {
+     "name": "trade",
+     "type": "text",
+     "required": true,
+     "max": 120,
+     "options": null
+    },
+    {
+     "name": "count",
+     "type": "int",
+     "required": false,
+     "max": 10000,
+     "options": null
+    },
+    {
+     "name": "hours",
+     "type": "number",
+     "required": false,
+     "max": 24,
+     "options": null
+    },
+    {
+     "name": "contractor",
+     "type": "text",
+     "required": false,
+     "max": 160,
+     "options": null
+    }
+   ],
+   "equipment": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "max": 160,
+     "options": null
+    },
+    {
+     "name": "count",
+     "type": "int",
+     "required": false,
+     "max": 1000,
+     "options": null
+    },
+    {
+     "name": "hours",
+     "type": "number",
+     "required": false,
+     "max": 24,
+     "options": null
+    },
+    {
+     "name": "condition",
+     "type": "enum",
+     "required": false,
+     "max": null,
+     "options": [
+      "working",
+      "idle",
+      "broken"
+     ]
+    }
+   ],
+   "materials": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "max": 160,
+     "options": null
+    },
+    {
+     "name": "received",
+     "type": "number",
+     "required": false,
+     "max": 1000000000,
+     "options": null
+    },
+    {
+     "name": "used",
+     "type": "number",
+     "required": false,
+     "max": 1000000000,
+     "options": null
+    },
+    {
+     "name": "unit",
+     "type": "text",
+     "required": false,
+     "max": 24,
+     "options": null
+    },
+    {
+     "name": "supplier",
+     "type": "text",
+     "required": false,
+     "max": 160,
+     "options": null
+    },
+    {
+     "name": "note",
+     "type": "text",
+     "required": false,
+     "max": 300,
+     "options": null
+    }
+   ],
+   "issues": [
+    {
+     "name": "type",
+     "type": "enum",
+     "required": false,
+     "max": null,
+     "options": [
+      "delay",
+      "quality",
+      "design",
+      "supply",
+      "other"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "text",
+     "required": true,
+     "max": 600,
+     "options": null
+    },
+    {
+     "name": "impact",
+     "type": "text",
+     "required": false,
+     "max": 300,
+     "options": null
+    },
+    {
+     "name": "action",
+     "type": "text",
+     "required": false,
+     "max": 300,
+     "options": null
+    },
+    {
+     "name": "owner",
+     "type": "text",
+     "required": false,
+     "max": 160,
+     "options": null
+    },
+    {
+     "name": "resolved",
+     "type": "bool",
+     "required": false,
+     "max": 1,
+     "options": null
+    }
+   ],
+   "safety": [
+    {
+     "name": "type",
+     "type": "enum",
+     "required": false,
+     "max": null,
+     "options": [
+      "observation",
+      "near_miss",
+      "incident",
+      "toolbox_talk"
+     ]
+    },
+    {
+     "name": "description",
+     "type": "text",
+     "required": true,
+     "max": 600,
+     "options": null
+    },
+    {
+     "name": "action",
+     "type": "text",
+     "required": false,
+     "max": 300,
+     "options": null
+    }
+   ],
+   "visitors": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "max": 160,
+     "options": null
+    },
+    {
+     "name": "organisation",
+     "type": "text",
+     "required": false,
+     "max": 160,
+     "options": null
+    },
+    {
+     "name": "purpose",
+     "type": "text",
+     "required": false,
+     "max": 300,
+     "options": null
+    },
+    {
+     "name": "instruction",
+     "type": "text",
+     "required": false,
+     "max": 600,
+     "options": null
+    }
+   ],
+   "next_day": [
+    {
+     "name": "plan",
+     "type": "text",
+     "required": true,
+     "max": 600,
+     "options": null
+    },
+    {
+     "name": "needs",
+     "type": "text",
+     "required": false,
+     "max": 300,
+     "options": null
+    }
+   ]
+  },
+  "units": [
+   "cft",
+   "sft",
+   "rft",
+   "bag",
+   "ton",
+   "kg",
+   "truck",
+   "trip",
+   "pcs",
+   "m",
+   "m3",
+   "m2",
+   "litre"
+  ],
+  "shifts": [
+   "full_day",
+   "day",
+   "night"
+  ],
+  "weather": [
+   "sunny",
+   "cloudy",
+   "rain",
+   "storm",
+   "fog"
+  ],
+  "no_work_reasons": [
+   "holiday",
+   "weekly_off",
+   "weather",
+   "strike",
+   "material_shortage",
+   "labour_shortage",
+   "client_instruction",
+   "other"
+  ],
+  "photo_categories": [
+   "progress",
+   "material",
+   "equipment",
+   "issue",
+   "safety",
+   "other"
+  ],
+  "upload": {
+   "part_bytes": 1048576,
+   "voice_bytes": 8388608,
+   "photo_bytes": 12582912,
+   "voice_seconds": 300,
+   "voice_notes_per_log": 20
+  },
+  "support_email": "support@geckox.net",
+  "site": "http://127.0.0.1:8324/"
+ },
+ "changes": {
+  "changes": [
+   {
+    "entity": "project",
+    "id": "01a29e7a-cf7e-7733-b469-959c53c6f7ba",
+    "change": "upsert",
+    "data": {
+     "id": "01a29e7a-cf7e-7733-b469-959c53c6f7ba",
+     "code": "P01",
+     "name_bn": "গ্রিন হাউজ ভবন",
+     "name_en": "Green House Building",
+     "client": null,
+     "consultant": null,
+     "location": "বনানী, ঢাকা",
+     "starts_on": null,
+     "ends_on": null,
+     "status": "active",
+     "glossary_terms": [],
+     "member_ids": [],
+     "lock_version": 2,
+     "updated_at": "2026-12-22T15:59:50Z"
+    }
+   },
+   {
+    "entity": "project",
+    "id": "01a29e7a-d8dc-7cfd-983e-99cd0f909ed5",
+    "change": "upsert",
+    "data": {
+     "id": "01a29e7a-d8dc-7cfd-983e-99cd0f909ed5",
+     "code": "MGS",
+     "name_bn": "মিরপুর গার্মেন্টস শেড",
+     "name_en": "Mirpur garment shed",
+     "client": null,
+     "consultant": null,
+     "location": null,
+     "starts_on": null,
+     "ends_on": null,
+     "status": "active",
+     "glossary_terms": [],
+     "member_ids": [],
+     "lock_version": 1,
+     "updated_at": "2026-12-22T15:59:40Z"
+    }
+   },
+   {
+    "entity": "log",
+    "id": "01a29e7a-e1eb-76b4-9d3d-589ed548b752",
+    "change": "upsert",
+    "data": {
+     "id": "01a29e7a-e1eb-76b4-9d3d-589ed548b752",
+     "project": {
+      "id": "01a29e7a-cf7e-7733-b469-959c53c6f7ba",
+      "code": "P01",
+      "name_bn": "গ্রিন হাউজ ভবন",
+      "name_en": "Green House Building"
+     },
+     "number": 1,
+     "date": "2026-12-21",
+     "shift": "full_day",
+     "log_type": "normal",
+     "no_work_reason": null,
+     "status": "approved",
+     "revision": 1,
+     "language": "bn",
+     "summary_bn": "দ্বিতীয় তলার ছাদ ঢালাই হয়েছে। দুপুরে বৃষ্টিতে দুই ঘণ্টা কাজ বন্ধ ছিল।",
+     "summary_en": null,
+     "problem": null,
+     "lock_version": 8,
+     "author": {
+      "id": "01a29e7a-cf15-749b-910e-2903629a5c96",
+      "name": "রাকিব হাসান"
+     },
+     "approved_at": "2026-12-22T15:59:46Z",
+     "updated_at": "2026-12-22T15:59:46Z",
+     "weather": "rain",
+     "weather_note": "দুপুরে বৃষ্টি",
+     "hours_lost": 2.0,
+     "capture_notes": "আজ কলাম ঢালাই হয়েছে।",
+     "return_note": null,
+     "process_count": 1,
+     "open_questions": [
+      "সিমেন্ট কত ব্যাগ খরচ হয়েছে?"
+     ],
+     "carried_from": null,
+     "submitted_by": null,
+     "submitted_at": null,
+     "approved_by": {
+      "id": "01a29e7a-cf15-749b-910e-2903629a5c96",
+      "name": "রাকিব হাসান"
+     },
+     "items": {
+      "work_done": [
+       {
+        "id": "01a29e7a-e5b4-7bd2-be13-6f5346c98328",
+        "section": "work_done",
+        "position": 1,
+        "data": {
+         "activity": "ছাদ ঢালাই",
+         "location": "দ্বিতীয় তলা",
+         "quantity": 350,
+         "unit": "cft",
+         "progress_percent": null,
+         "status": "done"
+        },
+        "source": {
+         "type": "voice",
+         "id": "01a29e7a-e2d3-7818-a1ac-e081b15069f9",
+         "start_ms": 0,
+         "end_ms": 6000
+        },
+        "spoken": "সাড়ে তিনশ ঘনফুট",
+        "confidence": 0.92,
+        "needs_check": false,
+        "lock_version": 1
+       }
+      ],
+      "manpower": [
+       {
+        "id": "01a29e7a-e5b5-7760-b1b9-e980680db2f6",
+        "section": "manpower",
+        "position": 1,
+        "data": {
+         "trade": "রাজমিস্ত্রি",
+         "count": 8,
+         "hours": null,
+         "contractor": null
+        },
+        "source": {
+         "type": "voice",
+         "id": "01a29e7a-e2d3-7818-a1ac-e081b15069f9",
+         "start_ms": null,
+         "end_ms": null
+        },
+        "spoken": "রাজমিস্ত্রি আটজন",
+        "confidence": 0.92,
+        "needs_check": false,
+        "lock_version": 1
+       },
+       {
+        "id": "01a29e7a-e5b5-7da5-b1b9-e980687ca293",
+        "section": "manpower",
+        "position": 2,
+        "data": {
+         "trade": "হেলপার",
+         "count": 12,
+         "hours": null,
+         "contractor": null
+        },
+        "source": {
+         "type": "voice",
+         "id": "01a29e7a-e2d3-7818-a1ac-e081b15069f9",
+         "start_ms": null,
+         "end_ms": null
+        },
+        "spoken": "হেলপার বারোজন",
+        "confidence": 0.92,
+        "needs_check": false,
+        "lock_version": 1
+       }
+      ],
+      "equipment": [],
+      "materials": [
+       {
+        "id": "01a29e7a-e5b6-77df-9a45-751141e5d47e",
+        "section": "materials",
+        "position": 1,
+        "data": {
+         "name": "সিমেন্ট",
+         "received": 30,
+         "used": null,
+         "unit": "bag",
+         "supplier": null,
+         "note": null
+        },
+        "source": {
+         "type": "voice",
+         "id": "01a29e7a-e2d3-7818-a1ac-e081b15069f9",
+         "start_ms": null,
+         "end_ms": null
+        },
+        "spoken": "না না, ত্রিশ ব্যাগ",
+        "confidence": 0.61,
+        "needs_check": false,
+        "lock_version": 2
+       }
+      ],
+      "issues": [
+       {
+        "id": "01a29e7a-e5b7-70dd-8ac7-1ee38999b367",
+        "section": "issues",
+        "position": 1,
+        "data": {
+         "type": "delay",
+         "description": "বৃষ্টিতে কাজ বন্ধ ছিল",
+         "impact": "দুই ঘণ্টা দেরি",
+         "action": null,
+         "owner": null,
+         "resolved": false
+        },
+        "source": {
+         "type": "voice",
+         "id": "01a29e7a-e2d3-7818-a1ac-e081b15069f9",
+         "start_ms": null,
+         "end_ms": null
+        },
+        "spoken": "বৃষ্টিতে দুই ঘণ্টা কাজ বন্ধ ছিল",
+        "confidence": 0.92,
+        "needs_check": false,
+        "lock_version": 1
+       }
+      ],
+      "safety": [],
+      "visitors": [],
+      "next_day": [
+       {
+        "id": "01a29e7a-e5b7-7aa3-8ac7-1ee38a8b81a8",
+        "section": "next_day",
+        "position": 1,
+        "data": {
+         "plan": "কলামের শাটারিং শুরু",
+         "needs": null
+        },
+        "source": {
+         "type": "voice",
+         "id": "01a29e7a-e2d3-7818-a1ac-e081b15069f9",
+         "start_ms": null,
+         "end_ms": null
+        },
+        "spoken": "কালকে কলামের শাটারিং শুরু হবে",
+        "confidence": 0.92,
+        "needs_check": false,
+        "lock_version": 1
+       }
+      ]
+     },
+     "photos": [
+      {
+       "id": "01a29e7a-e37a-7220-9655-d928fc6887fb",
+       "log_id": "01a29e7a-e1eb-76b4-9d3d-589ed548b752",
+       "position": 1,
+       "caption_bn": "ছাদের রডের কাজ দেখা যাচ্ছে",
+       "caption_en": "Rebar work on the slab",
+       "category": "progress",
+       "related_section": "work_done",
+       "include_in_report": true,
+       "needs_check": false,
+       "confidence": 0.88,
+       "taken_at": "2026-12-22T15:59:43Z",
+       "taken_from": "phone",
+       "width": 1200,
+       "height": 900,
+       "bytes": 20376,
+       "lock_version": 2
+      },
+      {
+       "id": "01a29e7a-e42f-7a6e-a29a-809955dee290",
+       "log_id": "01a29e7a-e1eb-76b4-9d3d-589ed548b752",
+       "position": 2,
+       "caption_bn": "ছাদের রডের কাজ দেখা যাচ্ছে",
+       "caption_en": "Rebar work on the slab",
+       "category": "progress",
+       "related_section": "work_done",
+       "include_in_report": true,
+       "needs_check": false,
+       "confidence": 0.88,
+       "taken_at": "2026-12-22T15:59:43Z",
+       "taken_from": "phone",
+       "width": 1200,
+       "height": 900,
+       "bytes": 20376,
+       "lock_version": 2
+      }
+     ],
+     "voice_notes": [
+      {
+       "id": "01a29e7a-e2d3-7818-a1ac-e081b15069f9",
+       "log_id": "01a29e7a-e1eb-76b4-9d3d-589ed548b752",
+       "position": 1,
+       "duration_ms": 5120,
+       "bytes": 21042,
+       "has_audio": true,
+       "language": "bn",
+       "transcript": "আজকে দ্বিতীয় তলার ছাদ ঢালাই হয়েছে, সাড়ে তিনশ ঘনফুট। রাজমিস্ত্রি আটজন আর হেলপার বারোজন ছিল। সিমেন্ট এসেছে পঞ্চাশ ব্যাগ, না না, ত্রিশ ব্যাগ। দুপুরে বৃষ্টিতে দুই ঘণ্টা কাজ বন্ধ ছিল। কালকে কলামের শাটারিং শুরু হবে।",
+       "segments": [
+        {
+         "start_ms": 0,
+         "end_ms": 5120,
+         "text": "আজকে দ্বিতীয় তলার ছাদ ঢালাই হয়েছে, সাড়ে তিনশ ঘনফুট।"
+        },
+        {
+         "start_ms": 5119,
+         "end_ms": 5120,
+         "text": "রাজমিস্ত্রি আটজন আর হেলপার বারোজন ছিল।"
+        },
+        {
+         "start_ms": 5119,
+         "end_ms": 5120,
+         "text": "সিমেন্ট এসেছে পঞ্চাশ ব্যাগ, না না, ত্রিশ ব্যাগ।"
+        },
+        {
+         "start_ms": 5119,
+         "end_ms": 5120,
+         "text": "দুপুরে বৃষ্টিতে দুই ঘণ্টা কাজ বন্ধ ছিল।"
+        },
+        {
+         "start_ms": 5119,
+         "end_ms": 5120,
+         "text": "কালকে কলামের শাটারিং শুরু হবে।"
+        }
+       ],
+       "transcript_edited": false,
+       "recorded_at": "2026-12-22T15:59:43Z",
+       "lock_version": 2
+      }
+     ],
+     "progress": null
+    }
+   },
+   {
+    "entity": "log",
+    "id": "01a29e7a-f156-78bc-85e8-d0692fbc962e",
+    "change": "upsert",
+    "data": {
+     "id": "01a29e7a-f156-78bc-85e8-d0692fbc962e",
+     "project": {
+      "id": "01a29e7a-cf7e-7733-b469-959c53c6f7ba",
+      "code": "P01",
+      "name_bn": "গ্রিন হাউজ ভবন",
+      "name_en": "Green House Building"
+     },
+     "number": 2,
+     "date": "2026-12-20",
+     "shift": "full_day",
+     "log_type": "normal",
+     "no_work_reason": null,
+     "status": "pending_approval",
+     "revision": 1,
+     "language": "bn",
+     "summary_bn": "দ্বিতীয় তলার ছাদ ঢালাই হয়েছে। দুপুরে বৃষ্টিতে দুই ঘণ্টা কাজ বন্ধ ছিল।",
+     "summary_en": null,
+     "problem": null,
+     "lock_version": 8,
+     "author": {
+      "id": "01a29e7a-cf15-749b-910e-2903629a5c96",
+      "name": "রাকিব হাসান"
+     },
+     "approved_at": null,
+     "updated_at": "2026-12-22T15:59:50Z",
+     "weather": "rain",
+     "weather_note": "দুপুরে বৃষ্টি",
+     "hours_lost": 2.0,
+     "capture_notes": "আজ কলাম ঢালাই হয়েছে।",
+     "return_note": null,
+     "process_count": 1,
+     "open_questions": [
+      "সিমেন্ট কত ব্যাগ খরচ হয়েছে?"
+     ],
+     "carried_from": null,
+     "submitted_by": {
+      "id": "01a29e7a-cf15-749b-910e-2903629a5c96",
+      "name": "রাকিব হাসান"
+     },
+     "submitted_at": "2026-12-22T15:59:50Z",
+     "approved_by": null,
+     "items": {
+      "work_done": [
+       {
+        "id": "01a29e7a-f403-7c20-85f8-9b516bca9eb5",
+        "section": "work_done",
+        "position": 1,
+        "data": {
+         "activity": "ছাদ ঢালাই",
+         "location": "দ্বিতীয় তলা",
+         "quantity": 350,
+         "unit": "cft",
+         "progress_percent": null,
+         "status": "done"
+        },
+        "source": {
+         "type": "voice",
+         "id": "01a29e7a-f1dc-715c-b96d-fba7f521f896",
+         "start_ms": 0,
+         "end_ms": 6000
+        },
+        "spoken": "সাড়ে তিনশ ঘনফুট",
+        "confidence": 0.92,
+        "needs_check": false,
+        "lock_version": 1
+       }
+      ],
+      "manpower": [
+       {
+        "id": "01a29e7a-f404-7400-8d5e-2570f1b85981",
+        "section": "manpower",
+        "position": 1,
+        "data": {
+         "trade": "রাজমিস্ত্রি",
+         "count": 8,
+         "hours": null,
+         "contractor": null
+        },
+        "source": {
+         "type": "voice",
+         "id": "01a29e7a-f1dc-715c-b96d-fba7f521f896",
+         "start_ms": null,
+         "end_ms": null
+        },
+        "spoken": "রাজমিস্ত্রি আটজন",
+        "confidence": 0.92,
+        "needs_check": false,
+        "lock_version": 1
+       },
+       {
+        "id": "01a29e7a-f404-7989-8d5e-2570f2af2653",
+        "section": "manpower",
+        "position": 2,
+        "data": {
+         "trade": "হেলপার",
+         "count": 12,
+         "hours": null,
+         "contractor": null
+        },
+        "source": {
+         "type": "voice",
+         "id": "01a29e7a-f1dc-715c-b96d-fba7f521f896",
+         "start_ms": null,
+         "end_ms": null
+        },
+        "spoken": "হেলপার বারোজন",
+        "confidence": 0.92,
+        "needs_check": false,
+        "lock_version": 1
+       }
+      ],
+      "equipment": [],
+      "materials": [
+       {
+        "id": "01a29e7a-f404-7f99-8d5e-2570f36bffe3",
+        "section": "materials",
+        "position": 1,
+        "data": {
+         "name": "সিমেন্ট",
+         "received": 30,
+         "used": null,
+         "unit": "bag",
+         "supplier": null,
+         "note": null
+        },
+        "source": {
+         "type": "voice",
+         "id": "01a29e7a-f1dc-715c-b96d-fba7f521f896",
+         "start_ms": null,
+         "end_ms": null
+        },
+        "spoken": "না না, ত্রিশ ব্যাগ",
+        "confidence": 0.61,
+        "needs_check": false,
+        "lock_version": 2
+       }
+      ],
+      "issues": [
+       {
+        "id": "01a29e7a-f405-74dd-8307-3a1a57943cee",
+        "section": "issues",
+        "position": 1,
+        "data": {
+         "type": "delay",
+         "description": "বৃষ্টিতে কাজ বন্ধ ছিল",
+         "impact": "দুই ঘণ্টা দেরি",
+         "action": null,
+         "owner": null,
+         "resolved": false
+        },
+        "source": {
+         "type": "voice",
+         "id": "01a29e7a-f1dc-715c-b96d-fba7f521f896",
+         "start_ms": null,
+         "end_ms": null
+        },
+        "spoken": "বৃষ্টিতে দুই ঘণ্টা কাজ বন্ধ ছিল",
+        "confidence": 0.92,
+        "needs_check": false,
+        "lock_version": 1
+       }
+      ],
+      "safety": [],
+      "visitors": [],
+      "next_day": [
+       {
+        "id": "01a29e7a-f405-7d58-8307-3a1a57e9b803",
+        "section": "next_day",
+        "position": 1,
+        "data": {
+         "plan": "কলামের শাটারিং শুরু",
+         "needs": null
+        },
+        "source": {
+         "type": "voice",
+         "id": "01a29e7a-f1dc-715c-b96d-fba7f521f896",
+         "start_ms": null,
+         "end_ms": null
+        },
+        "spoken": "কালকে কলামের শাটারিং শুরু হবে",
+        "confidence": 0.92,
+        "needs_check": false,
+        "lock_version": 1
+       }
+      ]
+     },
+     "photos": [
+      {
+       "id": "01a29e7a-f28e-72c0-adb5-29655c84afbc",
+       "log_id": "01a29e7a-f156-78bc-85e8-d0692fbc962e",
+       "position": 1,
+       "caption_bn": "ছাদের রডের কাজ দেখা যাচ্ছে",
+       "caption_en": "Rebar work on the slab",
+       "category": "progress",
+       "related_section": "work_done",
+       "include_in_report": true,
+       "needs_check": false,
+       "confidence": 0.88,
+       "taken_at": "2026-12-22T15:59:47Z",
+       "taken_from": "phone",
+       "width": 1200,
+       "height": 900,
+       "bytes": 20376,
+       "lock_version": 2
+      },
+      {
+       "id": "01a29e7a-f369-7912-9bce-638fcb1d497e",
+       "log_id": "01a29e7a-f156-78bc-85e8-d0692fbc962e",
+       "position": 2,
+       "caption_bn": "ছাদের রডের কাজ দেখা যাচ্ছে",
+       "caption_en": "Rebar work on the slab",
+       "category": "progress",
+       "related_section": "work_done",
+       "include_in_report": true,
+       "needs_check": false,
+       "confidence": 0.88,
+       "taken_at": "2026-12-22T15:59:47Z",
+       "taken_from": "phone",
+       "width": 1200,
+       "height": 900,
+       "bytes": 20376,
+       "lock_version": 2
+      }
+     ],
+     "voice_notes": [
+      {
+       "id": "01a29e7a-f1dc-715c-b96d-fba7f521f896",
+       "log_id": "01a29e7a-f156-78bc-85e8-d0692fbc962e",
+       "position": 1,
+       "duration_ms": 5120,
+       "bytes": 21042,
+       "has_audio": true,
+       "language": "bn",
+       "transcript": "আজকে দ্বিতীয় তলার ছাদ ঢালাই হয়েছে, সাড়ে তিনশ ঘনফুট। রাজমিস্ত্রি আটজন আর হেলপার বারোজন ছিল। সিমেন্ট এসেছে পঞ্চাশ ব্যাগ, না না, ত্রিশ ব্যাগ। দুপুরে বৃষ্টিতে দুই ঘণ্টা কাজ বন্ধ ছিল। কালকে কলামের শাটারিং শুরু হবে।",
+       "segments": [
+        {
+         "start_ms": 0,
+         "end_ms": 5120,
+         "text": "আজকে দ্বিতীয় তলার ছাদ ঢালাই হয়েছে, সাড়ে তিনশ ঘনফুট।"
+        },
+        {
+         "start_ms": 5119,
+         "end_ms": 5120,
+         "text": "রাজমিস্ত্রি আটজন আর হেলপার বারোজন ছিল।"
+        },
+        {
+         "start_ms": 5119,
+         "end_ms": 5120,
+         "text": "সিমেন্ট এসেছে পঞ্চাশ ব্যাগ, না না, ত্রিশ ব্যাগ।"
+        },
+        {
+         "start_ms": 5119,
+         "end_ms": 5120,
+         "text": "দুপুরে বৃষ্টিতে দুই ঘণ্টা কাজ বন্ধ ছিল।"
+        },
+        {
+         "start_ms": 5119,
+         "end_ms": 5120,
+         "text": "কালকে কলামের শাটারিং শুরু হবে।"
+        }
+       ],
+       "transcript_edited": false,
+       "recorded_at": "2026-12-22T15:59:47Z",
+       "lock_version": 2
+      }
+     ],
+     "progress": null
+    }
+   },
+   {
+    "entity": "log",
+    "id": "01a29e7a-fe54-7ea4-b080-6409370667a8",
+    "change": "upsert",
+    "data": {
+     "id": "01a29e7a-fe54-7ea4-b080-6409370667a8",
+     "project": {
+      "id": "01a29e7a-cf7e-7733-b469-959c53c6f7ba",
+      "code": "P01",
+      "name_bn": "গ্রিন হাউজ ভবন",
+      "name_en": "Green House Building"
+     },
+     "number": 3,
+     "date": "2026-12-18",
+     "shift": "full_day",
+     "log_type": "no_work",
+     "no_work_reason": "weather",
+     "status": "review",
+     "revision": 1,
+     "language": "bn",
+     "summary_bn": null,
+     "summary_en": null,
+     "problem": null,
+     "lock_version": 1,
+     "author": {
+      "id": "01a29e7a-cf15-749b-910e-2903629a5c96",
+      "name": "রাকিব হাসান"
+     },
+     "approved_at": null,
+     "updated_at": "2026-12-22T15:59:50Z",
+     "weather": null,
+     "weather_note": null,
+     "hours_lost": 8.0,
+     "capture_notes": null,
+     "return_note": null,
+     "process_count": 0,
+     "open_questions": [],
+     "carried_from": null,
+     "submitted_by": null,
+     "submitted_at": null,
+     "approved_by": null,
+     "items": {
+      "work_done": [],
+      "manpower": [],
+      "equipment": [],
+      "materials": [],
+      "issues": [],
+      "safety": [],
+      "visitors": [],
+      "next_day": []
+     },
+     "photos": [],
+     "voice_notes": [],
+     "progress": null
+    }
+   },
+   {
+    "entity": "log",
+    "id": "01a29e7a-fe56-70a9-bc09-b624cc8cb246",
+    "change": "upsert",
+    "data": {
+     "id": "01a29e7a-fe56-70a9-bc09-b624cc8cb246",
+     "project": {
+      "id": "01a29e7a-cf7e-7733-b469-959c53c6f7ba",
+      "code": "P01",
+      "name_bn": "গ্রিন হাউজ ভবন",
+      "name_en": "Green House Building"
+     },
+     "number": 4,
+     "date": "2026-12-22",
+     "shift": "full_day",
+     "log_type": "normal",
+     "no_work_reason": null,
+     "status": "review",
+     "revision": 1,
+     "language": "bn",
+     "summary_bn": "দ্বিতীয় তলার ছাদ ঢালাই হয়েছে। দুপুরে বৃষ্টিতে দুই ঘণ্টা কাজ বন্ধ ছিল।",
+     "summary_en": null,
+     "problem": null,
+     "lock_version": 6,
+     "author": {
+      "id": "01a29e7a-cf15-749b-910e-2903629a5c96",
+      "name": "রাকিব হাসান"
+     },
+     "approved_at": null,
+     "updated_at": "2026-12-22T15:59:51Z",
+     "weather": "rain",
+     "weather_note": "দুপুরে বৃষ্টি",
+     "hours_lost": 2.0,
+     "capture_notes": "আজ কলাম ঢালাই হয়েছে।",
+     "return_note": null,
+     "process_count": 1,
+     "open_questions": [
+      "সিমেন্ট কত ব্যাগ খরচ হয়েছে?"
+     ],
+     "carried_from": null,
+     "submitted_by": null,
+     "submitted_at": null,
+     "approved_by": null,
+     "items": {
+      "work_done": [
+       {
+        "id": "01a29e7b-0118-7b8d-8907-85fd3a295f46",
+        "section": "work_done",
+        "position": 1,
+        "data": {
+         "activity": "ছাদ ঢালাই",
+         "location": "দ্বিতীয় তলা",
+         "quantity": 350,
+         "unit": "cft",
+         "progress_percent": null,
+         "status": "done"
+        },
+        "source": {
+         "type": "voice",
+         "id": "01a29e7a-ff33-764d-a37c-7c9cb2ddc230",
+         "start_ms": 0,
+         "end_ms": 6000
+        },
+        "spoken": "সাড়ে তিনশ ঘনফুট",
+        "confidence": 0.92,
+        "needs_check": false,
+        "lock_version": 1
+       }
+      ],
+      "manpower": [
+       {
+        "id": "01a29e7b-0119-7293-b111-e46d133adad5",
+        "section": "manpower",
+        "position": 1,
+        "data": {
+         "trade": "রাজমিস্ত্রি",
+         "count": 8,
+         "hours": null,
+         "contractor": null
+        },
+        "source": {
+         "type": "voice",
+         "id": "01a29e7a-ff33-764d-a37c-7c9cb2ddc230",
+         "start_ms": null,
+         "end_ms": null
+        },
+        "spoken": "রাজমিস্ত্রি আটজন",
+        "confidence": 0.92,
+        "needs_check": false,
+        "lock_version": 1
+       },
+       {
+        "id": "01a29e7b-0119-772f-b111-e46d13cd649c",
+        "section": "manpower",
+        "position": 2,
+        "data": {
+         "trade": "হেলপার",
+         "count": 12,
+         "hours": null,
+         "contractor": null
+        },
+        "source": {
+         "type": "voice",
+         "id": "01a29e7a-ff33-764d-a37c-7c9cb2ddc230",
+         "start_ms": null,
+         "end_ms": null
+        },
+        "spoken": "হেলপার বারোজন",
+        "confidence": 0.92,
+        "needs_check": false,
+        "lock_version": 1
+       }
+      ],
+      "equipment": [],
+      "materials": [
+       {
+        "id": "01a29e7b-0119-7c9f-b111-e46d146af5fb",
+        "section": "materials",
+        "position": 1,
+        "data": {
+         "name": "সিমেন্ট",
+         "received": 30,
+         "used": null,
+         "unit": "bag",
+         "supplier": null,
+         "note": null
+        },
+        "source": {
+         "type": "voice",
+         "id": "01a29e7a-ff33-764d-a37c-7c9cb2ddc230",
+         "start_ms": null,
+         "end_ms": null
+        },
+        "spoken": "না না, ত্রিশ ব্যাগ",
+        "confidence": 0.61,
+        "needs_check": true,
+        "lock_version": 1
+       }
+      ],
+      "issues": [
+       {
+        "id": "01a29e7b-011a-7195-b3ea-f1c5202d3fb3",
+        "section": "issues",
+        "position": 1,
+        "data": {
+         "type": "delay",
+         "description": "বৃষ্টিতে কাজ বন্ধ ছিল",
+         "impact": "দুই ঘণ্টা দেরি",
+         "action": null,
+         "owner": null,
+         "resolved": false
+        },
+        "source": {
+         "type": "voice",
+         "id": "01a29e7a-ff33-764d-a37c-7c9cb2ddc230",
+         "start_ms": null,
+         "end_ms": null
+        },
+        "spoken": "বৃষ্টিতে দুই ঘণ্টা কাজ বন্ধ ছিল",
+        "confidence": 0.92,
+        "needs_check": false,
+        "lock_version": 1
+       }
+      ],
+      "safety": [],
+      "visitors": [],
+      "next_day": [
+       {
+        "id": "01a29e7b-011a-76f5-b3ea-f1c520a145cf",
+        "section": "next_day",
+        "position": 1,
+        "data": {
+         "plan": "কলামের শাটারিং শুরু",
+         "needs": null
+        },
+        "source": {
+         "type": "voice",
+         "id": "01a29e7a-ff33-764d-a37c-7c9cb2ddc230",
+         "start_ms": null,
+         "end_ms": null
+        },
+        "spoken": "কালকে কলামের শাটারিং শুরু হবে",
+        "confidence": 0.92,
+        "needs_check": false,
+        "lock_version": 1
+       }
+      ]
+     },
+     "photos": [
+      {
+       "id": "01a29e7a-ffcc-782d-93d9-f0f0dd24e923",
+       "log_id": "01a29e7a-fe56-70a9-bc09-b624cc8cb246",
+       "position": 1,
+       "caption_bn": "ছাদের রডের কাজ দেখা যাচ্ছে",
+       "caption_en": "Rebar work on the slab",
+       "category": "progress",
+       "related_section": "work_done",
+       "include_in_report": true,
+       "needs_check": false,
+       "confidence": 0.88,
+       "taken_at": "2026-12-22T15:59:50Z",
+       "taken_from": "phone",
+       "width": 1200,
+       "height": 900,
+       "bytes": 20376,
+       "lock_version": 2
+      },
+      {
+       "id": "01a29e7b-005e-70e5-90ae-c4aafeef0418",
+       "log_id": "01a29e7a-fe56-70a9-bc09-b624cc8cb246",
+       "position": 2,
+       "caption_bn": "ছাদের রডের কাজ দেখা যাচ্ছে",
+       "caption_en": "Rebar work on the slab",
+       "category": "progress",
+       "related_section": "work_done",
+       "include_in_report": true,
+       "needs_check": false,
+       "confidence": 0.88,
+       "taken_at": "2026-12-22T15:59:50Z",
+       "taken_from": "phone",
+       "width": 1200,
+       "height": 900,
+       "bytes": 20376,
+       "lock_version": 2
+      }
+     ],
+     "voice_notes": [
+      {
+       "id": "01a29e7a-ff33-764d-a37c-7c9cb2ddc230",
+       "log_id": "01a29e7a-fe56-70a9-bc09-b624cc8cb246",
+       "position": 1,
+       "duration_ms": 5120,
+       "bytes": 21042,
+       "has_audio": true,
+       "language": "bn",
+       "transcript": "আজকে দ্বিতীয় তলার ছাদ ঢালাই হয়েছে, সাড়ে তিনশ ঘনফুট। রাজমিস্ত্রি আটজন আর হেলপার বারোজন ছিল। সিমেন্ট এসেছে পঞ্চাশ ব্যাগ, না না, ত্রিশ ব্যাগ। দুপুরে বৃষ্টিতে দুই ঘণ্টা কাজ বন্ধ ছিল। কালকে কলামের শাটারিং শুরু হবে।",
+       "segments": [
+        {
+         "start_ms": 0,
+         "end_ms": 5120,
+         "text": "আজকে দ্বিতীয় তলার ছাদ ঢালাই হয়েছে, সাড়ে তিনশ ঘনফুট।"
+        },
+        {
+         "start_ms": 5119,
+         "end_ms": 5120,
+         "text": "রাজমিস্ত্রি আটজন আর হেলপার বারোজন ছিল।"
+        },
+        {
+         "start_ms": 5119,
+         "end_ms": 5120,
+         "text": "সিমেন্ট এসেছে পঞ্চাশ ব্যাগ, না না, ত্রিশ ব্যাগ।"
+        },
+        {
+         "start_ms": 5119,
+         "end_ms": 5120,
+         "text": "দুপুরে বৃষ্টিতে দুই ঘণ্টা কাজ বন্ধ ছিল।"
+        },
+        {
+         "start_ms": 5119,
+         "end_ms": 5120,
+         "text": "কালকে কলামের শাটারিং শুরু হবে।"
+        }
+       ],
+       "transcript_edited": false,
+       "recorded_at": "2026-12-22T15:59:50Z",
+       "lock_version": 2
+      }
+     ],
+     "progress": null
+    }
+   }
+  ],
+  "cursor": "YzE6Nzc",
+  "has_more": false
+ },
+ "notifications": {
+  "items": [],
+  "next_cursor": null
+ },
+ "ledger": {
+  "from": "2026-12-18",
+  "to": "2026-12-22",
+  "logs": 1,
+  "not_approved": 3,
+  "materials": [
+   {
+    "name": "সিমেন্ট",
+    "unit": "bag",
+    "received": 30,
+    "used": null,
+    "days": 1,
+    "last_date": "2026-12-21",
+    "balance": null
+   }
+  ]
+ },
+ "report": {
+  "id": "01a29e7b-0aa3-74fd-9446-999612ff83ac",
+  "project_id": "01a29e7a-cf7e-7733-b469-959c53c6f7ba",
+  "log_id": "01a29e7a-e1eb-76b4-9d3d-589ed548b752",
+  "type": "daily",
+  "language": "bn",
+  "revision": 1,
+  "from": "2026-12-21",
+  "to": "2026-12-21",
+  "draft": false,
+  "status": "ready",
+  "problem": null,
+  "translated": true,
+  "file_name": "P01_2026-12-21_R1_bn.pdf",
+  "bytes": 91256,
+  "pages": 2,
+  "verify_url": "http://127.0.0.1:8323/sitelog/verify/fWmhaV3JQsspKiU8QnmHR2Xmyz1K9Cz7on2sihKIUyy",
+  "revoked_at": null,
+  "created_at": "2026-12-22T15:59:53Z"
+ },
+ "whatsapp": {
+  "text": "*দৈনিক সাইট রিপোর্ট*\nপ্রজেক্ট: গ্রিন হাউজ ভবন\nতারিখ: ২১ ডিসেম্বর ২০২৬\nআবহাওয়া: বৃষ্টি (২ ঘণ্টা কাজ বন্ধ)\nমোট জনবল: ২০\n\n*সম্পন্ন কাজ*\n• ছাদ ঢালাই, দ্বিতীয় তলা, ৩৫০ ঘনফুট\n\nখোলা সমস্যা: ১"
+ }
+}

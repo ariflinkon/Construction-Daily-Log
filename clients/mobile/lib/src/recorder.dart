@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sitelog_core/sitelog_core.dart';
 
@@ -40,9 +41,13 @@ class Recorder extends ChangeNotifier {
   String? get capture => _capture;
   int get ms => _before + (_writer?.ms ?? 0);
 
+  bool _gone = false;
+
   void _tell(Take next) {
     state = next;
-    notifyListeners();
+    if (!_gone) {
+      notifyListeners();
+    }
   }
 
   Future<void> start(String capture, {required String title, required String text}) async {
@@ -90,7 +95,9 @@ class Recorder extends ChangeNotifier {
       } else {
         level = 0;
       }
-      notifyListeners();
+      if (!_gone) {
+        notifyListeners();
+      }
     });
     _tell(Take.recording);
   }
@@ -98,7 +105,7 @@ class Recorder extends ChangeNotifier {
   File _next() {
     final id = newId();
     final path = 'media/$id.aac';
-    store.addMedia(id: id, log: _capture!, kind: 'voice', path: path, at: DateTime.now(), ready: false);
+    store.addMedia(id: id, log: _capture!, kind: 'voice', path: path, at: clock.now(), ready: false);
     _file = id;
     return store.file(path);
   }
@@ -172,6 +179,7 @@ class Recorder extends ChangeNotifier {
 
   @override
   void dispose() {
+    _gone = true;
     unawaited(stop());
     super.dispose();
   }
