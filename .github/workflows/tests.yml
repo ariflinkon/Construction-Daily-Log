@@ -76,6 +76,9 @@ jobs:
       - uses: ./.github/actions/setup
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: sh tools/verify.sh ${{ matrix.browser }}
+      - name: What the pages showed
+        if: failure()
+        run: find storage/e2e-results -name error-context.md -print -exec head -c 7000 {} \;; tail -n 40 storage/logs/laravel.log 2>/dev/null | cut -c1-400 || true
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
