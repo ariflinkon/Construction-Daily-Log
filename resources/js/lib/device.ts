@@ -40,6 +40,20 @@ export interface Media {
     sent: boolean;
 }
 
+/** As it lies on the device: plain bytes, because Safari does not keep files in a private window. */
+type Kept = Omit<Media, 'blob'> & { blob: ArrayBuffer | Blob | null; type?: string };
+
+const keep = async (media: Media): Promise<Kept> => ({
+    ...media,
+    blob: media.blob && (await media.blob.arrayBuffer()),
+    type: media.blob?.type,
+});
+const wake = ({ type, blob, ...media }: Kept): Media => ({
+    ...media,
+    // What was kept before this change is still a file.
+    blob: blob === null || blob instanceof Blob ? blob : new Blob([blob], { type }),
+});
+
 interface Piece {
     media_id: string;
     n: number;
@@ -131,13 +145,14 @@ export async function drafts(owner: string): Promise<Draft[]> {
 }
 
 export async function mediaOf(draftId: string): Promise<Media[]> {
-    const all = await run<Media[]>(['media'], 'readonly', (t) => t.objectStore('media').index('draft_id').getAll(draftId));
+    const all = await run<Kept[]>(['media'], 'readonly', (t) => t.objectStore('media').index('draft_id').getAll(draftId));
 
-    return all.sort((a, b) => a.position - b.position);
+    return all.map(wake).sort((a, b) => a.position - b.position);
 }
 
 export async function addMedia(media: Media): Promise<void> {
-    await run(['media'], 'readwrite', (t) => t.objectStore('media').put(media));
+    const kept = await keep(media);
+    await run(['media'], 'readwrite', (t) => t.objectStore('media').put(kept));
     changed();
 }
 
@@ -150,9 +165,9 @@ const range = (id: string) => IDBKeyRange.bound([id, 0], [id, Infinity]);
 /** Puts the pieces of a recording together. Also mends one that a crash cut short. Null when nothing was heard yet. */
 export async function closeRecording(id: string): Promise<Media | null> {
     const pieces = await run<Piece[]>(['pieces'], 'readonly', (t) => t.objectStore('pieces').getAll(range(id)));
-    const media = await run<Media | undefined>(['media'], 'readonly', (t) => t.objectStore('media').get(id));
+    const media = await run<Kept | undefined>(['media'], 'readonly', (t) => t.objectStore('media').get(id));
     if (!media || media.blob) {
-        return media ?? null;
+        return media ? wake(media) : null;
     }
     const blob = new Blob(
         pieces.map((piece) => piece.data),
@@ -164,9 +179,10 @@ export async function closeRecording(id: string): Promise<Media | null> {
         return null;
     }
     // 32 kbit/s: 4 bytes are one millisecond.
-    const whole = { ...media, blob, bytes: blob.size, ms: Math.round(blob.size / 4) };
+    const whole: Media = { ...wake(media), blob, bytes: blob.size, ms: Math.round(blob.size / 4) };
+    const kept = await keep(whole);
     await run(['media', 'pieces'], 'readwrite', (t) => {
-        t.objectStore('media').put(whole);
+        t.objectStore('media').put(kept);
         t.objectStore('pieces').delete(range(id));
     });
     changed();
