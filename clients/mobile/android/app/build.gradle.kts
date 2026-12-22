@@ -33,6 +33,9 @@ android {
         manifestPlaceholders["label"] = "Site Log"
     }
 
+    // A file for geckox.net: smaller to download, a little larger on the phone. Google Play does this better by itself.
+    packaging.jniLibs.useLegacyPackaging = findProperty("sitelog.small") == "true"
+
     signingConfigs {
         if (signed) {
             create("owner") {

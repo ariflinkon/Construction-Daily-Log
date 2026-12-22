@@ -76,7 +76,7 @@ jobs:
           printf '%s' "$KEYSTORE" | base64 -d > owner.jks
           printf '%s\nstoreFile=owner.jks\n' "$PROPERTIES" > key.properties
       - run: |
-          flutter build apk --release
+          flutter build apk --release --target-platform android-arm,android-arm64 -P sitelog.small=true
           flutter build appbundle --release
         working-directory: clients/mobile
       - name: What is in it
@@ -85,9 +85,8 @@ jobs:
           aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
           ls -l flutter-apk/app-release.apk bundle/release/app-release.aab
           sha256sum flutter-apk/app-release.apk bundle/release/app-release.aab
-          "$aapt2" dump badging flutter-apk/app-release.apk | grep -E "^package|^sdkVersion|^targetSdk|^uses-permission|^application-label:|^native-code"
-          # Google Play refuses libraries that are not made for pages of 16 KB.
-          "$(dirname "$aapt2")/zipalign" -c -P 16 4 flutter-apk/app-release.apk && echo '16 KB pages: ok'
+          "$aapt2" dump badging flutter-apk/app-release.apk | grep -E "^package|dkVersion:|^uses-permission|^application-label:|^native-code"
+          python3 "$GITHUB_WORKSPACE/clients/tool/pages16.py" bundle/release/app-release.aab
       - uses: actions/upload-artifact@v4
         with:
           name: android
@@ -95,6 +94,40 @@ jobs:
             clients/mobile/build/app/outputs/flutter-apk/app-release.apk
             clients/mobile/build/app/outputs/bundle/release/app-release.aab
           retention-days: 14
+
+  release:
+    name: Draft on a test Hub, and the download
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Only needed once that repository is private: a token that may read it.
+      TOKEN: ${{ secrets.GECKOX_READ_TOKEN || github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: site-log
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ariflinkon/GeckoX-Business-Hub
+          ref: main
+          token: ${{ env.TOKEN }}
+          persist-credentials: false
+          path: hub
+      - uses: ./site-log/.github/actions/setup
+        with:
+          node: 'false'
+          folder: site-log
+      - uses: actions/download-artifact@v4
+        with:
+          name: android
+          path: app
+      - run: |
+          composer install --no-interaction --prefer-dist --no-progress --quiet
+          cp ../site-log/clients/tool/ReleaseTest.php tests/Feature/
+          APK=$(find "$GITHUB_WORKSPACE/app" -name '*.apk') php vendor/bin/phpunit --no-progress tests/Feature/ReleaseTest.php
+        working-directory: hub
 
   emulator:
     name: Android emulator
@@ -124,6 +157,9 @@ jobs:
           for _ in $(seq 60); do curl -sf http://10.0.2.2:8323/sitelog/up && break; sleep 1; done
           sudo chmod 666 /dev/kvm
       - run: sh clients/e2e/android.sh
+      - name: Pictures, small, in the log
+        if: always()
+        run: sh clients/tool/pictures.sh
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -158,6 +194,9 @@ jobs:
           xcrun simctl boot "$phone" && xcrun simctl bootstatus "$phone" -b
           xcrun simctl install "$phone" clients/mobile/build/ios/iphonesimulator/Runner.app
           sh clients/e2e/run.sh 8323 net.geckox.sitelog
+      - name: Pictures, small, in the log
+        if: always()
+        run: sh clients/tool/pictures.sh
       - if: always()
         uses: actions/upload-artifact@v4
         with:
