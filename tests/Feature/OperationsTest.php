@@ -22,7 +22,7 @@ it('restores a backup exactly, and refuses a wrong key or a damaged file', funct
     config(['sitelog.backup.key' => 'base64:'.base64_encode(random_bytes(32))]);
     $owner = owner();
     approved($owner, project($owner));
-    $all = fn (): array => collect(Schema::getTableListing(schemaQualified: false))->reject(fn (string $t): bool => in_array($t, ['cache', 'cache_locks', 'sessions', 'jobs', 'migrations', 'idempotency_keys'], true))->mapWithKeys(fn (string $t): array => [$t => DB::table($t)->get()->map(fn ($row) => (array) $row)->all()])->all();
+    $all = fn (): array => collect(Schema::getTableListing(Schema::getCurrentSchemaListing(), false))->reject(fn (string $t): bool => in_array($t, ['cache', 'cache_locks', 'sessions', 'jobs', 'migrations', 'idempotency_keys'], true))->mapWithKeys(fn (string $t): array => [$t => DB::table($t)->get()->map(fn ($row) => (array) $row)->all()])->all();
     $before = $all();
     $file = app(Backup::class)->run();
     $sealed = Storage::disk('local')->get($file);
@@ -89,7 +89,7 @@ it('removes a company 30 days after its owner asked, and nothing of another', fu
     scheduled('clean');
     expect(Company::query()->pluck('id')->all())->toBe([$stays->current_company_id]);
     Storage::disk('local')->assertMissing($path);
-    foreach (Schema::getTableListing(schemaQualified: false) as $table) {
+    foreach (Schema::getTableListing(Schema::getCurrentSchemaListing(), false) as $table) {
         if (Schema::hasColumn($table, 'company_id') && $table !== 'audit_logs') {
             expect(DB::table($table)->where('company_id', $goes->current_company_id)->count())->toBe(0, $table);
         }

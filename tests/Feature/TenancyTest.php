@@ -162,7 +162,7 @@ it('does not find a share link or a report by guessing', function (): void {
 
 it('has a company column and a scope on every table a company owns', function (): void {
     $open = ['users', 'sessions', 'companies', 'migrations', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'settings', 'announcements', 'access_snapshots', 'app_refresh_tokens'];
-    foreach (Schema::getTableListing(schemaQualified: false) as $table) {
+    foreach (Schema::getTableListing(Schema::getCurrentSchemaListing(), false) as $table) {
         expect(in_array($table, $open, true) || Schema::hasColumn($table, 'company_id'))->toBeTrue("$table has no company_id");
     }
     foreach (glob(app_path('Models/*.php')) as $file) {

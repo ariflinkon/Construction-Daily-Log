@@ -1,0 +1,33 @@
+name: Set up
+description: PHP, Node, packages and a local .env
+
+inputs:
+  php: { default: '8.3', description: PHP version }
+  node: { default: 'true', description: Whether the Node packages are needed }
+  folder: { default: '.', description: Where Site Log is }
+
+runs:
+  using: composite
+  steps:
+    - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+      with:
+        php-version: ${{ inputs.php }}
+        extensions: gd, intl, mbstring, pdo_mysql, pdo_sqlite, sqlite3, zip, exif
+        ini-values: memory_limit=512M
+        tools: composer:v2
+        coverage: none
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      if: inputs.node == 'true'
+      with:
+        node-version: '22'
+        cache: npm
+        cache-dependency-path: ${{ inputs.folder }}/package-lock.json
+    - shell: bash
+      working-directory: ${{ inputs.folder }}
+      env:
+        NODE: ${{ inputs.node }}
+      run: |
+        composer install --no-interaction --prefer-dist --no-progress
+        [ "$NODE" = true ] && npm ci --no-audit --no-fund
+        cp .env.example .env
+        php artisan key:generate

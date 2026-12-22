@@ -19,12 +19,27 @@ const running = [];
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 /** The variables of this shell, except those that would change one of the apps. */
-const base = Object.fromEntries(['PATH', 'HOME', 'TMPDIR', 'LANG'].filter((name) => process.env[name]).map((name) => [name, process.env[name]]));
+const base = Object.fromEntries(
+    ['PATH', 'HOME', 'TMPDIR', 'LANG'].filter((name) => process.env[name]).map((name) => [name, process.env[name]]),
+);
 
 function serve(name, cwd, address, router, env, root = '.') {
     const log = openSync(join(dir, `${name}.log`), 'a');
     // Without the E, PHP's server hides LARAVEL_STORAGE_PATH and the apps would write into the working copies.
-    const args = ['-q', '-d', 'variables_order=EGPCS', '-d', 'upload_max_filesize=16M', '-d', 'post_max_size=20M', '-S', address, '-t', root, router];
+    const args = [
+        '-q',
+        '-d',
+        'variables_order=EGPCS',
+        '-d',
+        'upload_max_filesize=16M',
+        '-d',
+        'post_max_size=20M',
+        '-S',
+        address,
+        '-t',
+        root,
+        router,
+    ];
     running.push(spawn('php', args, { cwd, env: { ...base, PHP_CLI_SERVER_WORKERS: '6', ...env }, stdio: ['ignore', log, log] }));
     closeSync(log);
 }
@@ -54,7 +69,13 @@ function laravel(name, cwd, values) {
         MAIL_MAILER: 'array',
         ...values,
     };
-    const artisan = (...args) => execFileSync('php', ['artisan', ...args], { cwd, env: { ...base, ...env }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+    const artisan = (...args) =>
+        execFileSync('php', ['artisan', ...args], {
+            cwd,
+            env: { ...base, ...env },
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'inherit'],
+        });
 
     return { env, artisan, log: join(storage, 'logs/laravel.log') };
 }
@@ -76,7 +97,9 @@ async function start() {
         `<?php return ['db_dsn' => 'sqlite:${dir}/panel.sqlite', 'db_user' => '', 'db_pass' => '', 'app_url' => '${panel}', 'base_path' => '', 'pepper' => '${hex()}', 'key_dir' => '${dir}/keys', 'signing_kid' => 'k1', 'require_https' => false, 'trust_proxy_https' => false, 'display_timezone' => 'Asia/Dhaka', 'mail_from' => ''];`,
     );
     const env = { ...base, GECKOX_CONFIG: config };
-    const [key, storeSecret, webhook] = execFileSync('php', [join(APP, 'tools/stack-panel.php'), PANEL, hub], { env, encoding: 'utf8' }).trim().split(' ');
+    const [key, storeSecret, webhook] = execFileSync('php', [join(APP, 'tools/stack-panel.php'), PANEL, hub], { env, encoding: 'utf8' })
+        .trim()
+        .split(' ');
     serve('panel', PANEL, `127.0.0.1:${port}`, 'tests/store_router.php', env);
 
     // ---- Business Hub
@@ -92,9 +115,19 @@ async function start() {
     });
     site.artisan('geckox:install', '--email=boss@example.com', '--password=Correct-Horse-9', '--no-interaction');
     // As in Admin → Settings → License server.
-    site.artisan('tinker', '--execute', "$s = app(App\\Support\\Settings::class); $s->setGroup('license', ['enabled' => true, 'driver' => 'store'] + $s->group('license'));");
+    site.artisan(
+        'tinker',
+        '--execute',
+        "$s = app(App\\Support\\Settings::class); $s->setGroup('license', ['enabled' => true, 'driver' => 'store'] + $s->group('license'));",
+    );
     site.artisan('geckox:sync-catalog');
-    serve('hub', join(HUB, 'public'), `127.0.0.1:${port + 1}`, '../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php', site.env);
+    serve(
+        'hub',
+        join(HUB, 'public'),
+        `127.0.0.1:${port + 1}`,
+        '../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php',
+        site.env,
+    );
 
     // ---- Site Log
     const log = laravel('tool', APP, {
@@ -111,7 +144,13 @@ async function start() {
     log.artisan('migrate', '--force');
     serve('tool', APP, `127.0.0.1:${port + 2}`, 'e2e/router.php', log.env);
     const out = openSync(join(dir, 'worker.log'), 'a');
-    running.push(spawn('php', ['artisan', 'queue:work', '--sleep=0.3', '--tries=1'], { cwd: APP, env: { ...base, ...log.env }, stdio: ['ignore', out, out] }));
+    running.push(
+        spawn('php', ['artisan', 'queue:work', '--sleep=0.3', '--tries=1'], {
+            cwd: APP,
+            env: { ...base, ...log.env },
+            stdio: ['ignore', out, out],
+        }),
+    );
 
     for (const address of [`${panel}/admin/login`, `${hub}/login`, `${tool}/up`]) {
         for (let n = 0; ; n++) {
@@ -157,7 +196,11 @@ async function customer(browser, { site }) {
     // ---- the trial order on the website
     const early = await page.goto(`${hub}/construction-daily-log`);
     must(early.status() === 404, `The product is not hidden before go-live: ${early.status()}.`);
-    site.artisan('tinker', '--execute', "App\\Models\\Product::where('license_product_code', 'geckox-sitelog')->update(['is_active' => true]);");
+    site.artisan(
+        'tinker',
+        '--execute',
+        "App\\Models\\Product::where('license_product_code', 'geckox-sitelog')->update(['is_active' => true]);",
+    );
     await page.goto(`${hub}/construction-daily-log?lang=bn`);
     const offers = await page.locator('a[href*="/checkout/"]').evaluateAll((links) => [...new Set(links.map((link) => link.href))]);
     must(offers.length === 10, `The page sells ${offers.length} packages instead of a trial and nine others.`);
@@ -209,7 +252,12 @@ async function customer(browser, { site }) {
         const link = page.getByRole('link', { name: 'ডাউনলোড' });
         await page.getByText(`_R1_${language}.pdf`).first().waitFor({ timeout: 60_000 });
         const [file] = await Promise.all([page.waitForEvent('download'), link.click()]);
-        must(readFileSync(await file.path()).subarray(0, 5).toString() === '%PDF-', `The ${language} report is not a PDF.`);
+        must(
+            readFileSync(await file.path())
+                .subarray(0, 5)
+                .toString() === '%PDF-',
+            `The ${language} report is not a PDF.`,
+        );
     }
     step('Approved; PDF in Bangla and English');
 
@@ -218,7 +266,15 @@ async function customer(browser, { site }) {
         page.evaluate(
             async ([url, init]) => {
                 const token = decodeURIComponent(/XSRF-TOKEN=([^;]*)/.exec(document.cookie)?.[1] ?? '');
-                const response = await fetch(url, { ...init, headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-XSRF-TOKEN': token, 'Idempotency-Key': crypto.randomUUID() } });
+                const response = await fetch(url, {
+                    ...init,
+                    headers: {
+                        Accept: 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-XSRF-TOKEN': token,
+                        'Idempotency-Key': crypto.randomUUID(),
+                    },
+                });
 
                 return { status: response.status, ...(await response.json()) };
             },
@@ -253,7 +309,11 @@ async function customer(browser, { site }) {
     await page.locator('form:has([name=payment_method]) button.btn-primary[type=submit]').click();
     await page.waitForURL('**/orders/*');
     // What the administrator does with the "Mark paid" button.
-    site.artisan('tinker', '--execute', "app(App\\Services\\OrderFulfillment::class)->markPaid(App\\Models\\Order::latest('id')->first());");
+    site.artisan(
+        'tinker',
+        '--execute',
+        "app(App\\Services\\OrderFulfillment::class)->markPaid(App\\Models\\Order::latest('id')->first());",
+    );
     await page.goto(`${tool}/today`);
     const access = await until('the paid plan in the tool', async () => {
         const { data } = await answer('me');
@@ -266,7 +326,10 @@ async function customer(browser, { site }) {
     // ---- the summary of the week
     const day = new Date(Date.now() + 6 * 3600_000).toISOString().slice(0, 10);
     const project = (await answer(`logs/${id}`)).data.project.id;
-    const summary = await answer(`projects/${project}/summary-reports`, { method: 'POST', body: JSON.stringify({ type: 'weekly', from: day, to: day, language: 'bn' }) });
+    const summary = await answer(`projects/${project}/summary-reports`, {
+        method: 'POST',
+        body: JSON.stringify({ type: 'weekly', from: day, to: day, language: 'bn' }),
+    });
     must(summary.status === 201, `The weekly report was refused: ${JSON.stringify(summary.error)}`);
     await until('the weekly PDF', async () => (await answer(`reports/${summary.data.id}`)).data.status === 'ready', 60);
     step('Weekly summary PDF');
@@ -292,7 +355,8 @@ async function administration(browser, { page, answer, address, id, project }) {
         await form.locator('button').click();
         await admin.waitForURL('**/admin/licenses/view**');
     };
-    const create = () => answer('logs', { method: 'POST', body: JSON.stringify({ project_id: project, date: '2026-01-05', manual: true }) });
+    const create = () =>
+        answer('logs', { method: 'POST', body: JSON.stringify({ project_id: project, date: '2026-01-05', manual: true }) });
     await act('suspend');
     await until('the suspended state in the tool', async () => (await answer('me')).data.access.state === 'suspended');
     const refused = await create();
@@ -334,11 +398,23 @@ try {
     const visit = await customer(browser, apps);
     await administration(browser, visit);
     must(visit.problems.length === 0, `Faults in the browser: ${visit.problems.join('; ')}`);
-    for (const [name, file] of [['Hub', apps.site.log], ['Site Log', apps.log.log]]) {
-        const text = (() => { try { return readFileSync(file, 'utf8'); } catch { return ''; } })();
+    for (const [name, file] of [
+        ['Hub', apps.site.log],
+        ['Site Log', apps.log.log],
+    ]) {
+        const text = (() => {
+            try {
+                return readFileSync(file, 'utf8');
+            } catch {
+                return '';
+            }
+        })();
         must(!/\.(ERROR|CRITICAL|EMERGENCY):/.test(text), `The log of the ${name} has errors: ${text.slice(0, 1500)}`);
     }
-    must(!/PHP (Warning|Fatal|Parse|Deprecated|Notice)/.test(readFileSync(join(dir, 'panel.log'), 'utf8')), 'The log of the License Panel has errors.');
+    must(
+        !/PHP (Warning|Fatal|Parse|Deprecated|Notice)/.test(readFileSync(join(dir, 'panel.log'), 'utf8')),
+        'The log of the License Panel has errors.',
+    );
     step('No error in any log');
     console.log(`All ${steps} steps passed.`);
 } catch (error) {

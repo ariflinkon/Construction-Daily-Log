@@ -28,7 +28,7 @@ final class Backup
             $out = fopen($temp, 'wb');
             $buffer = '';
             $piece = 0;
-            foreach (Schema::getTableListing(schemaQualified: false) as $table) {
+            foreach (Schema::getTableListing(Schema::getCurrentSchemaListing(), false) as $table) {
                 if (in_array($table, self::SKIP, true)) {
                     continue;
                 }
@@ -87,7 +87,7 @@ final class Backup
         Schema::disableForeignKeyConstraints();
         try {
             DB::transaction(function () use ($rows): void {
-                foreach (Schema::getTableListing(schemaQualified: false) as $table) {
+                foreach (Schema::getTableListing(Schema::getCurrentSchemaListing(), false) as $table) {
                     if (! in_array($table, self::SKIP, true)) {
                         DB::table($table)->delete();
                     }
