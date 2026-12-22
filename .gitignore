@@ -49,6 +49,7 @@ yarn-error.log
 /opencode.json
 /opencode.jsonc
 /storage/e2e-*.sqlite*
+/storage/apps-*.sqlite*
 /storage/e2e-results
 /storage/worker.lock
 

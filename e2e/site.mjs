@@ -4,7 +4,8 @@ import { createServer } from 'node:http';
 
 const SECRET = 'e2e-secret';
 const port = Number(process.argv[2] ?? 8123);
-const TOOL = `http://127.0.0.1:${port}/sitelog`;
+const host = process.argv[3] ?? '127.0.0.1';
+const TOOL = `http://${host}:${port}/sitelog`;
 const accounts = new Map();
 let current = null;
 
@@ -42,4 +43,4 @@ createServer(async (request, response) => {
     response
         .writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
         .end(`<title>geckox.net</title><h1>geckox.net ${url.pathname}</h1>`);
-}).listen(port + 1, '127.0.0.1');
+}).listen(port + 1, host === '127.0.0.1' ? host : '0.0.0.0');
