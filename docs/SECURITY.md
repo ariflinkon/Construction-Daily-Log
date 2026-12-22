@@ -19,6 +19,7 @@ Checked against OWASP ASVS level 2, by chapter. "Test" names are in `tests/Featu
 | Transport and headers | HTTPS only, HSTS, a Content Security Policy with a nonce, no frames, private pages not cached | PagesTest, `deploy/check.sh` |
 | Limits | Per address and per person; quotas are taken with one atomic update; a daily AI budget | PagesTest, AccessTest, `tests/Database/ParallelTest.php` |
 | Privacy | Consent before the first AI use; support cannot read a log unless the customer allows it for a limited time; recordings go after 90 days; export and delete everything | AiTest, AdminTest, OperationsTest |
+| Phone apps | The device key stays in the secure chip or keystore. Tokens are in the system's secret store, recordings and photos in the app's own folder, and none of it goes into a phone backup. Signing out removes all of it. HTTPS only | `clients/core/test_live`, `clients/mobile/test` |
 | Dependencies | `composer audit` and `npm audit` in the test gate; GitHub Actions pinned by commit | `tools/verify.sh audit` |
 
 ## Known limits

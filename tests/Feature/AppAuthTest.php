@@ -231,3 +231,13 @@ it('tells an app about a newer version', function (): void {
     }
     $this->getJson('/api/v1/app/release?platform=ios&build=1')->assertJsonPath('data.newest', null)->assertJsonPath('data.update', 'none');
 });
+
+it('takes a new person who came from an app through the first questions and back to the app', function (): void {
+    $user = User::factory()->create(['access' => licence(['trial' => true])]);
+    $app = '/app/authorize?'.http_build_query((new PhoneApp)->request());
+    $this->actingAs($user)->get($app)->assertRedirect('/start');
+    $back = $this->post('/start', ['name' => 'নির্মাণ', 'project' => 'গুলশান টাওয়ার', 'report_language' => 'bn'])->headers->get('Location');
+    parse_str((string) parse_url($back, PHP_URL_QUERY), $query);
+    expect(parse_url($back, PHP_URL_PATH))->toEndWith('/app/authorize')->and($query['client_id'])->toBe('net.geckox.sitelog');
+    $this->get($app)->assertOk()->assertInertia(fn ($page) => $page->component('authorize', false)->has('companies', 1));
+});

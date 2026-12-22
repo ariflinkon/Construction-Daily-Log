@@ -42,6 +42,19 @@ All made on 22 December 2026 while building phase 1, by the builder unless it sa
 - mPDF draws ya-phala wrong in some words, so an invisible joiner is added. Pictures of 60 conjuncts and 30 sentences are compared with Chrome in every test run.
 - App calls are signed: `GXSL-APP-V1`, path, time, one-time number and body hash, with an ES256 key of the device.
 
+## Phone apps
+
+- Flutter 3.50.4. `clients/core` has no screen in it and serves the desktop software too. `clients/device` is a small plugin of our own for the key in the secure chip, sound and photos, because the ready ones did not give a plain ES256 key or AAC pieces.
+- API client and texts are generated from `docs/openapi.yaml` and the language files. A test fails when they no longer fit.
+- Sound is AAC with ADTS headers, 16 kHz mono, about 32 kbit/s, cut every 5 minutes between two frames. Google documents AAC, so FLAC was not needed. `sitelog:smoke --live` asks with a real file once there is a key.
+- The phone gives each thing its id, so sending twice makes nothing double. When two people changed the same log, both versions stay and the person chooses.
+- Below the smallest supported version the app starts nothing new but still sends what waits.
+- Without the owner's key a build has its own id and the name "Site Log TEST". A key is never made on GitHub.
+- Deleting an account waits 30 days and takes the owner's company with it. The account at geckox.net itself is removed by support, who gets a mail.
+- Managing the team stays on the web. The app neither shows it nor links to it, because the plans are beside it.
+- The app is tested on an emulator with Maestro, which taps like a person, against the real backend with the pretend AI.
+- The fonts Outfit, Noto Sans Bengali and Anek Bangla are under the SIL Open Font License.
+
 ## Hosting
 
 - Hostinger refuses shell commands and has no worker, so everything runs in the scheduler's process, jobs last 40 seconds at most, and queue, cache and sessions are in the database.

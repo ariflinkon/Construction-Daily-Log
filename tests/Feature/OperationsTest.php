@@ -184,3 +184,11 @@ it('says before the start what is missing', function (): void {
     Artisan::call('sitelog:smoke');
     expect(Artisan::output())->toContain('WRONG settings')->toContain('GEMINI_API_KEY')->toContain('BACKUP_KEY')->toContain('ok    pdf')->toContain('ok    private files')->toContain('ok    geckox.net')->toContain('ok    database');
 });
+
+it('asks the AI for a translation and with a sound file of the apps when that is wanted', function (): void {
+    Http::fake(['*' => Http::response(['ok' => true, 'exists' => false, 'access' => null])]);
+    Artisan::call('sitelog:smoke');
+    expect(Artisan::output())->toContain('ok    sound of the apps  not asked');
+    Artisan::call('sitelog:smoke', ['--live' => true]);
+    expect(Artisan::output())->toContain('ok    ai  answered')->toContain('ok    sound of the apps  AAC was accepted');
+});

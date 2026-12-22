@@ -95,6 +95,16 @@ final class Smoke
 
                 return 'answered: '.($answer->data['texts'][0]['text'] ?? '?').', $'.$this->engine->cost($step->model, $answer);
             },
+            // The apps record AAC with ADTS headers. The provider documents it, and this asks with a real file.
+            'sound of the apps' => function () use ($live): string {
+                if (! $live) {
+                    return 'not asked (use --live)';
+                }
+                $step = $this->engine->step('transcribe');
+                $answer = $this->engine->speech($step)->transcribe($step, file_get_contents(resource_path('smoke/phone.aac')), 'audio/aac', 5000, []);
+
+                return 'AAC was accepted, $'.$this->engine->cost($step->model, $answer);
+            },
         ];
     }
 }

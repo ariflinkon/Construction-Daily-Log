@@ -7,6 +7,7 @@ An online tool of [geckox.net](https://geckox.net), served at `/sitelog`.
 - Start here: `CLAUDE.md` and `docs/BUILD_STATE.md`
 - Running it: `docs/OPERATIONS.md`, `docs/GO_LIVE.md`
 - API: `docs/openapi.yaml`
+- Phone apps: `clients/`, `docs/STORES.md`
 
 ```
 composer install && npm ci && cp .env.example .env && php artisan key:generate
