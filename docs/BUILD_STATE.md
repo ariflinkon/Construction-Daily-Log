@@ -1,6 +1,6 @@
 # Build state
 
-**Phase 1 is live at geckox.net and on sale. Voice and photo AI is off for every package; see `docs/DECISIONS.md`, "The owner's choices". Phase 2 (phone apps) is built and being tested, pull request 2. Not merged.**
+**Phase 1 is live at geckox.net and on sale. Voice and photo AI is off for every package; see `docs/DECISIONS.md`, "The owner's choices". Phase 2 (phone apps) is built and tested, pull request 2, together with pull request 32 of geckox.net. Not merged, not live. The work waits at STOP B.**
 
 | Milestone | State |
 |---|---|
@@ -25,5 +25,6 @@
 
 - The real Gemini and Soniox. There is no key. The drivers are tested against answers in the documented form, and `sitelog:smoke --live` and `sitelog:evals --live` are ready.
 - Recording in Safari. WebKit has no pretend microphone, so there the tests cover everything except recording; recording is tested in Chromium.
-- Real e-mail, and a real phone with a real microphone.
+- Real e-mail, and a real phone with a real microphone. The emulator records silence.
+- The app with the live geckox.net. The server part of pull request 2 has to be live first.
 - The app in the stores, and signed for them. There is no key and no developer account.

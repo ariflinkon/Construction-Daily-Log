@@ -170,6 +170,8 @@ class RealPhone implements Phone {
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(copy.path, mimeType: 'application/pdf')],
+        // Without a title the share sheet of the iPhone has an empty heading.
+        title: name,
         sharePositionOrigin: from,
       ),
     );
