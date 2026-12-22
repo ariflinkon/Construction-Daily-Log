@@ -86,9 +86,9 @@ async function signIn(page: Page, name = 'রাকিব হাসান', acce
 
 async function begin(page: Page, project = 'গ্রিন হাউজ ভবন') {
     await page.waitForURL('**/start');
-    await page.getByLabel('কোম্পানি বা আপনার নাম').fill('মেসার্স নির্মাণ ট্রেডার্স');
+    await page.getByLabel('কোম্পানির নাম').fill('মেসার্স নির্মাণ ট্রেডার্স');
     await page.getByLabel('প্রথম প্রজেক্টের নাম').fill(project);
-    await page.getByRole('button', { name: 'শুরু করুন' }).click();
+    await page.getByRole('button', { name: 'সেভ করে শুরু করুন' }).click();
     await page.waitForURL('**/today');
 }
 
@@ -158,9 +158,6 @@ test('from the microphone to a report the client has received', async ({ page, b
     test.setTimeout(240_000);
     const problems = watch(page);
     await signIn(page);
-    await page.waitForURL('**/start');
-    await accessible(page);
-    await shot(page, 'start');
     await begin(page);
     await shot(page, 'today-first');
 
@@ -369,8 +366,7 @@ test('an engineer sends, the owner returns and approves', async ({ page, browser
     const site = await guest(browser);
     await signIn(site, 'সাইট ইঞ্জিনিয়ার করিম', null, engineer);
     await site.waitForURL('**/start');
-    await expect(site.getByRole('heading', { name: 'এখনো প্ল্যান নেই' })).toBeVisible();
-    await accessible(site);
+    await expect(site.getByRole('heading', { name: 'আগে একটি প্যাকেজ নিন' })).toBeVisible();
     await site.goto(link);
     await accessible(site);
     await site.getByRole('button', { name: 'যোগ দিন' }).click();

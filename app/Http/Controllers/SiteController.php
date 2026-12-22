@@ -11,6 +11,9 @@ use App\Modules\Ai\Allowance;
 use App\Modules\Ai\Step;
 use App\Modules\Billing\Access;
 use App\Modules\Billing\Quota;
+use App\Modules\Companies\Companies;
+use App\Modules\Site\Accounts;
+use App\Modules\Site\Entitlements;
 use App\Modules\Site\MainSite;
 use App\Modules\System\AuditLogger;
 use App\Support\ApiException;
@@ -38,6 +41,48 @@ class SiteController extends Controller
         }
 
         return response()->json(['ok' => true]);
+    }
+
+    /** What a new owner must answer first. geckox.net shows the page, the same for every tool (docs/online-tools.md there). */
+    public function setup(Request $request, Accounts $accounts, Entitlements $entitlements): JsonResponse
+    {
+        $user = $this->person($request, $accounts, $entitlements);
+        $member = $user->companies()->exists();
+
+        // With a plan of their own they start their own company, also when they are in somebody else's team.
+        return response()->json(Company::query()->where('owner_id', $user->id)->exists() || ($member && $user->access === null) ? ['ready' => true] : ['ready' => false, 'member' => $member, 'fields' => [
+            ['name' => 'project', 'type' => 'text', 'label' => __('app.setup.project'), 'hint' => __('app.setup.project_hint'), 'max' => 200],
+            ['name' => 'report_language', 'type' => 'choice', 'label' => __('app.setup.language'), 'value' => 'bn', 'options' => [['value' => 'bn', 'label' => __('app.setup.bn')], ['value' => 'en', 'label' => __('app.setup.en')]]],
+        ]]);
+    }
+
+    public function saveSetup(Request $request, Accounts $accounts, Entitlements $entitlements, Companies $companies): JsonResponse
+    {
+        $user = $this->person($request, $accounts, $entitlements);
+        $answers = $request->validate(
+            ['answers.company' => 'required|string|max:160', 'answers.project' => 'required|string|max:200', 'answers.report_language' => 'required|in:bn,en'],
+            attributes: ['answers.company' => __('app.setup.company'), 'answers.project' => __('app.setup.project'), 'answers.report_language' => __('app.setup.language')],
+        )['answers'];
+        try {
+            $companies->start($user, ['name' => $answers['company'], 'project' => $answers['project'], 'report_language' => $answers['report_language']]);
+        } catch (ApiException $error) {
+            // Sent twice: the company is there already.
+            abort_if($error->errorCode !== 'CONFLICT', $error->status());
+        }
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** The customer a setup call is about, as geckox.net knows them now. */
+    private function person(Request $request, Accounts $accounts, Entitlements $entitlements): User
+    {
+        abort_unless($this->site->sent($request), 401);
+        $data = $request->validate(['locale' => 'required|in:bn,en', 'user' => 'required|array', 'user.id' => 'required|integer', 'access' => 'present|nullable|array']);
+        app()->setLocale($data['locale']);
+        $user = $accounts->sync($request->input('user'));
+        $entitlements->store($user, $request->input('access'));
+
+        return $user;
     }
 
     public function overview(Request $request, Overview $overview): JsonResponse

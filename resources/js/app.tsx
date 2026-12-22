@@ -3,7 +3,7 @@ import AppLayout from '@/layouts/app';
 import PlainLayout from '@/layouts/plain';
 import { to } from '@/lib/path';
 
-const PLAIN = ['error', 'sign-in-problem', 'start', 'no-plan', 'invitation', 'authorize'];
+const PLAIN = ['error', 'sign-in-problem', 'invitation', 'authorize'];
 
 void createInertiaApp({
     title: (title) => (title ? `${title} · Site Log` : 'GeckoX Site Log'),
