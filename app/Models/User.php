@@ -23,6 +23,7 @@ class User extends Authenticatable
         return [
             'geckox_id' => 'integer', 'email_verified' => 'boolean', 'admin' => 'boolean', 'access' => 'array',
             'access_checked_at' => 'immutable_datetime', 'ai_consent_at' => 'immutable_datetime',
+            'delete_requested_at' => 'immutable_datetime',
         ];
     }
 

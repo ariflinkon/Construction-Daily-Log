@@ -216,6 +216,37 @@ paths:
                                 properties:
                                     { ok: { const: true }, data: { $ref: '#/components/schemas/User' }, request_id: { type: string } }
                 default: { $ref: '#/components/responses/Error' }
+    /me/deletion:
+        post:
+            operationId: requestAccountDeletion
+            summary: Delete the account after 30 days, with the company when it belongs to this person.
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/User' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+        delete:
+            operationId: cancelAccountDeletion
+            summary: Keep the account, and the company.
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/User' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
     /notifications:
         get:
             operationId: notifications
@@ -2156,7 +2187,7 @@ components:
         User:
             type: object
             additionalProperties: false
-            required: [id, name, email, locale, digits, ai_consent]
+            required: [id, name, email, locale, digits, ai_consent, delete_requested_at]
             properties:
                 id: { type: string, format: uuid }
                 name: { type: string }
@@ -2164,6 +2195,12 @@ components:
                 locale: { type: string, enum: [bn, en] }
                 digits: { type: string, enum: [bn, en] }
                 ai_consent: { type: boolean }
+                delete_requested_at:
+                    {
+                        description: The account is deleted 30 days after this.,
+                        type: [string, 'null'],
+                        format: date-time,
+                    }
         Role: { type: string, enum: [owner, manager, engineer, viewer] }
         Usage:
             type: object

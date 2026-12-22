@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Report;
 use App\Modules\Reports\Sharing;
 use App\Modules\Reports\Words;
+use App\Modules\System\Settings;
 use App\Support\Files;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -58,6 +59,26 @@ class PublicController extends Controller
         $facts = $this->sharing->verify($hash);
 
         return $facts === null ? $this->page('verify-unknown', [], 404) : $this->page('verify', $facts + ['words' => ['bn' => new Words('bn', 'bn'), 'en' => new Words('en')]]);
+    }
+
+    /** The two pages that the app stores ask for. The app opens them in the language it shows. */
+    public function privacy(Request $request): Response
+    {
+        return $this->explain($request, 'privacy');
+    }
+
+    public function deleteAccount(Request $request): Response
+    {
+        return $this->explain($request, 'delete-account');
+    }
+
+    private function explain(Request $request, string $view): Response
+    {
+        if (in_array($request->query('lang'), ['bn', 'en'], true)) {
+            app()->setLocale($request->query('lang'));
+        }
+
+        return $this->page($view, ['bn' => app()->getLocale() === 'bn', 'support' => config('sitelog.support_email'), 'days' => (int) app(Settings::class)->get('audio_days'), 'backup' => (int) config('sitelog.backup.keep_days')]);
     }
 
     public function language(Request $request): RedirectResponse

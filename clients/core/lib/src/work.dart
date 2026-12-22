@@ -61,7 +61,7 @@ class Work {
     Project project, {
     required String date,
     String shift = 'full_day',
-    required String language,
+    String? language,
     String? noWork,
     num? hoursLost,
     String? note,
@@ -70,7 +70,7 @@ class Work {
     final log = _create(project, {
       'date': date,
       'shift': shift,
-      'language': language,
+      'language': ?language,
       if (noWork != null) ...{
         'log_type': 'no_work',
         'no_work_reason': noWork,
@@ -102,7 +102,7 @@ class Work {
         _create(project!, {
           'date': date,
           'shift': shift,
-          'language': language,
+          'language': ?language,
           if (note.trim().isNotEmpty) 'capture_notes': note.trim(),
           if (carry) 'carry_forward': true,
         }, id: capture);
@@ -222,6 +222,10 @@ class Work {
       _add(log.id, 'item_order', body: {'section': section, 'ids': ids});
 
   // ---- photos and recordings that have arrived
+
+  /// [kind] is photos or voice_notes.
+  void orderMedia(Log log, String kind, List<String> ids) =>
+      _add(log.id, 'media_order', body: {'kind': kind, 'ids': ids});
 
   void editPhoto(Log log, Photo photo, Json values) {
     values.removeWhere((field, value) => same(photo.json[field], value));

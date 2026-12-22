@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Notification;
 use App\Modules\Billing\Quota;
+use App\Modules\Companies\Removal;
 use App\Modules\Companies\Tenant;
 use App\Modules\System\AuditLogger;
 use App\Support\Api;
@@ -39,6 +40,20 @@ class AccountController extends Controller
             unset($data['ai_consent']);
         }
         $request->user()->update($data);
+
+        return Api::ok(Resources::user($request->user()));
+    }
+
+    public function requestDeletion(Request $request, Removal $removal): JsonResponse
+    {
+        $removal->request($request->user(), true);
+
+        return Api::ok(Resources::user($request->user()));
+    }
+
+    public function cancelDeletion(Request $request, Removal $removal): JsonResponse
+    {
+        $removal->request($request->user(), false);
 
         return Api::ok(Resources::user($request->user()));
     }

@@ -1,0 +1,353 @@
+import 'package:flutter/services.dart';
+
+import 'base.dart';
+
+enum Kind { text, area, number, date, choice, check }
+
+class Field {
+  const Field(
+    this.name,
+    this.label, {
+    this.kind = Kind.text,
+    this.optional = false,
+    this.max = 200,
+    this.options = const [],
+    this.suggestions = const [],
+    this.hint,
+    this.when,
+  });
+
+  final String name;
+  final String label;
+  final Kind kind;
+  final bool optional;
+  final int max;
+
+  /// Value and words.
+  final List<(String, String)> options;
+  final List<String> suggestions;
+  final String? hint;
+  final bool Function(Json values)? when;
+}
+
+/// A form on a page of its own. It closes when [onSend] worked, and asks before it throws typed text away.
+class FormPage extends StatefulWidget {
+  const FormPage({
+    required this.title,
+    required this.fields,
+    required this.onSend,
+    this.values = const {},
+    this.send,
+    this.above,
+    this.below,
+    super.key,
+  });
+
+  final String title;
+  final List<Field> fields;
+  final Json values;
+  final String? send;
+  final Widget? above;
+
+  /// What else can be done with it, such as deleting. It gets a way to close the page.
+  final Widget Function(BuildContext context, VoidCallback close)? below;
+
+  /// An ApiError is shown above the button.
+  final Future<void> Function(Json values) onSend;
+
+  @override
+  State<FormPage> createState() => _FormPageState();
+}
+
+class _FormPageState extends State<FormPage> {
+  final _form = GlobalKey<FormState>();
+  final Map<String, TextEditingController> _typed = {};
+  late final Json _values = {for (final field in widget.fields) field.name: widget.values[field.name]};
+  bool _changed = false, _busy = false, _tried = false;
+  String? _problem;
+
+  Texts get _t => Site.read(context).texts;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    for (final field in widget.fields) {
+      if (const {Kind.text, Kind.area, Kind.number}.contains(field.kind)) {
+        final value = _values[field.name];
+        _typed.putIfAbsent(
+          field.name,
+          () => TextEditingController(
+            text: value == null
+                ? ''
+                : field.kind == Kind.number
+                ? _t.num_(value is double && value == value.truncate() ? value.toInt() : value as Object)
+                : '$value',
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final one in _typed.values) {
+      one.dispose();
+    }
+    super.dispose();
+  }
+
+  String? _wrong(Field field) {
+    final text = _typed[field.name]?.text.trim();
+    if (field.kind == Kind.number && !readNumber(text!).good) {
+      return _t('form.number');
+    }
+    final empty = text != null ? text.isEmpty : field.kind != Kind.check && _values[field.name] == null;
+    return empty && !field.optional ? _t('form.required') : null;
+  }
+
+  Future<void> _send() async {
+    setState(() {
+      _tried = true;
+      _problem = null;
+    });
+    if (!_form.currentState!.validate()) {
+      return;
+    }
+    final values = <String, dynamic>{};
+    for (final field in widget.fields.where((field) => field.when?.call(_values) ?? true)) {
+      final text = _typed[field.name]?.text.trim();
+      values[field.name] = switch (field.kind) {
+        Kind.number => readNumber(text!).value,
+        Kind.text || Kind.area => text!.isEmpty ? null : text,
+        _ => _values[field.name],
+      };
+    }
+    setState(() => _busy = true);
+    try {
+      await widget.onSend(values);
+      if (mounted) {
+        _changed = false;
+        Navigator.pop(context);
+      }
+    } on ApiError catch (error) {
+      if (mounted) {
+        setState(() => _problem = error.text(_t.locale));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  void _set(String name, Object? value) => setState(() {
+    _values[name] = value;
+    _changed = true;
+  });
+
+  void _close() {
+    setState(() => _changed = false);
+    Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: !_changed && !_busy,
+    onPopInvokedWithResult: (popped, _) async {
+      if (!popped &&
+          !_busy &&
+          await ask(
+            context,
+            title: context.t('app.discard'),
+            yes: context.t('app.discard_yes'),
+            no: context.t('common.keep'),
+          ) &&
+          mounted) {
+        _close();
+      }
+    },
+    child: Screen(
+      title: widget.title,
+      bottom: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_problem != null) Notice(_problem!, tone: Tone.stop),
+          Press(widget.send ?? context.t('common.save'), look: Look.full, busy: _busy, onPressed: _busy ? null : _send),
+        ],
+      ),
+      children: [
+        Form(
+          key: _form,
+          autovalidateMode: _tried ? AutovalidateMode.onUserInteraction : AutovalidateMode.disabled,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 18,
+            children: [
+              ?widget.above,
+              for (final field in widget.fields)
+                if (field.when?.call(_values) ?? true) _field(context, field),
+              if (widget.below != null) widget.below!(context, _close),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _field(BuildContext context, Field field) {
+    final label = field.optional && field.kind != Kind.check
+        ? '${field.label} (${context.t('common.optional')})'
+        : field.label;
+    final look = InputDecoration(helperText: field.hint);
+    if (field.kind == Kind.check) {
+      return CheckboxListTile(
+        contentPadding: EdgeInsets.zero,
+        controlAffinity: ListTileControlAffinity.leading,
+        title: Text(field.label, style: context.styles.bodyLarge),
+        value: _values[field.name] == true,
+        onChanged: (value) => _set(field.name, value),
+      );
+    }
+    final Widget input;
+    switch (field.kind) {
+      case Kind.choice:
+        input = DropdownButtonFormField<String?>(
+          key: ValueKey(field.name),
+          initialValue: _values[field.name] as String?,
+          isExpanded: true,
+          itemHeight: null,
+          decoration: look,
+          validator: (_) => _wrong(field),
+          onChanged: (value) => _set(field.name, value),
+          items: [
+            if (field.optional) DropdownMenuItem(value: null, child: Text('–', semanticsLabel: context.t('common.no'))),
+            for (final (value, words) in field.options)
+              DropdownMenuItem(
+                value: value,
+                child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(words)),
+              ),
+          ],
+        );
+      case Kind.date:
+        input = DateField(
+          value: _values[field.name] as String?,
+          onChanged: (value) => _set(field.name, value),
+          validator: (_) => _wrong(field),
+          clear: field.optional,
+        );
+      default:
+        final number = field.kind == Kind.number;
+        input = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextFormField(
+              key: ValueKey(field.name),
+              controller: _typed[field.name],
+              decoration: look,
+              keyboardType: number
+                  ? const TextInputType.numberWithOptions(decimal: true)
+                  : field.kind == Kind.area
+                  ? TextInputType.multiline
+                  : null,
+              textCapitalization: TextCapitalization.sentences,
+              minLines: field.kind == Kind.area ? 3 : 1,
+              maxLines: field.kind == Kind.area ? 8 : 1,
+              inputFormatters: number ? null : [LengthLimitingTextInputFormatter(field.max)],
+              validator: (_) => _wrong(field),
+              onChanged: (_) => _changed ? null : setState(() => _changed = true),
+            ),
+            if (field.suggestions.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final words in field.suggestions)
+                      ActionChip(
+                        label: Text(words),
+                        materialTapTargetSize: MaterialTapTargetSize.padded,
+                        onPressed: () {
+                          _typed[field.name]!.text = words;
+                          setState(() => _changed = true);
+                        },
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        );
+    }
+    return Labelled(label, input);
+  }
+}
+
+/// The name stands above its box, where it stays readable while somebody types.
+class Labelled extends StatelessWidget {
+  const Labelled(this.label, this.child, {super.key});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: [
+        Text(label, style: context.styles.labelLarge),
+        child,
+      ],
+    ),
+  );
+}
+
+class DateField extends StatelessWidget {
+  const DateField({required this.value, required this.onChanged, this.validator, this.clear = false, super.key});
+
+  final String? value;
+  final ValueChanged<String?> onChanged;
+  final String? Function(String?)? validator;
+  final bool clear;
+
+  @override
+  Widget build(BuildContext context) => FormField<String>(
+    validator: validator,
+    builder: (state) => InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: () async {
+        final now = DateTime.now().toUtc().add(dhaka);
+        final picked = await showDatePicker(
+          context: context,
+          initialDate: value == null ? DateTime(now.year, now.month, now.day) : DateTime.parse(value!),
+          firstDate: DateTime(2000),
+          lastDate: DateTime(now.year + 20),
+        );
+        if (picked != null) {
+          onChanged(picked.toIso8601String().substring(0, 10));
+        }
+      },
+      child: Semantics(
+        button: true,
+        child: InputDecorator(
+          decoration: InputDecoration(
+            errorText: state.errorText,
+            suffixIcon: clear && value != null
+                ? IconButton(
+                    icon: const Icon(Icons.close),
+                    tooltip: context.t('common.delete'),
+                    onPressed: () => onChanged(null),
+                  )
+                : const Icon(Icons.calendar_today_outlined, size: 20),
+          ),
+          child: Text(value == null ? context.t('common.choose') : context.t.date(value!)),
+        ),
+      ),
+    ),
+  );
+}
+
+List<(String, String)> choices(Texts t, String group, List<String> values) => [
+  for (final value in values) (value, t.label(group, value)),
+];

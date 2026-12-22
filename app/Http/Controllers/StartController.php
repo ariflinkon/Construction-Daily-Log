@@ -35,7 +35,8 @@ class StartController extends Controller
     {
         $companies->start($request->user(), $request->validate(['name' => 'required|string|max:160', 'project' => 'required|string|max:200', 'report_language' => 'required|in:bn,en']));
 
-        return redirect()->route('dashboard');
+        // Somebody who came from an app goes back to it.
+        return redirect()->intended(route('dashboard'));
     }
 
     public function switch(Request $request, string $company): RedirectResponse
@@ -61,10 +62,18 @@ class StartController extends Controller
     }
 
     /** An app opened this page in the system browser. The person chooses the company and agrees. */
-    public function authorizeApp(Request $request): Response
+    public function authorizeApp(Request $request, Entitlements $entitlements): HttpResponse|Response
     {
         $this->appRequest($request);
         $companies = $request->user()->companies()->get();
+        if ($companies->isEmpty()) {
+            $entitlements->refresh($request->user());
+            if ($request->user()->access !== null) {
+                $request->session()->put('url.intended', $request->fullUrl());
+
+                return redirect()->route('start');
+            }
+        }
 
         return Inertia::render('authorize', [
             'desktop' => $request->query('client_id') === 'net.geckox.sitelog.desktop', 'companies' => $companies->map(fn ($company): array => ['id' => $company->id, 'name' => $company->name])->all(), 'current' => $request->user()->current_company_id ?? $companies->first()?->id,

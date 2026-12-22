@@ -18,7 +18,7 @@ interface Export {
 }
 
 interface Props {
-    user: { locale: Locale; digits: Locale; ai_consent: boolean };
+    user: { locale: Locale; digits: Locale; ai_consent: boolean; delete_requested_at: string | null };
     profile: Profile | null;
     audio_days: number;
 }
@@ -83,8 +83,12 @@ export default function Settings({ user, profile, audio_days }: Props) {
                     <Deletion profile={profile} />
                 </>
             )}
+            <Account user={user} owner={profile !== null} />
             <Section title={t('settings.help')}>
-                <p>
+                <p className="flex flex-wrap gap-x-6 gap-y-2">
+                    <a className="link" href={to('/privacy')}>
+                        {t('account.privacy')}
+                    </a>
                     <a className="link" href={`mailto:${supportEmail}`}>
                         {supportEmail}
                     </a>
@@ -190,20 +194,64 @@ function Support({ profile }: { profile: Profile }) {
     );
 }
 
+/** Everything is deleted 30 days after somebody asked. */
+const end = (asked: string) => new Date(new Date(asked).getTime() + 30 * 86_400_000).toISOString();
+
+function Account({ user, owner }: { user: Props['user']; owner: boolean }) {
+    const { t, date } = useText();
+    const { act, busy, problem } = useAct();
+    const [sure, setSure] = useState(false);
+    const send = (method: 'POST' | 'DELETE') =>
+        void act('account', () => api(method, 'me/deletion').then(() => refresh('user', 'profile', 'company'))).then(() => setSure(false));
+
+    return (
+        <Section title={t('account.delete')} note={t(owner ? 'account.note_owner' : 'account.note')}>
+            {user.delete_requested_at ? (
+                <div className="grid justify-items-start gap-3">
+                    <Notice tone="stop">{t('account.on', { date: date(end(user.delete_requested_at)) })}</Notice>
+                    <Button disabled={busy !== null} onClick={() => send('DELETE')}>
+                        {t('account.keep')}
+                    </Button>
+                </div>
+            ) : sure ? (
+                <div className="grid justify-items-start gap-3">
+                    <p className="font-medium">{t('account.sure')}</p>
+                    <div className="flex flex-wrap gap-2">
+                        <Button look="danger" disabled={busy !== null} onClick={() => send('POST')}>
+                            {t('account.yes')}
+                        </Button>
+                        <Button look="plain" onClick={() => setSure(false)}>
+                            {t('common.cancel')}
+                        </Button>
+                    </div>
+                </div>
+            ) : (
+                <Button look="danger" onClick={() => setSure(true)}>
+                    {t('account.delete')}
+                </Button>
+            )}
+            {problem && (
+                <Notice tone="stop" className="mt-3">
+                    {problem}
+                </Notice>
+            )}
+        </Section>
+    );
+}
+
 function Deletion({ profile }: { profile: Profile }) {
     const { t, date } = useText();
     const { act, busy, problem } = useAct();
     const [open, setOpen] = useState(false);
-    const end = profile.delete_requested_at && new Date(new Date(profile.delete_requested_at).getTime() + 30 * 86_400_000).toISOString();
 
     return (
         <Section title={t('delete.title')} note={t('delete.note')}>
-            {end ? (
+            {profile.delete_requested_at ? (
                 <div className="grid justify-items-start gap-3">
-                    <Notice tone="stop">{t('delete.on', { date: date(end) })}</Notice>
+                    <Notice tone="stop">{t('delete.on', { date: date(end(profile.delete_requested_at)) })}</Notice>
                     <Button
                         disabled={busy !== null}
-                        onClick={() => void act('keep', () => api('DELETE', 'company/deletion').then(() => refresh('profile', 'company')))}
+                        onClick={() => void act('keep', () => api('DELETE', 'company/deletion').then(() => refresh('user', 'profile', 'company')))}
                     >
                         {t('delete.keep')}
                     </Button>
