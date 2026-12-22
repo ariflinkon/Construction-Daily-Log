@@ -5,14 +5,21 @@ use App\Http\Controllers\PublicController;
 use App\Http\Controllers\SignInController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\StartController;
-use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\HandleAppearance;
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\SetLocale;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /* Pages. What they change goes through routes/api.php, except for the few steps before there is a company. */
 
 Route::get('/', [PublicController::class, 'home'])->name('home');
 // Without a session: browsers may ask for these without cookies, and a guest's cookie in the answer would sign the person out.
-Route::withoutMiddleware('web')->middleware(SecurityHeaders::class)->group(function (): void {
+Route::withoutMiddleware([EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class, SetLocale::class, HandleAppearance::class, HandleInertiaRequests::class])->group(function (): void {
     Route::get('up', [PublicController::class, 'health'])->name('up');
     Route::get('manifest.webmanifest', [PublicController::class, 'manifest'])->name('manifest');
     Route::get('worker.js', [PublicController::class, 'worker'])->name('worker');
