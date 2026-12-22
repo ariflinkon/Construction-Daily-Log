@@ -16,7 +16,7 @@ return [
     'FEATURE_NOT_IN_PLAN' => 'Your plan does not include this. A larger plan does.',
     'CSRF' => 'The page was open too long. Load it again and repeat the last step.',
     'NO_COMPANY' => 'Set up your company first.',
-    'CONSENT_REQUIRED' => 'Allow the AI service to read your recordings and photos first.',
+    'CONSENT_REQUIRED' => 'Allow the AI service to read your log first.',
     'NOT_FOUND' => 'This was not found. It may have been deleted.',
     'METHOD_NOT_ALLOWED' => 'This address does not take that kind of request.',
     'CONFLICT' => 'Somebody changed this at the same time. Load the newest version, then make your change again.',

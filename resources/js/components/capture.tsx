@@ -138,13 +138,15 @@ interface Props {
     limits: { voice_seconds: number; photos: number | null };
     /** Photos and voice notes the log already has. */
     before?: { photos: number };
+    /** Whether recordings are of any use, because the AI hears them. */
+    voice: boolean;
     /** Tells the page not to finish while the microphone is on. */
     onBusy: (busy: boolean) => void;
     children?: ReactNode;
 }
 
 /** Record, photograph, write. Everything is on the phone the moment it exists. */
-export function CapturePad({ capture, limits, before, onBusy, children }: Props) {
+export function CapturePad({ capture, limits, before, voice, onBusy, children }: Props) {
     const { t, clock } = useText();
     const { draft, media, ensure, change, stores } = capture;
     const recorder = useRecorder(limits.voice_seconds);
@@ -204,97 +206,118 @@ export function CapturePad({ capture, limits, before, onBusy, children }: Props)
         void patchMedia(one.id, { position: other.position }).then(() => patchMedia(other.id, { position: one.position }));
     };
 
+    const note = draft && !draft.more && (
+        <div>
+            <label htmlFor="note" className="mb-1 block font-display text-xl font-semibold">
+                {t('capture.note')} <span className="text-base font-normal text-soft">({t('common.optional')})</span>
+            </label>
+            <textarea
+                id="note"
+                className="field"
+                rows={4}
+                maxLength={5000}
+                placeholder={t('capture.note_hint')}
+                value={draft.note}
+                onChange={(event) => change({ note: event.target.value })}
+            />
+            {!voice && <p className="mt-1 text-soft">{t('capture.note_speak')}</p>}
+        </div>
+    );
+
     return (
         <div className="grid gap-8">
             {!stores && <Notice tone="stop">{t('capture.no_storage')}</Notice>}
-            <section aria-label={t('capture.voice')}>
-                <div className="sheet grid justify-items-center gap-4 px-4 py-8 text-center">
-                    {on ? (
-                        <>
-                            <p className="font-display text-5xl font-semibold" role="timer" aria-label={t('capture.length')}>
-                                {clock(recorder.ms)}
-                            </p>
-                            <span aria-hidden className="flex h-10 items-center gap-1">
-                                {[0.35, 0.6, 0.85, 1, 0.85, 0.6, 0.35].map((share, n) => (
-                                    <span
-                                        key={n}
-                                        className="w-1.5 rounded-full bg-gecko transition-[height] duration-100"
-                                        style={{ height: `${6 + recorder.level * share * 34}px` }}
-                                    />
-                                ))}
-                            </span>
-                            <p className="text-soft" role="status">
-                                {t(recorder.state === 'paused' ? 'capture.paused' : 'capture.recording')}
-                            </p>
-                            <div className="flex w-full max-w-sm gap-3">
-                                <Button
-                                    look="plain"
-                                    className="min-h-14 flex-1"
-                                    onClick={() => recorder.pause(recorder.state !== 'paused')}
+            {!voice && note}
+            {(voice || voices.length > 0) && (
+                <section aria-label={t('capture.voice')}>
+                    <div className="sheet grid justify-items-center gap-4 px-4 py-8 text-center">
+                        {on ? (
+                            <>
+                                <p className="font-display text-5xl font-semibold" role="timer" aria-label={t('capture.length')}>
+                                    {clock(recorder.ms)}
+                                </p>
+                                <span aria-hidden className="flex h-10 items-center gap-1">
+                                    {[0.35, 0.6, 0.85, 1, 0.85, 0.6, 0.35].map((share, n) => (
+                                        <span
+                                            key={n}
+                                            className="w-1.5 rounded-full bg-gecko transition-[height] duration-100"
+                                            style={{ height: `${6 + recorder.level * share * 34}px` }}
+                                        />
+                                    ))}
+                                </span>
+                                <p className="text-soft" role="status">
+                                    {t(recorder.state === 'paused' ? 'capture.paused' : 'capture.recording')}
+                                </p>
+                                <div className="flex w-full max-w-sm gap-3">
+                                    <Button
+                                        look="plain"
+                                        className="min-h-14 flex-1"
+                                        onClick={() => recorder.pause(recorder.state !== 'paused')}
+                                    >
+                                        {recorder.state === 'paused' ? (
+                                            <Play className="size-5" aria-hidden />
+                                        ) : (
+                                            <Pause className="size-5" aria-hidden />
+                                        )}
+                                        {t(recorder.state === 'paused' ? 'capture.go_on' : 'capture.pause')}
+                                    </Button>
+                                    <Button className="min-h-14 flex-1" onClick={() => void recorder.stop()}>
+                                        <Square className="size-5" aria-hidden />
+                                        {t('capture.stop')}
+                                    </Button>
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                <button
+                                    type="button"
+                                    disabled={!draft || busy || !stores}
+                                    onClick={() => void ensure().then((id) => recorder.start(id, next()))}
+                                    aria-label={t(voices.length > 0 ? 'capture.record_more' : 'capture.record')}
+                                    className="grid size-28 place-items-center rounded-full bg-teal text-on-teal transition-colors hover:brightness-110 disabled:opacity-55"
                                 >
-                                    {recorder.state === 'paused' ? (
-                                        <Play className="size-5" aria-hidden />
-                                    ) : (
-                                        <Pause className="size-5" aria-hidden />
-                                    )}
-                                    {t(recorder.state === 'paused' ? 'capture.go_on' : 'capture.pause')}
-                                </Button>
-                                <Button className="min-h-14 flex-1" onClick={() => void recorder.stop()}>
-                                    <Square className="size-5" aria-hidden />
-                                    {t('capture.stop')}
-                                </Button>
-                            </div>
-                        </>
-                    ) : (
-                        <>
-                            <button
-                                type="button"
-                                disabled={!draft || busy || !stores}
-                                onClick={() => void ensure().then((id) => recorder.start(id, next()))}
-                                aria-label={t(voices.length > 0 ? 'capture.record_more' : 'capture.record')}
-                                className="grid size-28 place-items-center rounded-full bg-teal text-on-teal transition-colors hover:brightness-110 disabled:opacity-55"
-                            >
-                                <Mic className="size-11" aria-hidden />
-                            </button>
-                            <p className="max-w-sm">
-                                <strong className="block font-display text-lg">
-                                    {t(
-                                        recorder.state === 'saving'
-                                            ? 'capture.saving'
-                                            : recorder.state === 'starting'
-                                              ? 'capture.starting'
-                                              : voices.length > 0
-                                                ? 'capture.record_more'
-                                                : 'capture.record',
-                                    )}
-                                </strong>
-                                <span className="text-soft">{t('capture.say')}</span>
-                            </p>
-                        </>
+                                    <Mic className="size-11" aria-hidden />
+                                </button>
+                                <p className="max-w-sm">
+                                    <strong className="block font-display text-lg">
+                                        {t(
+                                            recorder.state === 'saving'
+                                                ? 'capture.saving'
+                                                : recorder.state === 'starting'
+                                                  ? 'capture.starting'
+                                                  : voices.length > 0
+                                                    ? 'capture.record_more'
+                                                    : 'capture.record',
+                                        )}
+                                    </strong>
+                                    <span className="text-soft">{t('capture.say')}</span>
+                                </p>
+                            </>
+                        )}
+                    </div>
+                    {recorder.trouble && (
+                        <Notice tone="stop" className="mt-3">
+                            {t(`trouble.${recorder.trouble}`)}
+                        </Notice>
                     )}
-                </div>
-                {recorder.trouble && (
-                    <Notice tone="stop" className="mt-3">
-                        {t(`trouble.${recorder.trouble}`)}
-                    </Notice>
-                )}
-                {voices.length > 0 && (
-                    <ul className="mt-3 divide-y divide-line">
-                        {voices.map((item, n) => (
-                            <Voice key={item.id} media={item} n={n + 1} />
-                        ))}
-                    </ul>
-                )}
-                <div className="mt-3 flex">
-                    <Pick
-                        icon={FileAudio}
-                        label={t('capture.import')}
-                        accept="audio/*,.opus,.ogg,.m4a,.amr"
-                        disabled={!draft || busy || !stores}
-                        onFiles={(files) => void takeSound(files)}
-                    />
-                </div>
-            </section>
+                    {voices.length > 0 && (
+                        <ul className="mt-3 divide-y divide-line">
+                            {voices.map((item, n) => (
+                                <Voice key={item.id} media={item} n={n + 1} />
+                            ))}
+                        </ul>
+                    )}
+                    <div className="mt-3 flex">
+                        <Pick
+                            icon={FileAudio}
+                            label={t('capture.import')}
+                            accept="audio/*,.opus,.ogg,.m4a,.amr"
+                            disabled={!draft || busy || !stores}
+                            onFiles={(files) => void takeSound(files)}
+                        />
+                    </div>
+                </section>
+            )}
 
             <section aria-label={t('capture.photos')}>
                 <h2 className="mb-3 text-xl">{t('capture.photos')}</h2>
@@ -336,22 +359,7 @@ export function CapturePad({ capture, limits, before, onBusy, children }: Props)
 
             {children}
 
-            {draft && !draft.more && (
-                <div>
-                    <label htmlFor="note" className="mb-1 block font-display text-xl font-semibold">
-                        {t('capture.note')} <span className="text-base font-normal text-soft">({t('common.optional')})</span>
-                    </label>
-                    <textarea
-                        id="note"
-                        className="field"
-                        rows={4}
-                        maxLength={5000}
-                        placeholder={t('capture.note_hint')}
-                        value={draft.note}
-                        onChange={(event) => change({ note: event.target.value })}
-                    />
-                </div>
-            )}
+            {voice && note}
         </div>
     );
 }

@@ -34,15 +34,38 @@ final class Engine
         return config('sitelog.ai.fake') && ! app()->isProduction();
     }
 
-    /** Can work start now? Null when it can, or the reason why not. */
+    /** Can voice, photos and text be worked on now? Null when they can, or the reason why not. */
     public function obstacle(): ?string
+    {
+        return $this->check(['transcribe', 'photos', 'extract'], fn (Step $step): bool => $this->hasKey($step->provider));
+    }
+
+    /** The same for a draft from the typed note alone, for which a free key is enough. */
+    public function textObstacle(): ?string
+    {
+        return $this->check(['extract'], $this->mayRead(...));
+    }
+
+    /** Is there only a free key? Then Google may use and read what it gets, so it gets the typed note and nothing else. */
+    public function free(): bool
+    {
+        $step = $this->step('extract');
+
+        return ! $this->hasKey($step->provider) && $this->mayRead($step);
+    }
+
+    /**
+     * @param  list<string>  $names
+     * @param  callable(Step): bool  $allowed
+     */
+    private function check(array $names, callable $allowed): ?string
     {
         if (! $this->settings->get('ai_on')) {
             return 'off';
         }
-        foreach (['transcribe', 'photos', 'extract'] as $name) {
+        foreach ($names as $name) {
             $step = $this->step($name);
-            if (! $this->hasKey($step->provider)) {
+            if (! $allowed($step)) {
                 return 'key';
             }
             if ($this->price($step->model) === null) {
@@ -51,6 +74,12 @@ final class Engine
         }
 
         return null;
+    }
+
+    /** Whether the key is good enough for this step. A free one is good for the typed note only. */
+    private function mayRead(Step $step): bool
+    {
+        return $this->hasKey($step->provider) || ($step->provider === 'gemini' && Gemini::allows($step));
     }
 
     public function hasKey(string $provider): bool
@@ -102,7 +131,7 @@ final class Engine
     private function driver(Step $step): Gemini|Soniox|Fake
     {
         $driver = self::DRIVERS[$step->provider] ?? null;
-        if ($driver === null || ! in_array($step->name, $driver['steps'], true) || ! $this->hasKey($step->provider)) {
+        if ($driver === null || ! in_array($step->name, $driver['steps'], true) || ! $this->mayRead($step)) {
             throw new AiFailure('KEY');
         }
 

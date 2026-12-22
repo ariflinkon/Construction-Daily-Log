@@ -22,6 +22,10 @@ export interface Access {
     platforms: string[];
     summary_reports: boolean;
     hide_geckox_mark: boolean;
+    /** What the AI may do now: everything, only read the typed note, or nothing. */
+    ai: 'full' | 'text' | 'none';
+    /** The AI is a free service that may use and read the note. */
+    ai_free: boolean;
     usage: Record<'ai_logs' | 'voice_minutes' | 'storage_mb' | 'users' | 'projects' | 'mobile_devices' | 'desktop_devices', Usage>;
     photos_per_log: number | null;
     resets_at: string | null;

@@ -1,3 +1,4 @@
+import { usePage } from '@inertiajs/react';
 import { ArrowDown, ArrowUp, Play, Square } from 'lucide-react';
 import { useState } from 'react';
 import { Form } from '@/components/form';
@@ -7,7 +8,7 @@ import { api } from '@/lib/api';
 import { useText } from '@/lib/i18n';
 import { to } from '@/lib/path';
 import type { Player } from '@/lib/player';
-import type { Lists, Log, Photo, VoiceNote } from '@/types';
+import type { Lists, Log, Photo, Shared, VoiceNote } from '@/types';
 
 export const photoFile = (photo: Pick<Photo, 'id'>, thumb = false): string =>
     to(`/api/v1/photos/${photo.id}/file${thumb ? '?size=thumb' : ''}`);
@@ -145,6 +146,7 @@ export function Photos({ log, lists, editable, save }: { log: Log; lists: Lists;
 /** The recordings and what was heard in them. */
 export function Voices({ log, player, editable, save }: { log: Log; player: Player; editable: boolean; save: Save }) {
     const { t, clock } = useText();
+    const { ai } = usePage<Shared>().props.company!.access;
     const [wanted, setOpen] = useState<string | null>(null);
     const open: VoiceNote | null = log.voice_notes.find((note) => note.id === wanted) ?? null;
     if (log.voice_notes.length === 0) {
@@ -244,7 +246,7 @@ export function Voices({ log, player, editable, save }: { log: Log; player: Play
                                     rows: 8,
                                     max: 20_000,
                                     optional: true,
-                                    hint: t('voice.edit_hint'),
+                                    hint: ai === 'full' ? t('voice.edit_hint') : undefined,
                                 },
                             ]}
                             values={{ transcript: open.transcript }}

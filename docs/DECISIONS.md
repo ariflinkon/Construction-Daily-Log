@@ -2,6 +2,13 @@
 
 All made on 22 December 2026 while building phase 1, by the builder unless it says "owner". Anything that changes cost or behaviour is here.
 
+## The owner's choices, 22 December 2026
+
+- **Cloud software.** GeckoX Site Log is shown under Products (cloud software, GeckoX cloud), not under Tools.
+- **AI off for now.** No package has the voice and photo AI, and no package text promises it. The administrator can switch it on for single packages (setting `ai_plans`). Without it nobody is offered a recording.
+- **Typed notes may use a free key** (setting `ai_text`). Google's terms for unpaid use allow it to use the text and let people read it, and ask not to send personal data. So a free key gets the typed note and nothing else, translations stay off, and the person agrees to it separately (`ai_consent_free_at`).
+- **Written by hand, the note becomes the summary**, until the person writes a better one.
+
 ## Money
 
 - **What a log costs.** `php tools/cost.php`: a log with 3 minutes of voice and 6 photos costs about $0.062 = 7.8 taka with Google's prices from 1 January 2027 (about 4.4 taka until then). The prompts, schemas and prices are the real ones; the length of the answers is assumed, because there is no key yet to measure with. Rate: 124.70 taka per dollar (Bangladesh Bank, 17 December 2026). A payment fee of 2.5% is assumed.

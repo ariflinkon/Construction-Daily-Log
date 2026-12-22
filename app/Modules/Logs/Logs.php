@@ -70,12 +70,15 @@ final class Logs
         });
     }
 
-    /** The person would rather type the log than use the AI. */
+    /** The person would rather type the log than use the AI. What they noted down is their summary until they write a better one. */
     public function openByHand(DailyLog $log): DailyLog
     {
         return $this->change($log, null, function (DailyLog $log): void {
             if ($log->status === 'draft') {
                 $log->status = 'review';
+                if ($log->summary_bn === null && $log->summary_en === null && filled($log->capture_notes) && mb_strlen($log->capture_notes) <= 3000) {
+                    $log->{"summary_{$log->language}"} = trim($log->capture_notes);
+                }
             }
         });
     }

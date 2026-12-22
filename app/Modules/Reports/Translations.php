@@ -5,6 +5,7 @@ namespace App\Modules\Reports;
 use App\Models\AiRun;
 use App\Models\DailyLog;
 use App\Models\Report;
+use App\Modules\Ai\Allowance;
 use App\Modules\Ai\Engine;
 use App\Modules\Ai\Numbers;
 use App\Modules\Ai\Runner;
@@ -19,7 +20,7 @@ final class Translations
 {
     private const PER_CALL = 60;
 
-    public function __construct(private Tenant $tenant, private Engine $engine, private Access $access) {}
+    public function __construct(private Tenant $tenant, private Engine $engine, private Allowance $allowance, private Access $access) {}
 
     /**
      * Sentences of the content that still have no words in the language.
@@ -34,9 +35,10 @@ final class Translations
         return array_filter(array_diff_key($this->sentences($content, $to), $known), fn (string $text): bool => ! $this->already($text, $to));
     }
 
+    /** Never with a free key: a report names people, and the provider could keep it. */
     public function possible(): bool
     {
-        return $this->access->running($this->tenant->company()) && $this->engine->obstacle() === null && $this->engine->hasKey($this->engine->step('translate')->provider);
+        return $this->access->running($this->tenant->company()) && $this->allowance->level($this->tenant->company()) !== Allowance::NONE && $this->engine->hasKey($this->engine->step('translate')->provider);
     }
 
     /** @param array<string, string> $texts */

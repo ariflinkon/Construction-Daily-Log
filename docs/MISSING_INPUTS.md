@@ -6,7 +6,7 @@ Nothing here stopped the build. Each missing part has a pretend version that is 
 
 | # | What | Where to get it | Where it goes |
 |---|---|---|---|
-| 1 | Gemini API key with billing on | aistudio.google.com → API keys, then Billing. Set a monthly limit there | `.env` of the tool: `GEMINI_API_KEY`, `GEMINI_PAID_TIER=true` |
+| 1 | Gemini API key. A free one makes drafts from typed notes only. Voice and photos need billing on | aistudio.google.com → API keys, and Billing with a monthly limit | `.env` of the tool: `GEMINI_API_KEY`, and `GEMINI_PAID_TIER=true` only with billing on |
 | 2 | A database and its user | hPanel → Databases | Given once to `deploy/configure.php` |
 | 3 | The shared secret | `openssl rand -hex 32` | `GECKOX_TOOL_SECRET` in the tool, `SITELOG_TOOL_SECRET` in geckox.net |
 | 4 | A mailbox that sends | hPanel → Emails, such as support@geckox.net | `.env` of the tool: `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_MAILER=smtp` |

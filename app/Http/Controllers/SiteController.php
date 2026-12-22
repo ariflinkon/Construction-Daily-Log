@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Modules\Admin\AiAdmin;
 use App\Modules\Admin\Customers;
 use App\Modules\Admin\Overview;
+use App\Modules\Ai\Allowance;
 use App\Modules\Ai\Step;
 use App\Modules\Billing\Access;
 use App\Modules\Billing\Quota;
@@ -109,7 +110,7 @@ class SiteController extends Controller
     public function saveSettings(Request $request, AiAdmin $ai): JsonResponse
     {
         return $this->change($request, 'settings.changed', [
-            'settings' => 'required|array', 'settings.ai_on' => 'sometimes|boolean', 'settings.ai_steps' => 'sometimes|array:'.implode(',', Step::NAMES), 'settings.ai_steps.*' => 'array:provider,model,thinking', 'settings.ai_steps.*.provider' => 'required|in:gemini,soniox',
+            'settings' => 'required|array', 'settings.ai_on' => 'sometimes|boolean', 'settings.ai_text' => 'sometimes|boolean', 'settings.ai_plans' => 'sometimes|list', 'settings.ai_plans.*' => ['distinct', Rule::in(Allowance::PLANS)], 'settings.ai_steps' => 'sometimes|array:'.implode(',', Step::NAMES), 'settings.ai_steps.*' => 'array:provider,model,thinking', 'settings.ai_steps.*.provider' => 'required|in:gemini,soniox',
             'settings.ai_steps.*.model' => 'required|string|max:60|regex:/^[a-z0-9.\-]+$/', 'settings.ai_steps.*.thinking' => 'required|in:low,medium,high', 'settings.ai_prices' => 'sometimes|array', 'settings.ai_prices.*' => 'array', 'settings.ai_prices.*.*.from' => 'required|date_format:Y-m-d',
             'settings.ai_prices.*.*.input' => 'nullable|numeric|min:0', 'settings.ai_prices.*.*.output' => 'nullable|numeric|min:0', 'settings.ai_prices.*.*.minute' => 'nullable|numeric|min:0',
             'settings.ai_budget_day_usd' => 'sometimes|numeric|min:0|max:10000', 'settings.ai_budget_company_day_usd' => 'sometimes|numeric|min:0|max:10000', 'settings.audio_days' => 'sometimes|integer|min:7|max:3650',

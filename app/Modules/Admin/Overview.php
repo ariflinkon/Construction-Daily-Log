@@ -4,7 +4,7 @@ namespace App\Modules\Admin;
 
 use App\Models\Company;
 use App\Models\Export;
-use App\Modules\Ai\Engine;
+use App\Modules\Ai\Allowance;
 use App\Modules\Billing\Access;
 use App\Modules\System\Settings;
 use Carbon\CarbonImmutable;
@@ -17,7 +17,7 @@ final class Overview
 {
     private const DAYS = 14;
 
-    public function __construct(private Access $access, private Settings $settings, private Engine $engine) {}
+    public function __construct(private Access $access, private Settings $settings, private Allowance $allowance) {}
 
     /** @return array<string, mixed> */
     public function numbers(): array
@@ -50,7 +50,7 @@ final class Overview
             'stuck_logs' => DB::table('daily_logs')->where('status', 'processing')->where('processing_since', '<', now()->subHour())->count(),
             'waiting_exports' => Export::query()->withoutGlobalScope('company')->whereIn('status', ['waiting', 'building'])->count(),
             'spent_today_usd' => round($spent, 4), 'budget_today_usd' => (float) $this->settings->get('ai_budget_day_usd'),
-            'ai_state' => $this->engine->obstacle() ?? 'on',
+            'ai_state' => $this->allowance->state(),
             'scheduler_at' => Cache::get('scheduler:last'), 'hub_at' => Cache::get('main-site:last-answer'),
             'newest_backup' => ($file = collect(Storage::disk(config('sitelog.backup.disk'))->files('backups'))->sort()->last()) === null ? null : basename($file),
             'alarms' => Cache::get('alarms', []),
@@ -61,8 +61,12 @@ final class Overview
     /** Settings of the .env file that are still empty. Only their names, never a value. @return list<string> */
     public static function missing(): array
     {
+        $settings = app(Settings::class);
+        // Without a package that uses it, the AI is a choice and not something that is missing.
+        $ai = $settings->get('ai_on') && $settings->get('ai_plans') !== [];
+
         return array_keys(array_filter([
-            'GECKOX_TOOL_SECRET' => blank(config('sitelog.site.secret')), 'GEMINI_API_KEY' => blank(config('sitelog.ai.gemini_key')), 'GEMINI_PAID_TIER' => ! config('sitelog.ai.gemini_paid'),
+            'GECKOX_TOOL_SECRET' => blank(config('sitelog.site.secret')), 'GEMINI_API_KEY' => $ai && blank(config('sitelog.ai.gemini_key')), 'GEMINI_PAID_TIER' => $ai && ! config('sitelog.ai.gemini_paid'),
             'BACKUP_KEY' => blank(config('sitelog.backup.key')), 'MAIL_MAILER' => in_array(config('mail.default'), ['log', 'array'], true),
         ]));
     }

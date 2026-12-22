@@ -23,10 +23,9 @@ import type { Lists, Log, Shared } from '@/types';
 interface Props {
     log: Log;
     lists: Lists;
-    ai_ready: boolean;
 }
 
-export default function Show({ log: first, lists, ai_ready }: Props) {
+export default function Show({ log: first, lists }: Props) {
     const { t, project, date, label, locale, time } = useText();
     const { props } = usePage<Shared>();
     const company = props.company!;
@@ -59,7 +58,10 @@ export default function Show({ log: first, lists, ai_ready }: Props) {
         Object.values(log.items)
             .flat()
             .filter((item) => item.needs_check).length + log.photos.filter((photo) => photo.needs_check).length;
-    const material = log.voice_notes.length + log.photos.length > 0 || !!log.capture_notes;
+    const { ai } = company.access;
+    /** Is there something here that the AI can read? */
+    const readable =
+        ai === 'full' ? log.voice_notes.length + log.photos.length > 0 || !!log.capture_notes : ai === 'text' && !!log.capture_notes;
     const base = `logs/${log.id}`;
 
     const save: Save = async (work) => {
@@ -187,9 +189,9 @@ export default function Show({ log: first, lists, ai_ready }: Props) {
                     ) : (
                         <div className="flex flex-wrap gap-2">
                             <Button look="plain" onClick={() => setAdding(true)}>
-                                {t('log.add_media')}
+                                {t(ai === 'full' ? 'log.add_media' : 'log.add_photos')}
                             </Button>
-                            {log.status === 'review' && material && ai_ready && (
+                            {log.status === 'review' && readable && (
                                 <Button
                                     look="plain"
                                     disabled={busy !== null || waitingHere}
@@ -205,14 +207,15 @@ export default function Show({ log: first, lists, ai_ready }: Props) {
             )}
             {log.status === 'draft' && writes && (
                 <div className="mb-8 grid gap-3">
-                    {!ai_ready && <Notice tone="gap">{t('log.ai_off')}</Notice>}
                     <div className="flex flex-wrap gap-2">
-                        <Button disabled={busy !== null || !material || !ai_ready || waitingHere} onClick={askAi}>
-                            <Sparkles className="size-5" aria-hidden />
-                            {t('log.ai')}
-                        </Button>
+                        {ai !== 'none' && (
+                            <Button disabled={busy !== null || !readable || waitingHere} onClick={askAi}>
+                                <Sparkles className="size-5" aria-hidden />
+                                {t('log.ai')}
+                            </Button>
+                        )}
                         <Button
-                            look="plain"
+                            look={ai === 'none' ? undefined : 'plain'}
                             disabled={busy !== null}
                             onClick={() => void change('write', () => api<Log>('POST', `${base}/write`))}
                         >
@@ -541,6 +544,7 @@ function More({ log, lists, owner, onDone }: { log: Log; lists: Lists; owner: st
                 capture={capture}
                 limits={{ voice_seconds: lists.upload.voice_seconds, photos: access.photos_per_log }}
                 before={{ photos: log.photos.length }}
+                voice={access.ai === 'full'}
                 onBusy={setBusy}
             />
             <div className="flex flex-wrap gap-2">

@@ -27,7 +27,7 @@ Checked against OWASP ASVS level 2, by chapter. "Test" names are in `tests/Featu
 - The hosting is shared. A stolen hosting password opens everything, so turn on two-step sign-in at Hostinger.
 - Recordings and photos lie unencrypted in a private folder on the hosting account.
 - Backups are on the same account until `BACKUP_DISK` points somewhere else.
-- Google processes the voice and photos. The app refuses to run without the paid tier, whose terms say that the data is not used to improve products.
+- Google processes the voice and photos. Voice and photos are refused without the paid tier, whose terms say that the data is not used to improve products. Over a free key only the typed note is sent (no names of a report, no words of a recording, no list of site words), after a separate permission that says Google may use and read it. Before changing a paid key to a free one, switch "AI is on" off and wait until nothing is processing.
 - No outside penetration test has been made.
 
 Report a problem to support@geckox.net.

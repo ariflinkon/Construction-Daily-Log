@@ -25,7 +25,8 @@ interface Props {
 
 export default function Settings({ user, profile, audio_days }: Props) {
     const { t } = useText();
-    const { supportEmail } = usePage<Shared>().props;
+    const { supportEmail, company } = usePage<Shared>().props;
+    const { ai, ai_free } = company!.access;
     const { act, busy, problem } = useAct();
 
     return (
@@ -56,26 +57,30 @@ export default function Settings({ user, profile, audio_days }: Props) {
                     />
                 </div>
             </Section>
-            <Section title={t('settings.ai')}>
-                <div className="sheet grid gap-3 p-5">
-                    <p>{t('consent.what')}</p>
-                    <p>{t('settings.audio', { n: audio_days })}</p>
-                    <p className="font-medium">{t(user.ai_consent ? 'settings.ai_given' : 'settings.ai_not_given')}</p>
-                    {user.ai_consent && (
-                        <Button
-                            look="plain"
-                            className="justify-self-start"
-                            disabled={busy !== null}
-                            onClick={() =>
-                                void act('ai', () => api('PATCH', 'me', { body: { ai_consent: false } }).then(() => refresh('user', 'me')))
-                            }
-                        >
-                            {t('settings.ai_stop')}
-                        </Button>
-                    )}
-                    {problem && <Notice tone="stop">{problem}</Notice>}
-                </div>
-            </Section>
+            {(ai !== 'none' || user.ai_consent) && (
+                <Section title={t('settings.ai')}>
+                    <div className="sheet grid gap-3 p-5">
+                        <p>{t(ai_free ? 'consent.free' : 'consent.what')}</p>
+                        {ai === 'full' && <p>{t('settings.audio', { n: audio_days })}</p>}
+                        <p className="font-medium">{t(user.ai_consent ? 'settings.ai_given' : 'settings.ai_not_given')}</p>
+                        {user.ai_consent && (
+                            <Button
+                                look="plain"
+                                className="justify-self-start"
+                                disabled={busy !== null}
+                                onClick={() =>
+                                    void act('ai', () =>
+                                        api('PATCH', 'me', { body: { ai_consent: false } }).then(() => refresh('user', 'me')),
+                                    )
+                                }
+                            >
+                                {t('settings.ai_stop')}
+                            </Button>
+                        )}
+                        {problem && <Notice tone="stop">{problem}</Notice>}
+                    </div>
+                </Section>
+            )}
             {profile && (
                 <>
                     <Exports />
