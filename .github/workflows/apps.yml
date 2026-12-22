@@ -227,9 +227,9 @@ jobs:
               sleep 10
           done
           uptime
-          ps -Aro %cpu,comm | head -8
+          ps -Aro %cpu,comm 2>/dev/null | head -8
           curl -s -o /dev/null -w 'a page: %{http_code} in %{time_total} s\n' http://127.0.0.1:8323/sitelog/privacy
-          sh clients/e2e/run.sh 8323 net.geckox.sitelog || { tail -40 /tmp/backend.log; uptime; exit 1; }
+          WAIT=4 sh clients/e2e/run.sh 8323 net.geckox.sitelog || { tail -40 /tmp/backend.log; uptime; exit 1; }
       - name: Pictures, small, in the log
         if: always()
         run: sh clients/tool/pictures.sh
