@@ -15,7 +15,7 @@ appId: ${APP_ID}
           - extendedWaitUntil: { visible: 'Continue', timeout: 20000 }
           - tapOn: 'Continue'
 - extendedWaitUntil: { visible: 'Company, or your own name.*', timeout: 60000 }
-- takeScreenshot: ${SHOTS}/1-start
+- takeScreenshot: 1-start
 - tapOn: { below: 'Company, or your own name.*', index: 0 }
 - inputText: 'Nirman Traders'
 - hideKeyboard
@@ -25,8 +25,8 @@ appId: ${APP_ID}
 - scrollUntilVisible: { element: 'Start', centerElement: true }
 - tapOn: { text: 'Start', index: 0 }
 - extendedWaitUntil: { visible: 'Yes, sign in', timeout: 30000 }
-- takeScreenshot: ${SHOTS}/2-allow
+- takeScreenshot: 2-allow
 - tapOn: 'Yes, sign in'
 - extendedWaitUntil: { visible: "Record today's log", timeout: 60000 }
 - extendedWaitUntil: { visible: 'Green House Building.*', timeout: 30000 }
-- takeScreenshot: ${SHOTS}/3-today
+- takeScreenshot: 3-today

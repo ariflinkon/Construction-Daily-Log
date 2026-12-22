@@ -8,7 +8,7 @@ port=$1; app=$2
 shots="$PWD/storage/app-shots"
 mkdir -p "$shots"
 stage() { node clients/tool/stage.mjs "$port" "$@"; }
-flow() { echo "=== $1"; maestro test --no-ansi -e APP_ID="$app" -e SHOTS="$shots" --debug-output "$shots/debug-$1" "clients/e2e/$1.yaml"; }
+flow() { echo "=== $1"; maestro test --no-ansi -e APP_ID="$app" --debug-output "$shots/debug-$1" "clients/e2e/$1.yaml"; }
 
 stage new
 flow sign-in

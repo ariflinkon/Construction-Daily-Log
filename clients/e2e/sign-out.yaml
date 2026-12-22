@@ -9,4 +9,4 @@ appId: ${APP_ID}
 - extendedWaitUntil: { visible: "Sign out\\?", timeout: 10000 }
 - tapOn: { text: 'Sign out', below: "Sign out\\?" }
 - extendedWaitUntil: { visible: 'Sign in', timeout: 30000 }
-- takeScreenshot: ${SHOTS}/15-signed-out
+- takeScreenshot: 15-signed-out

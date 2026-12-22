@@ -13,7 +13,7 @@ appId: ${APP_ID}
 - extendedWaitUntil: { visible: '(While using the app|Allow|OK)', timeout: 15000 }
 - tapOn: '(While using the app|Allow|OK)'
 - extendedWaitUntil: { visible: 'Recording', timeout: 15000 }
-- takeScreenshot: ${SHOTS}/4-recording
+- takeScreenshot: 4-recording
 - runFlow:
       when: { platform: Android }
       commands:
@@ -26,7 +26,7 @@ appId: ${APP_ID}
 - killApp
 - launchApp: { stopApp: false }
 - extendedWaitUntil: { visible: 'Not finished: 1 recordings, 0 photos.*', timeout: 30000 }
-- takeScreenshot: ${SHOTS}/5-kept
+- takeScreenshot: 5-kept
 - tapOn: 'Not finished: 1 recordings, 0 photos.*'
 - extendedWaitUntil: { visible: 'Voice note 1.*', timeout: 15000 }
 - tapOn: 'Make the log'
@@ -34,5 +34,5 @@ appId: ${APP_ID}
 - tapOn: 'I agree'
 - tapOn: 'Go on'
 - extendedWaitUntil: { visible: 'It is sent by itself when there is internet.*', timeout: 15000 }
-- takeScreenshot: ${SHOTS}/6-waiting
+- takeScreenshot: 6-waiting
 - killApp
