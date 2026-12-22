@@ -20,6 +20,9 @@ final class Cleaning
         DB::table('sessions')->where('last_activity', '<', now()->subDays(30)->timestamp)->delete();
         DB::table('cache')->where('expiration', '<', now()->timestamp)->delete();
         DB::table('notifications')->where('created_at', '<', now()->subDays(180))->delete();
+        DB::table('webhook_deliveries')->where('created_at', '<', now()->subDays(30))->delete();
+        DB::table('alert_marks')->where('created_at', '<', now()->subDays(400))->delete();
+        DB::table('alert_marks')->where('mark', 'like', 'round:%')->where('created_at', '<', now()->subDays(3))->delete();
         DB::table('access_snapshots')->where('created_at', '<', now()->subDays(400))->delete();
         // The newest change of every record stays, because a new app reads the feed from its start. Only the notes that
         // something is gone are dropped, and an app that was away for longer than that loads everything again.

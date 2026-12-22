@@ -144,6 +144,8 @@ return [
         'saved_report' => 'নিজের সাজানো রিপোর্ট',
     ],
     'fields' => [
+        'needs' => 'যা লাগবে',
+        'days_off' => 'কত দিন বন্ধ ছিল',
         'name' => 'নাম',
         'type' => 'ধরন',
         'phone' => 'ফোন',
@@ -730,6 +732,10 @@ return [
         'liability_ends' => ':title-এর ত্রুটির দায় শেষ হবে :date',
         'missing_log' => ':title: আজকের দৈনিক লগ এখনো জমা হয়নি',
         'fuel_high' => ':title স্বাভাবিকের চেয়ে বেশি তেল নিচ্ছে (:percent%)',
+        'bill_due' => 'বিল :title-এর টাকা :date তারিখে পাওয়ার কথা',
+        'waits' => ':kind ":title" অনুমোদনের অপেক্ষায় আছে',
+        'log_waits' => ':title: :date তারিখের দৈনিক লগ অনুমোদনের অপেক্ষায় আছে',
+        'waste_high' => ':about: :title হিসাবের চেয়ে :percent% বেশি লেগেছে',
         'requisition_due' => 'চাহিদাপত্র :title-এর মাল লাগবে :date',
     ],
     'pdf' => [

@@ -15,7 +15,9 @@ final class Budget
     {
         $start = ($day ?? now())->timezone('Asia/Dhaka')->startOfDay()->utc();
 
-        return (float) DB::table('ai_runs')->whereBetween('started_at', [$start, $start->addDay()])->when($companyId, fn ($query) => $query->where('company_id', $companyId))->sum('cost_usd');
+        $sum = fn (string $table, string $time): float => (float) DB::table($table)->whereBetween($time, [$start, $start->addDay()])->when($companyId, fn ($query) => $query->where('company_id', $companyId))->sum('cost_usd');
+
+        return $sum('ai_runs', 'started_at') + $sum('paper_reads', 'created_at');
     }
 
     /** @return string|null "total" or "company" when that budget is used up */

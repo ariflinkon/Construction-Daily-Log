@@ -135,7 +135,7 @@ final class Resources
         return [
             'id' => $photo->id, 'log_id' => $photo->daily_log_id, 'position' => $photo->position, 'caption_bn' => $photo->caption_bn, 'caption_en' => $photo->caption_en,
             'category' => $photo->category, 'related_section' => $photo->related_section, 'include_in_report' => $photo->include_in_report, 'needs_check' => $photo->needs_check, 'confidence' => $photo->confidence,
-            'taken_at' => self::time($photo->taken_at), 'taken_from' => $photo->taken_from, 'width' => (int) $photo->width, 'height' => (int) $photo->height, 'bytes' => $photo->bytes, 'lock_version' => $photo->lock_version,
+            'taken_at' => self::time($photo->taken_at), 'taken_from' => $photo->taken_from, 'width' => (int) $photo->width, 'height' => (int) $photo->height, 'bytes' => $photo->bytes, 'marked' => $photo->marked_path !== null, 'lock_version' => $photo->lock_version,
         ];
     }
 

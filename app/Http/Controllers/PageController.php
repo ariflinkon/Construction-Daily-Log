@@ -108,7 +108,7 @@ class PageController extends Controller
     {
         return Inertia::render('summaries', [
             'projects' => $this->projects(), 'today' => now('Asia/Dhaka')->toDateString(), 'language' => $this->tenant->company()->profile->report_language ?? 'bn',
-            'reports' => Report::query()->whereIn('project_id', Project::query()->visible()->select('projects.id'))->whereNull('daily_log_id')->latest()->limit(30)->get()->map(Resources::report(...))->all(),
+            'reports' => Report::query()->visible()->whereNull('daily_log_id')->latest()->limit(30)->get()->map(Resources::report(...))->all(),
         ]);
     }
 

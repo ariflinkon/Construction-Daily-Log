@@ -11,7 +11,9 @@ use App\Modules\Site\Entitlements;
 use App\Modules\System\Alarm;
 use App\Modules\System\Backup;
 use App\Modules\System\Cleaning;
+use App\Modules\System\Remind;
 use App\Modules\System\Smoke;
+use App\Modules\Weather\Weather;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -43,6 +45,12 @@ Schedule::call(function (Overview $overview, Alarm $alarm): void {
         $alarm->raise('stuck', "{$health['stuck_logs']} logs have been processing for more than an hour.");
     }
 })->name('watch')->everyThirtyMinutes();
+Schedule::call(fn () => Remind::everyone('morning'))->name('morning')->timezone($dhaka)->dailyAt('07:30');
+Schedule::call(fn () => Remind::everyone('evening'))->name('evening')->timezone($dhaka)->everyFifteenMinutes()->between('12:00', '23:50');
+// The week here ends on Friday.
+Schedule::call(fn () => Remind::everyone('weekly'))->name('weekly')->timezone($dhaka)->weeklyOn(6, '08:00');
+Schedule::call(fn () => Remind::everyone('monthly'))->name('monthly')->timezone($dhaka)->monthlyOn(1, '08:10');
+Schedule::call(fn (Weather $weather) => $weather->fetchAll())->name('weather')->timezone($dhaka)->cron('20 0,4,7,10,13,16,19 * * *')->withoutOverlapping(5);
 Schedule::call(fn () => Artisan::call('queue:work', ['--stop-when-empty' => true, '--max-time' => 50, '--tries' => 1]))->name('queue')->everyMinute()->withoutOverlapping(3);
 
 Artisan::command('sitelog:status', function (Overview $overview): int {

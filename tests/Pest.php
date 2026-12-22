@@ -308,3 +308,20 @@ function works(): array
 
     return ['owner' => $me, 'project' => $site, 'r' => $r];
 }
+
+/** Names of words that were never written show up as "figures.x.y". @return list<string> */
+function missingWords(string $text): array
+{
+    preg_match_all('/"((?:figures|records|app|portal|letters)\.[a-z_0-9.]+)"/', $text, $found);
+
+    return array_values(array_unique($found[1]));
+}
+
+/** @return array<string, mixed> */
+function figure(array $w, string $name, array $query = []): array
+{
+    $answer = api($w['owner'], 'get', "figures/$name?".http_build_query($query));
+    expect($answer->status())->toBe(200, "$name: ".mb_substr($answer->content(), 0, 1500));
+
+    return $answer->json('data');
+}

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\ApiKey;
 use App\Models\AppDevice;
 use App\Models\DailyLog;
 use App\Models\Export;
@@ -9,6 +10,7 @@ use App\Models\Invitation;
 use App\Models\LogItem;
 use App\Models\Notification;
 use App\Models\Photo;
+use App\Models\Portal;
 use App\Models\Project;
 use App\Models\Record;
 use App\Models\RecordFile;
@@ -16,9 +18,12 @@ use App\Models\Report;
 use App\Models\ShareLink;
 use App\Models\Upload;
 use App\Models\VoiceNote;
+use App\Models\Webhook;
 use App\Modules\Companies\Tenant;
 use App\Modules\Records\Records;
 use App\Modules\System\Settings;
+use App\Modules\Weather\MetNorway;
+use App\Modules\Weather\Source;
 use App\Support\ApiException;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -38,6 +43,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->scoped(Tenant::class);
         $this->app->scoped(Settings::class);
+        $this->app->bind(Source::class, MetNorway::class);
     }
 
     public function boot(): void
@@ -72,13 +78,16 @@ class AppServiceProvider extends ServiceProvider
         foreach (['item' => LogItem::class, 'voice' => VoiceNote::class, 'photo' => Photo::class, 'upload' => Upload::class] as $name => $model) {
             $find($name, $inLog($model));
         }
-        $reports = fn () => Report::query()->whereIn('project_id', Project::query()->visible()->select('projects.id'));
+        $reports = fn () => Report::query()->visible();
         $find('report', $reports);
         $find('share', fn () => ShareLink::query()->whereIn('report_id', $reports()->select('reports.id')));
         $find('invitation', fn () => Invitation::query());
         $find('device', fn () => AppDevice::query());
         $find('notification', fn () => Notification::query()->where('user_id', $me()));
         $find('export', fn () => Export::query());
+        $find('portal', fn () => Portal::query());
+        $find('key', fn () => ApiKey::query());
+        $find('webhook', fn () => Webhook::query());
         // Each kind has its own rule about who may see it.
         $record = function (string $id): Record {
             $found = Str::isUuid($id) ? Record::query()->find($id) : null;
@@ -104,6 +113,9 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('invitations', fn (Request $request) => Limit::perHour(30)->by('invitations|'.$who($request)));
         RateLimiter::for('sign-in', fn (Request $request) => Limit::perMinute(30)->by('sign-in|'.$request->ip()));
         RateLimiter::for('public', fn (Request $request) => Limit::perMinute(60)->by('public|'.$request->ip()));
+        RateLimiter::for('portal', fn (Request $request) => Limit::perMinute(300)->by('portal|'.$request->ip()));
+        RateLimiter::for('pin', fn (Request $request) => Limit::perMinute(10)->by('pin|'.$request->ip()));
+        RateLimiter::for('papers', fn (Request $request) => Limit::perMinute(6)->by('papers|'.$who($request)));
         RateLimiter::for('receipt', fn (Request $request) => Limit::perHour(10)->by('receipt|'.$request->ip()));
         RateLimiter::for('site', fn () => Limit::perMinute(600)->by('site'));
     }

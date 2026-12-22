@@ -91,7 +91,7 @@ final class Logs
             if ($log->revision > 1 || ! in_array($log->status, ['draft', 'review'], true)) {
                 throw new ApiException('LOG_LOCKED', ['status' => $log->status]);
             }
-            $paths = [...$log->photos()->get(['path', 'thumb_path'])->flatMap(fn ($photo) => [$photo->path, $photo->thumb_path]), ...$log->voiceNotes()->pluck('path'), ...$log->reports()->pluck('path')];
+            $paths = [...$log->photos()->get(['path', 'thumb_path', 'marked_path'])->flatMap(fn ($photo) => [$photo->path, $photo->thumb_path, $photo->marked_path]), ...$log->voiceNotes()->pluck('path'), ...$log->reports()->pluck('path')];
             app(Media::class)->freeStorage($log);
             $log->reports()->get()->each->delete();
             $log->delete();

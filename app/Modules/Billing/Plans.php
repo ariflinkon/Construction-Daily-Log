@@ -23,15 +23,19 @@ final class Plans
 
     public function has(Company $company, string $part): bool
     {
-        $needed = self::PARTS[$part] ?? Kinds::get($part)['plan'];
+        return $this->rank($company) >= self::RANK[$this->needed($part)];
+    }
 
-        return $this->rank($company) >= self::RANK[$needed];
+    /** The smallest package that has it. */
+    public function needed(string $part): string
+    {
+        return self::PARTS[$part] ?? Kinds::get($part)['plan'];
     }
 
     public function require(Company $company, string $part): void
     {
         if (! $this->has($company, $part)) {
-            throw new ApiException('FEATURE_NOT_IN_PLAN', ['part' => $part, 'plan' => self::PARTS[$part] ?? Kinds::get($part)['plan']]);
+            throw new ApiException('FEATURE_NOT_IN_PLAN', ['part' => $part, 'plan' => $this->needed($part)]);
         }
     }
 

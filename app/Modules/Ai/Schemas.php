@@ -27,6 +27,14 @@ final class Schemas
     }
 
     /** @return array<string, mixed> */
+    public static function paper(): array
+    {
+        [$text, $number] = [['type' => ['string', 'null']], ['type' => ['number', 'null']]];
+
+        return self::object(['supplier' => $text, 'number' => $text, 'date' => $text, 'truck' => $text, 'total' => $number, 'confidence' => ['type' => 'number'], 'items' => self::list(self::object(['name' => ['type' => 'string'], 'qty' => $number, 'unit' => $text, 'rate' => $number, 'amount' => $number]))]);
+    }
+
+    /** @return array<string, mixed> */
     public static function translate(): array
     {
         return self::object(['texts' => self::list(self::object(['id' => ['type' => 'string'], 'text' => ['type' => 'string']]))]);

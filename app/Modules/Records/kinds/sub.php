@@ -17,5 +17,5 @@ return [
     'fuel' => ['area' => 'sub', 'plan' => 'pro', 'see' => 'site.write', 'write' => 'site.write', 'code' => 'FUL', 'title' => ['equipment', 'date'], 'files' => true, 'ref' => 'equipment',
         'fields' => ['date' => 'date!', 'equipment' => 'ref:equipment!', 'litres' => 'qty!', 'rate' => 'rate!', 'amount' => '=money', 'pay' => 'pick:pay!', 'account' => 'ref:account', 'party' => 'ref:party', 'note' => 'area']],
     'service' => ['area' => 'sub', 'plan' => 'pro', 'scope' => 'either', 'see' => 'site.write', 'write' => 'site.write', 'code' => 'SRV', 'title' => ['equipment', 'about'], 'files' => true, 'due' => 'next_on', 'ref' => 'equipment',
-        'fields' => ['date' => 'date!', 'equipment' => 'ref:equipment!', 'about' => 'text:200!', 'amount' => 'money', 'pay' => 'pick:pay', 'account' => 'ref:account', 'party' => 'ref:party', 'next_on' => 'date', 'note' => 'area']],
+        'fields' => ['date' => 'date!', 'equipment' => 'ref:equipment!', 'about' => 'text:200!', 'amount' => 'money', 'pay' => 'pick:pay', 'account' => 'ref:account', 'party' => 'ref:party', 'days_off' => 'number', 'next_on' => 'date', 'note' => 'area']],
 ];

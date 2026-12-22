@@ -27,6 +27,11 @@ return new class extends Migration
             $table->uuid('record_id')->nullable();
         });
 
+        Schema::table('reports', function (Blueprint $table): void {
+            // A full monthly report lists the bills. Only people who may see money may open it.
+            $table->boolean('has_money')->default(false);
+        });
+
         // One row per paper. App\Modules\Records\Kinds says which fields a kind has.
         Schema::create('records', function (Blueprint $table): void {
             $table->uuid('id')->primary();
@@ -127,6 +132,7 @@ return new class extends Migration
         foreach (['record_events', 'postings', 'record_files', 'record_lines', 'records'] as $table) {
             Schema::dropIfExists($table);
         }
+        Schema::table('reports', fn (Blueprint $table) => $table->dropColumn('has_money'));
         Schema::table('notifications', fn (Blueprint $table) => $table->dropColumn('record_id'));
         Schema::table('photos', fn (Blueprint $table) => $table->dropColumn(['marked_path', 'marked_bytes', 'marks']));
         Schema::table('projects', fn (Blueprint $table) => $table->dropColumn(['latitude', 'longitude']));

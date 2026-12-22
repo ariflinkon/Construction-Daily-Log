@@ -32,6 +32,16 @@ final class Prompts
         ]);
     }
 
+    public static function paper(): string
+    {
+        return implode("\n", [
+            'This is a photo of a receipt, bill or delivery note (challan) from a building materials shop in Bangladesh, in Bangla or English, often handwritten.',
+            'Write down only what stands on the paper. What is missing or cannot be read is null; never fill in a usual price or amount. Turn Bangla digits into numbers. date is YYYY-MM-DD; a paper writes the day first. number is the number of the paper itself. truck is the number of the vehicle.',
+            'One row in items for each line of goods, with the name as it is written. total is the final amount to pay. confidence from 0 to 1 says how well the paper could be read.',
+            self::DATA, Vocabulary::forPrompt(),
+        ]);
+    }
+
     public static function extract(): string
     {
         return implode("\n", [

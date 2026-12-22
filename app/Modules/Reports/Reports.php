@@ -7,6 +7,7 @@ use App\Models\LogRevision;
 use App\Models\Project;
 use App\Models\Report;
 use App\Modules\Billing\Access;
+use App\Modules\Billing\Plans;
 use App\Modules\Companies\Tenant;
 use App\Modules\System\AuditLogger;
 use App\Support\ApiException;
@@ -23,7 +24,7 @@ final class Reports
     /** Changes with the drawing, so a better layout makes new files and never touches old ones. */
     private const LAYOUT = 1;
 
-    public function __construct(private Tenant $tenant, private Access $access, private ReportContent $content, private Translations $translations, private Summary $summary, private AuditLogger $audit, private Files $files) {}
+    public function __construct(private Tenant $tenant, private Access $access, private ReportContent $content, private Translations $translations, private Summary $summary, private AuditLogger $audit, private Files $files, private Plans $plans, private MonthlyParts $parts) {}
 
     /** Works without a running plan too: a customer can always take their own work with them. */
     public function forLog(DailyLog $log, string $language, ?int $revision = null): Report
@@ -54,8 +55,11 @@ final class Reports
         if ($content['days']['logs'] === 0) {
             throw new ApiException('NO_APPROVED_LOGS');
         }
+        if ($type === 'monthly' && $this->plans->has($this->tenant->company(), 'monthly')) {
+            $content += $this->parts->of($project, CarbonImmutable::parse($from), CarbonImmutable::parse($to), $language);
+        }
 
-        return $this->make($project, null, $content, ['report_type' => $type, 'language' => $language, 'revision' => 1, 'from_date' => $from, 'to_date' => $to, 'draft' => false, 'approved_at' => now()], "{$from}_to_{$to}_summary");
+        return $this->make($project, null, $content, ['report_type' => $type, 'language' => $language, 'revision' => 1, 'from_date' => $from, 'to_date' => $to, 'draft' => false, 'approved_at' => now(), 'has_money' => ($content['bills'] ?? []) !== []], "{$from}_to_{$to}_summary");
     }
 
     /** The company takes a report back. Its page for checking says so from now on. */

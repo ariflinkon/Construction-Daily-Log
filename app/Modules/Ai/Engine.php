@@ -3,6 +3,7 @@
 namespace App\Modules\Ai;
 
 use App\Modules\Ai\Contracts\LogExtractor;
+use App\Modules\Ai\Contracts\PaperReader;
 use App\Modules\Ai\Contracts\PhotoReader;
 use App\Modules\Ai\Contracts\ReportTranslator;
 use App\Modules\Ai\Contracts\SpeechToText;
@@ -15,16 +16,17 @@ use App\Modules\System\Settings;
 final class Engine
 {
     public const DRIVERS = [
-        'gemini' => ['class' => Gemini::class, 'steps' => Step::NAMES],
+        'gemini' => ['class' => Gemini::class, 'steps' => [...Step::NAMES, 'paper']],
         'soniox' => ['class' => Soniox::class, 'steps' => ['transcribe']],
-        'fake' => ['class' => Fake::class, 'steps' => Step::NAMES],
+        'fake' => ['class' => Fake::class, 'steps' => [...Step::NAMES, 'paper']],
     ];
 
     public function __construct(private Settings $settings) {}
 
     public function step(string $name): Step
     {
-        $step = $this->settings->get('ai_steps')[$name];
+        // Papers are read by the model that looks at photos.
+        $step = $this->settings->get('ai_steps')[$name === 'paper' ? 'photos' : $name];
 
         return self::fake() ? new Step($name, 'fake', 'fake-1', 'low') : new Step($name, $step['provider'], $step['model'], $step['thinking'] ?? 'low');
     }
@@ -95,6 +97,11 @@ final class Engine
     }
 
     public function photos(Step $step): PhotoReader
+    {
+        return $this->driver($step);
+    }
+
+    public function papers(Step $step): PaperReader
     {
         return $this->driver($step);
     }

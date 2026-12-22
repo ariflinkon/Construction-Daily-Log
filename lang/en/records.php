@@ -144,6 +144,8 @@ return [
         'saved_report' => 'Custom reports',
     ],
     'fields' => [
+        'needs' => 'What it needs',
+        'days_off' => 'Days out of work',
         'name' => 'Name',
         'type' => 'Type',
         'phone' => 'Phone',
@@ -730,6 +732,10 @@ return [
         'liability_ends' => 'The defect liability of :title ends on :date',
         'missing_log' => ':title: today\'s daily log is not in yet',
         'fuel_high' => ':title uses more fuel than usual (:percent%)',
+        'bill_due' => 'The money of bill :title was due on :date',
+        'waits' => ':kind ":title" waits for approval',
+        'log_waits' => ':title: the daily log of :date waits for approval',
+        'waste_high' => ':about: :percent% more :title used than the work needs',
         'requisition_due' => 'The goods of requisition :title are needed on :date',
     ],
     'pdf' => [
