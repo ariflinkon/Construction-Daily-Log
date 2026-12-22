@@ -195,6 +195,9 @@ jobs:
     concurrency: { group: 'apps-simulator-${{ matrix.mac }}-${{ github.ref }}', cancel-in-progress: false }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
+    env:
+      # The packages need the iOS 26 SDK. It is on these Macs, but is not their first choice.
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
