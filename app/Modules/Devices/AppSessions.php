@@ -96,9 +96,15 @@ final class AppSessions
         });
     }
 
-    /** @return array<string, mixed> */
-    public function refresh(Request $request, string $token): array
+    /**
+     * A phone on a weak network may lose the answer. It then sends the same token with the same attempt again, and the
+     * tokens of the lost answer stop working. A used token with any other attempt was copied.
+     *
+     * @return array<string, mixed>
+     */
+    public function refresh(Request $request, string $token, ?string $attempt = null): array
     {
+        $attempt = $attempt === null ? null : hash('sha256', $attempt);
         $row = DB::table('app_refresh_tokens')->where('token_hash', hash('sha256', $token))->first();
         $session = $row === null ? null : AppSession::query()->withoutGlobalScope('company')->with(['user', 'device' => fn ($query) => $query->withoutGlobalScope('company')])->find($row->app_session_id);
         if ($session === null) {
@@ -108,7 +114,7 @@ final class AppSessions
         if ($session->ended_at !== null || now()->parse($row->expires_at)->isPast()) {
             throw new ApiException('SESSION_ENDED');
         }
-        if (DB::table('app_refresh_tokens')->where('id', $row->id)->whereNull('used_at')->update(['used_at' => now()]) !== 1) {
+        if (DB::table('app_refresh_tokens')->where('id', $row->id)->whereNull('used_at')->update(['used_at' => now(), 'attempt_hash' => $attempt]) !== 1 && ! $this->answerWasLost($row->id, $attempt)) {
             // Someone else has a copy of this token, so nobody may go on with this session.
             $this->end($session, 'token_reused');
             throw new ApiException('TOKEN_REUSED');
@@ -121,6 +127,19 @@ final class AppSessions
         $session->update(['access_hash' => hash('sha256', $access), 'access_expires_at' => now()->addMinutes(config('sitelog.app.access_minutes'))]);
 
         return $this->tokens($session, $access);
+    }
+
+    private function answerWasLost(string $id, ?string $attempt): bool
+    {
+        $row = DB::table('app_refresh_tokens')->find($id);
+        // Nobody has used the next token, so its answer never arrived.
+        if ($attempt === null || $row->attempt_hash === null || ! hash_equals($row->attempt_hash, $attempt)
+            || DB::table('app_refresh_tokens')->where('app_session_id', $row->app_session_id)->whereNotNull('used_at')->where('id', '>', $id)->exists()) {
+            return false;
+        }
+        DB::table('app_refresh_tokens')->where('app_session_id', $row->app_session_id)->whereNull('used_at')->delete();
+
+        return true;
     }
 
     public function find(string $token): AppSession

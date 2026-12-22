@@ -154,6 +154,25 @@ it('gives new tokens on every refresh and closes the session when an old one com
     $phone->post('/auth/refresh', ['refresh_token' => $second['refresh_token']])->assertUnauthorized();
 });
 
+it('gives the answer of a refresh again when a weak network lost it, and only then', function (): void {
+    $phone = new PhoneApp;
+    $first = $phone->post('/auth/token', $phone->exchange($phone->code($this->owner)))->json('data');
+    $try = ['refresh_token' => $first['refresh_token'], 'attempt' => 'attempt-attempt-1'];
+    $lost = $phone->post('/auth/refresh', $try)->assertOk()->json('data');
+    $second = $phone->post('/auth/refresh', $try)->assertOk()->json('data');
+    // What was in the lost answer opens nothing.
+    withToken($lost['access_token'], 'GET', '/me')->assertUnauthorized();
+    withToken($second['access_token'], 'GET', '/me')->assertOk();
+    // The next refresh proves that the second answer arrived. From then on the first token is a copy.
+    $third = $phone->post('/auth/refresh', ['refresh_token' => $second['refresh_token'], 'attempt' => 'attempt-attempt-2'])->assertOk()->json('data');
+    $phone->post('/auth/refresh', $try)->assertUnauthorized()->assertJsonPath('error.code', 'TOKEN_REUSED');
+    withToken($third['access_token'], 'GET', '/me')->assertUnauthorized()->assertJsonPath('error.code', 'SESSION_ENDED');
+
+    $first = $phone->post('/auth/token', $phone->exchange($phone->code($this->owner)))->json('data');
+    $phone->post('/auth/refresh', ['attempt' => 'attempt-attempt-3', 'refresh_token' => $first['refresh_token']])->assertOk();
+    $phone->post('/auth/refresh', ['attempt' => 'attempt-attempt-4', 'refresh_token' => $first['refresh_token']])->assertUnauthorized()->assertJsonPath('error.code', 'TOKEN_REUSED');
+});
+
 it('passes on what the License Panel says about devices', function (int $status, array $error, string $code): void {
     $this->panel = fn () => Http::response(['ok' => false, 'error' => $error], $status);
     $phone = new PhoneApp('windows');

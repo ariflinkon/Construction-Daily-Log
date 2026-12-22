@@ -30,6 +30,7 @@ final class Logs
                 throw new ApiException('WRONG_STATE', ['reason' => 'project_archived']);
             }
             $this->assertFree($project->id, $data['date'], $data['shift'] ?? 'full_day');
+            $this->assertNew('daily_logs', $data['id'] ?? null);
             Project::query()->whereKey($project->id)->increment('last_number');
             $noWork = ($data['log_type'] ?? 'normal') === 'no_work';
             $log = new DailyLog([
@@ -40,6 +41,7 @@ final class Logs
                 // Nothing is left to capture for these two, so they open for writing at once.
                 'status' => $noWork || ($data['manual'] ?? false) ? 'review' : 'draft',
             ]);
+            $log->id = $data['id'] ?? $log->newUniqueId();
             $log->save();
             if ($data['carry_forward'] ?? false) {
                 $this->carry->copy($project, $log);
@@ -100,17 +102,24 @@ final class Logs
     }
 
     /** @param array<string, mixed> $data */
-    public function addItem(DailyLog $log, string $section, array $data, ?int $position = null): DailyLog
+    public function addItem(DailyLog $log, string $section, array $data, ?int $position = null, ?string $id = null): DailyLog
     {
-        return $this->change($log, null, function (DailyLog $log) use ($section, $data, $position): void {
+        return $this->change($log, null, function (DailyLog $log) use ($section, $data, $position, $id): void {
+            if ($id !== null && $log->items()->whereKey($id)->exists()) {
+                // Sent again long after the first answer was lost.
+                return;
+            }
+            $this->assertNew('log_items', $id);
             if ($log->items()->where('section', $section)->count() >= Sections::MAX_ROWS) {
                 throw new ApiException('VALIDATION_FAILED', ['fields' => ['section' => [__('app.too_many_rows')]]]);
             }
-            LogItem::query()->create([
+            $item = new LogItem([
                 'daily_log_id' => $log->id, 'section' => $section, 'data' => Sections::clean($section, $data), 'source_type' => 'user', 'edited' => true,
                 'position' => $position ?? ((int) $log->items()->where('section', $section)->max('position')) + 1,
                 'needs_check' => false,
             ]);
+            $item->id = $id ?? $item->newUniqueId();
+            $item->save();
         });
     }
 
@@ -181,6 +190,14 @@ final class Logs
     public function load(DailyLog $log): DailyLog
     {
         return DailyLog::query()->with(Resources::LOG)->findOrFail($log->id);
+    }
+
+    /** Somebody else's name for a record is refused like any wrong value, and does not say whose it is. */
+    private function assertNew(string $table, ?string $id): void
+    {
+        if ($id !== null && DB::table($table)->where('id', $id)->exists()) {
+            throw new ApiException('VALIDATION_FAILED', ['fields' => ['id' => [__('validation.uuid', ['attribute' => 'id'])]]]);
+        }
     }
 
     private function assertFree(string $projectId, string $date, string $shift, ?string $self = null): void

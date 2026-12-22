@@ -4,6 +4,7 @@ use App\Models\LogItem;
 use App\Models\LogRevision;
 use App\Models\Report;
 use App\Modules\Ai\Drivers\Fake;
+use Illuminate\Support\Str;
 
 beforeEach(function (): void {
     $this->owner = owner();
@@ -25,6 +26,26 @@ it('repeats an answer instead of the work when a request is sent twice', functio
     expect($second['id'])->toBe($first['id']);
     api($this->owner, 'post', 'logs', ['date' => '2026-10-02'] + $data, ['Idempotency-Key' => 'phone-request-1'])->assertUnprocessable()->assertJsonPath('error.code', 'IDEMPOTENCY_MISMATCH');
     api($this->owner, 'post', 'logs', $data, ['Idempotency-Key' => ''])->assertStatus(400)->assertJsonPath('error.code', 'IDEMPOTENCY_KEY_REQUIRED');
+});
+
+it('keeps the names an app gave to a log and a row without a network', function (): void {
+    [$log, $row] = [(string) Str::uuid7(), (string) Str::uuid7()];
+    $data = ['id' => $log, 'project_id' => $this->project->id, 'date' => '2026-10-01', 'manual' => true];
+    api($this->owner, 'post', 'logs', $data)->assertCreated()->assertJsonPath('data.id', $log);
+    // The answer was lost and the key is forgotten: the app learns that its own log is there.
+    api($this->owner, 'post', 'logs', $data)->assertStatus(409)->assertJsonPath('error.details.log_id', $log);
+    $line = ['id' => $row, 'section' => 'manpower', 'data' => ['trade' => 'রাজমিস্ত্রি', 'count' => 8]];
+    foreach ([1, 2] as $try) {
+        api($this->owner, 'post', "logs/$log/items", $line)->assertCreated()->assertJsonCount(1, 'data.items.manpower')->assertJsonPath('data.items.manpower.0.id', $row);
+    }
+
+    // Another company cannot take a name, or learn whose it is.
+    $other = owner();
+    $theirs = project($other);
+    api($other, 'post', 'logs', ['project_id' => $theirs->id] + $data)->assertUnprocessable()->assertJsonPath('error.code', 'VALIDATION_FAILED');
+    $mine = newLog($other, $theirs);
+    api($other, 'post', "logs/{$mine->id}/items", $line)->assertUnprocessable();
+    api($this->owner, 'post', 'logs', ['id' => (string) Str::uuid(), 'date' => '2026-10-02'] + $data)->assertUnprocessable();
 });
 
 it('writes a day without work without the AI', function (): void {

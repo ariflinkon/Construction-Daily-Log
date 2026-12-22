@@ -28,9 +28,9 @@ class AppAuthController extends Controller
 
     public function refresh(Request $request): JsonResponse
     {
-        $data = $request->validate(['refresh_token' => 'required|string|max:100']);
+        $data = $request->validate(['refresh_token' => 'required|string|max:100', 'attempt' => ['sometimes', 'string', 'regex:/^[\\w-]{16,64}$/']]);
 
-        return Api::ok($this->sessions->refresh($request, $data['refresh_token']))->withHeaders(['Cache-Control' => 'no-store']);
+        return Api::ok($this->sessions->refresh($request, $data['refresh_token'], $data['attempt'] ?? null))->withHeaders(['Cache-Control' => 'no-store']);
     }
 
     /** Only for apps. The web app signs out through its own page. */

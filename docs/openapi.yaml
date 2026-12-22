@@ -109,7 +109,11 @@ paths:
                                         type: object,
                                         additionalProperties: false,
                                         required: [refresh_token],
-                                        properties: { refresh_token: { type: string, maxLength: 100 } },
+                                        properties:
+                                            {
+                                                refresh_token: { type: string, maxLength: 100 },
+                                                attempt: { type: string, pattern: '^[\w-]{16,64}$', description: 'Random. The same again when the answer was lost, so the used token is not taken for a copied one.' },
+                                            },
                                     },
                             },
                     }
@@ -141,6 +145,7 @@ paths:
                     description: The file. Range requests work.
                     content:
                         audio/mpeg: { schema: { type: string, format: binary } }
+                        audio/aac: { schema: { type: string, format: binary } }
                         image/jpeg: { schema: { type: string, format: binary } }
                         application/pdf: { schema: { type: string, format: binary } }
                         application/zip: { schema: { type: string, format: binary } }
@@ -148,6 +153,7 @@ paths:
                     description: A part of the file, when the request has a Range header.
                     content:
                         audio/mpeg: { schema: { type: string, format: binary } }
+                        audio/aac: { schema: { type: string, format: binary } }
                         image/jpeg: { schema: { type: string, format: binary } }
                         application/pdf: { schema: { type: string, format: binary } }
                         application/zip: { schema: { type: string, format: binary } }
@@ -983,6 +989,7 @@ paths:
                             additionalProperties: false
                             required: [project_id, date]
                             properties:
+                                id: { type: string, format: uuid, description: 'UUIDv7. An app that made this without a network names it itself.' }
                                 project_id: { type: string, format: uuid }
                                 date: { type: string, format: date }
                                 shift: { type: string, enum: [full_day, day, night] }
@@ -1288,6 +1295,7 @@ paths:
                             additionalProperties: false
                             required: [section, data]
                             properties:
+                                id: { type: string, format: uuid, description: 'UUIDv7. An app that made this without a network names it itself.' }
                                 section:
                                     { type: string, enum: [work_done, manpower, equipment, materials, issues, safety, visitors, next_day] }
                                 data: { type: object }
@@ -1594,11 +1602,11 @@ paths:
                 - { name: voice, in: path, required: true, schema: { type: string } }
             responses:
                 '200':
-                    { description: The file. Range requests work., content: { audio/mpeg: { schema: { type: string, format: binary } } } }
+                    { description: The file. Range requests work., content: { audio/mpeg: { schema: { type: string, format: binary } }, audio/aac: { schema: { type: string, format: binary } } } }
                 '206':
                     {
                         description: 'A part of the file, when the request has a Range header.',
-                        content: { audio/mpeg: { schema: { type: string, format: binary } } },
+                        content: { audio/mpeg: { schema: { type: string, format: binary } }, audio/aac: { schema: { type: string, format: binary } } },
                     }
                 default: { $ref: '#/components/responses/Error' }
     /voice-notes/{voice}/link:

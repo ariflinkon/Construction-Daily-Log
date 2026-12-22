@@ -30,7 +30,8 @@ class LogController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'project_id' => 'required|uuid', 'date' => 'required|date_format:Y-m-d|after:2000-01-01', 'shift' => ['sometimes', Rule::in(DailyLog::SHIFTS)], 'language' => 'sometimes|in:bn,en', 'log_type' => ['sometimes', Rule::in(DailyLog::TYPES)],
+            // An app that made the log without a network has already given it a name.
+            'id' => 'sometimes|uuid:7', 'project_id' => 'required|uuid', 'date' => 'required|date_format:Y-m-d|after:2000-01-01', 'shift' => ['sometimes', Rule::in(DailyLog::SHIFTS)], 'language' => 'sometimes|in:bn,en', 'log_type' => ['sometimes', Rule::in(DailyLog::TYPES)],
             'no_work_reason' => ['required_if:log_type,no_work', 'nullable', Rule::in(DailyLog::NO_WORK_REASONS)], 'hours_lost' => 'nullable|numeric|min:0|max:24', 'capture_notes' => 'nullable|string|max:5000', 'carry_forward' => 'sometimes|boolean', 'manual' => 'sometimes|boolean',
         ]);
         $project = Project::query()->visible()->find($data['project_id']) ?? throw new ApiException('NOT_FOUND');

@@ -21,9 +21,9 @@ class ItemController extends Controller
     public function store(Request $request, DailyLog $log): JsonResponse
     {
         $section = $this->section($request);
-        $data = $request->validate(['data' => 'required|array', 'position' => 'nullable|integer|min:0|max:1000'] + Sections::rules($section));
+        $data = $request->validate(['id' => 'sometimes|uuid:7', 'data' => 'required|array', 'position' => 'nullable|integer|min:0|max:1000'] + Sections::rules($section));
 
-        return Api::ok(Resources::log($this->logs->addItem($log, $section, $data['data'], $data['position'] ?? null)), 201);
+        return Api::ok(Resources::log($this->logs->addItem($log, $section, $data['data'], $data['position'] ?? null, $data['id'] ?? null)), 201);
     }
 
     public function update(Request $request, LogItem $item): JsonResponse
