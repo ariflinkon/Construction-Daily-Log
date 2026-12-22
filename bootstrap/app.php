@@ -40,7 +40,7 @@ return Application::configure(basePath: dirname(__DIR__))
         }
         // Limits count per person, so they come after the person is known.
         $middleware->prependToPriorityList(ThrottleRequests::class, ApiSession::class);
-        $middleware->validateCsrfTokens(except: ['*site/access-changed', '*site/admin/*']);
+        $middleware->validateCsrfTokens(except: ['*site/access-changed', '*site/setup', '*site/setup/save', '*site/admin/*']);
         $middleware->redirectGuestsTo(fn (): string => route('login'));
         $middleware->redirectUsersTo(fn (): string => route('dashboard'));
     })
@@ -61,7 +61,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($status === 419) {
                 return back()->with('error', __('app.page_expired'));
             }
-            if (Api::wants($request) || $request->is('*site/admin/*', '*site/access-changed') || $request->expectsJson() || (config('app.debug') && $status === 500) || ! in_array($status, [403, 404, 410, 429, 500, 503], true)) {
+            if (Api::wants($request) || $request->is('*site/admin/*', '*site/setup', '*site/setup/save', '*site/access-changed') || $request->expectsJson() || (config('app.debug') && $status === 500) || ! in_array($status, [403, 404, 410, 429, 500, 503], true)) {
                 return $response;
             }
 

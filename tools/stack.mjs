@@ -216,16 +216,16 @@ async function customer(browser, { site }) {
     step('Trial ordered on the website; the License Panel made the license');
 
     // ---- one sign-in
-    await page.goto(tool);
-    await page.waitForURL('**/sitelog/start');
-    must((await page.getByRole('heading', { level: 1 }).innerText()).includes('রাকিব হাসান'), 'The tool does not know who came.');
-    await page.getByLabel('কোম্পানি বা আপনার নাম').fill('মেসার্স নির্মাণ ট্রেডার্স');
+    await page.goto(`${hub}/account`);
+    await page.getByRole('link', { name: 'অ্যাপ খুলুন' }).first().click();
+    await page.waitForURL('**/tools/geckox-sitelog/start');
+    await page.getByLabel('কোম্পানির নাম').fill('মেসার্স নির্মাণ ট্রেডার্স');
     await page.getByLabel('প্রথম প্রজেক্টের নাম').fill('গ্রিন হাউজ ভবন');
-    await button('শুরু করুন').click();
+    await button('সেভ করে শুরু করুন').click();
     await page.waitForURL('**/today');
     await page.goto(`${tool}/plan`);
     await page.getByText('ট্রায়াল').first().waitFor();
-    step('Signed in with the website account; the tool shows the trial');
+    step('Opened from the customer panel and set up there; the tool shows the trial');
 
     // ---- a log by voice, the draft, the approval
     const log = async () => {

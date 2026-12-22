@@ -24,6 +24,11 @@ class SignInController extends Controller
 
     public function start(Request $request): HttpResponse
     {
+        // geckox.net says who is signed in there. Somebody else may still be signed in here, on a shared computer.
+        if (Auth::check() && $request->has('as') && (string) $request->user()->geckox_id !== $request->query('as')) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+        }
         if (is_string($to = $request->query('to')) && preg_match('~^/(?![/\\\\])[\w\-./?=&%:]*$~', $to)) {
             $request->session()->put('url.intended', url(config('sitelog.base_path').$to));
         }
