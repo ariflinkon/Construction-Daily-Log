@@ -1,4 +1,4 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { Mic } from 'lucide-react';
 import { useEffect } from 'react';
 import { LogList, Status } from '@/components/log';
@@ -24,7 +24,6 @@ export default function Today({ today, projects, pending, open }: Props) {
         if (canStart) {
             // Recording has to work on the day the network does not.
             void navigator.serviceWorker?.ready.then((worker) => worker.active?.postMessage('keep'));
-            router.prefetch(to('/logs/new'), {}, { cacheFor: '1m' });
         }
     }, [canStart]);
 
