@@ -37,7 +37,10 @@ function store(worker: Worker, broken: () => void): Promise<void> {
                 chain.catch(broken);
             }
         };
-        worker.onerror = () => reject(new Error('encoder'));
+        worker.onerror = () => {
+            reject(new Error('encoder'));
+            broken();
+        };
     });
 }
 
@@ -73,8 +76,8 @@ export function useRecorder(most: number) {
         ask(now.worker, { do: 'stop' });
         try {
             await now.stored;
-        } catch {
-            setTrouble('full');
+        } catch (error) {
+            setTrouble(error instanceof Error && error.message === 'encoder' ? 'interrupted' : 'full');
         }
         now.worker.terminate();
         for (const id of now.ids) {

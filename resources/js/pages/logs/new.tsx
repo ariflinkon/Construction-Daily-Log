@@ -182,7 +182,7 @@ function Record(props: Props) {
     return (
         <div className="grid gap-8 pb-8">
             {capture.resumed && !wanted && <Notice>{t('capture.resumed')}</Notice>}
-            <div className="grid gap-4 sm:grid-cols-[1fr_auto_auto]">
+            <div className="grid grid-cols-2 gap-4 *:first:col-span-2 sm:grid-cols-[1fr_auto_auto] sm:*:first:col-span-1">
                 <FieldRow
                     field={{ name: 'project_id', label: t('field.project'), type: 'select', options }}
                     value={draft.project_id}

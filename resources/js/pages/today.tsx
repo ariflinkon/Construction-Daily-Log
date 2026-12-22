@@ -23,7 +23,7 @@ export default function Today({ today, projects, pending, open }: Props) {
     useEffect(() => {
         if (canStart) {
             // Recording has to work on the day the network does not.
-            navigator.serviceWorker?.controller?.postMessage('keep');
+            void navigator.serviceWorker?.ready.then((worker) => worker.active?.postMessage('keep'));
             router.prefetch(to('/logs/new'), {}, { cacheFor: '1m' });
         }
     }, [canStart]);

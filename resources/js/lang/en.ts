@@ -489,7 +489,7 @@ export default {
     'summaries.report': 'Report',
     'summaries.type': 'Length',
     'summaries.weekly': 'Weekly',
-    'support.allow': 'Allow for {n} days',
+    'support.allow': '{n}-day access',
     'support.note': 'GeckoX support can then read your logs to help you. Without this nobody there opens your logs.',
     'support.stop': 'Stop now',
     'support.title': 'Let support look',

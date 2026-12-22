@@ -15,6 +15,7 @@ use App\Support\ApiException;
 use App\Support\Resources;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class LogController extends Controller
@@ -96,7 +97,7 @@ class LogController extends Controller
     public function whatsapp(Request $request, DailyLog $log, WhatsApp $message): JsonResponse
     {
         // Only a share address of this app goes into the message.
-        $data = $request->validate(['lang' => 'required|in:bn,en', 'link' => ['nullable', 'string', 'max:300', 'starts_with:'.route('share', '')]]);
+        $data = $request->validate(['lang' => 'required|in:bn,en', 'link' => ['nullable', 'string', 'max:300', 'starts_with:'.Str::beforeLast(route('share', 'x'), 'x')]]);
 
         return Api::ok(['text' => $message->text($log, $data['lang'], $data['link'] ?? null)]);
     }

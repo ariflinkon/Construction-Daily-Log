@@ -49,6 +49,9 @@ Route::middleware('throttle:site')->prefix('site')->name('site.')->group(functio
     Route::post('admin/audit', [SiteController::class, 'audit'])->name('audit');
 });
 
+// An unknown address still gets a page in the reader's language.
+Route::fallback(fn () => abort(404));
+
 Route::middleware('auth')->group(function (): void {
     Route::post('logout', [SignInController::class, 'signOut'])->name('logout');
     Route::get('start', [StartController::class, 'show'])->name('start');

@@ -30,27 +30,29 @@ function Voice({ media, n }: { media: Media; n: number }) {
     const address = useAddress(media.blob);
 
     return (
-        <li className="flex flex-wrap items-center gap-x-3 py-2">
-            <span className="min-w-0 flex-1 basis-24 truncate font-medium">
-                {media.name || t('capture.voice_n', { n })} <span className="font-normal text-soft">{clock(media.ms)}</span>
-            </span>
+        <li className="py-2">
+            <div className="flex items-center gap-3">
+                <span className="min-w-0 flex-1 truncate font-medium">
+                    {media.name || t('capture.voice_n', { n })} <span className="font-normal text-soft">{clock(media.ms)}</span>
+                </span>
+                <button
+                    type="button"
+                    className={small}
+                    aria-label={t('capture.delete_voice', { n })}
+                    onClick={() => void removeMedia(media.id)}
+                >
+                    <Trash2 className="size-5" aria-hidden />
+                </button>
+            </div>
             {address && (
                 <audio
                     controls
                     preload="metadata"
                     src={address}
-                    className="h-12 w-full max-w-72 min-w-0 flex-1 basis-48"
+                    className="h-12 w-full max-w-xl"
                     aria-label={t('capture.voice_n', { n })}
                 />
             )}
-            <button
-                type="button"
-                className={small}
-                aria-label={t('capture.delete_voice', { n })}
-                onClick={() => void removeMedia(media.id)}
-            >
-                <Trash2 className="size-5" aria-hidden />
-            </button>
         </li>
     );
 }

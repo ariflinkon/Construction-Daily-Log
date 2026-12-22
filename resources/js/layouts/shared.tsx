@@ -74,12 +74,12 @@ export function Flash() {
 
     return (
         <>
-            {flash.error && (
+            {flash?.error && (
                 <Notice tone="stop" className="mb-5">
                     {flash.error}
                 </Notice>
             )}
-            {flash.success && (
+            {flash?.success && (
                 <Notice tone="good" className="mb-5">
                     {flash.success}
                 </Notice>

@@ -12,8 +12,13 @@ export type Params = Record<string, string | number>;
 export function texts(locale: Locale, digits: Locale) {
     const messages: Record<Key, string> = locale === 'en' ? en : bn;
     const num = (value: string | number): string => (digits === 'bn' ? banglaDigits(String(value)) : englishDigits(String(value)));
+    // Only counts change their digits, and not in the names of the two kinds of digits themselves. A name, an address or a report number stays as it was written.
     const t = (key: Key, params: Params = {}): string =>
-        num(messages[key].replace(/\{(\w+)\}/g, (whole, name: string) => String(params[name] ?? whole)));
+        (key.startsWith('digits.') ? messages[key] : num(messages[key])).replace(/\{(\w+)\}/g, (whole, name: string) => {
+            const value = params[name];
+
+            return value === undefined ? whole : typeof value === 'number' ? num(value) : value;
+        });
     const show = (at: string, options: Intl.DateTimeFormatOptions): string =>
         // A bare date means that day in Dhaka, wherever the phone thinks it is.
         num(
@@ -46,7 +51,8 @@ export function texts(locale: Locale, digits: Locale) {
 export type Texts = ReturnType<typeof texts>;
 
 export function useText(): Texts {
-    const { locale, digits } = usePage<Shared>().props;
+    // An error page may come before the server knows who is reading.
+    const { locale = 'bn', digits = 'bn' } = usePage<Shared>().props;
 
     return useMemo(() => texts(locale, digits), [locale, digits]);
 }

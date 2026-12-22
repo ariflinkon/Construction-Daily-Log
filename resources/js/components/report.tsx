@@ -128,7 +128,7 @@ export function ReportCard({ report, onChange, canShare, onMessage, busy }: Prop
                     )}
                 </div>
             </section>
-            <iframe src={fileOf(report)} title={report.file_name} className="sheet hidden h-[80vh] w-full lg:block" />
+            <iframe src={fileOf(report)} title={report.file_name} className="sheet mb-8 hidden h-[80vh] w-full lg:block" />
             <Dialog title={t('share.title')} open={sharing} onClose={() => setSharing(false)}>
                 <Links report={report} onLink={setLink} onRevoked={onChange} />
             </Dialog>
@@ -190,7 +190,7 @@ function Links({
                         <select className="field" value={days} onChange={(event) => setDays(event.target.value)}>
                             {['7', '30', '90', '365'].map((value) => (
                                 <option key={value} value={value}>
-                                    {t('share.days', { n: value })}
+                                    {t('share.days', { n: Number(value) })}
                                 </option>
                             ))}
                         </select>

@@ -2,6 +2,8 @@
 const FILES = 'sitelog-files-__VERSION__';
 const PAGES = 'sitelog-pages';
 const BASE = '__BASE__';
+const LIST = __FILES__;
+const OWN = new Set(LIST.map((file) => new URL(file, self.location.href).pathname));
 // These two open without a network. Everything else needs the server.
 const KEPT = [`${BASE}/today`, `${BASE}/logs/new`];
 
@@ -9,7 +11,7 @@ self.addEventListener('install', (event) => {
     event.waitUntil(
         caches
             .open(FILES)
-            .then((cache) => cache.addAll(__FILES__))
+            .then((cache) => cache.addAll(LIST))
             .then(() => self.skipWaiting()),
     );
 });
@@ -30,6 +32,12 @@ self.addEventListener('activate', (event) => {
 /** A page as HTML and the same page as data for a page that is open already are two different answers. */
 const keyOf = (request, url) => `${url.origin}${url.pathname}${request.headers.has('X-Inertia') ? '?data' : ''}`;
 
+/** A link inside the app. Refreshing a part of a page or getting one ready beforehand may simply fail. */
+const isVisit = (request) =>
+    request.headers.has('X-Inertia') &&
+    !request.headers.has('X-Inertia-Partial-Component') &&
+    request.headers.get('Purpose') !== 'prefetch';
+
 async function page(request, url) {
     const kept = KEPT.includes(url.pathname);
     const cache = await caches.open(PAGES);
@@ -47,7 +55,11 @@ async function page(request, url) {
             return old;
         }
         if (request.mode !== 'navigate') {
-            throw error;
+            if (!isVisit(request)) {
+                throw error;
+            }
+            // Asks the app to open the address as a whole page: that one is kept, or says that it needs a connection.
+            return new Response('', { status: 409, headers: { 'X-Inertia-Location': request.url } });
         }
 
         return new Response(
@@ -76,12 +88,15 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
     const { request } = event;
     const url = new URL(request.url);
-    if (request.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith(`${BASE}/`)) {
+    if (request.method !== 'GET' || url.origin !== self.location.origin) {
         return;
     }
-    if (url.pathname.startsWith(`${BASE}/build/`)) {
+    if (OWN.has(url.pathname)) {
         event.respondWith(caches.match(request).then((file) => file ?? fetch(request)));
-    } else if (request.mode === 'navigate' || (request.headers.has('X-Inertia') && KEPT.includes(url.pathname))) {
+    } else if (
+        url.pathname.startsWith(`${BASE}/`) &&
+        (request.mode === 'navigate' || isVisit(request) || (request.headers.has('X-Inertia') && KEPT.includes(url.pathname)))
+    ) {
         event.respondWith(page(request, url));
     }
 });

@@ -19,8 +19,10 @@
         "laravel/pint": "^1.27",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.9.3",
+        "opis/json-schema": "^2.4",
         "pestphp/pest": "^4.0",
-        "pestphp/pest-plugin-laravel": "^4.0"
+        "pestphp/pest-plugin-laravel": "^4.0",
+        "symfony/yaml": "^8.0|^7.0"
     },
     "autoload": {
         "psr-4": {

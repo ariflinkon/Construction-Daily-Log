@@ -29,7 +29,7 @@ final class Sharing
             throw new ApiException('WRONG_STATE', ['reason' => $report->draft ? 'draft' : 'revoked']);
         }
         $token = Str::random(43);
-        $link = ShareLink::query()->create(['report_id' => $report->id, 'token_hash' => hash('sha256', $token), 'expires_at' => now()->addDays($days), 'created_by' => $this->tenant->user()?->id]);
+        $link = ShareLink::query()->create(['report_id' => $report->id, 'token_hash' => hash('sha256', $token), 'expires_at' => now()->addDays($days), 'created_by' => $this->tenant->user()?->id])->refresh();
         $this->audit->record('report.shared', ['report' => $report->id, 'days' => $days]);
 
         return [$link->load('acknowledgements'), route('share', $token)];

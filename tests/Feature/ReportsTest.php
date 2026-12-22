@@ -237,3 +237,12 @@ it('says so when a PDF could not be built, and builds it on the next request', f
 });
 
 it('has a test page for the host', fn () => expect(app(Pdf::class)->test())->toStartWith('%PDF-'));
+
+it('writes a WhatsApp message with a share address of this app only', function (): void {
+    $user = owner();
+    $log = approved($user, project($user));
+    $link = route('share', 'abcDEF123');
+    $text = api($user, 'get', "logs/{$log->id}/whatsapp-summary?lang=bn&link=".urlencode($link))->assertOk()->json('data.text');
+    expect($text)->toContain($link)->toContain('মোট জনবল');
+    api($user, 'get', "logs/{$log->id}/whatsapp-summary?lang=bn&link=".urlencode('https://example.com/s/x'))->assertUnprocessable();
+});

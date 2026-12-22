@@ -127,11 +127,11 @@ function Edit({ project, people, onDone }: { project: Project | null; people: Me
                         className="mt-2"
                         disabled={busy !== null}
                         onClick={() =>
-                            void act('people', () =>
-                                api('PUT', `projects/${project.id}/members`, { body: { member_ids: chosen } }).then(() =>
-                                    refresh('projects'),
-                                ),
-                            ).then(() => undefined)
+                            void act('people', async () => {
+                                await api('PUT', `projects/${project.id}/members`, { body: { member_ids: chosen } });
+                                await refresh('projects');
+                                onDone();
+                            })
                         }
                     >
                         {t('projects.people_save')}
