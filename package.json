@@ -1,0 +1,52 @@
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "vp build",
+        "dev": "vp dev",
+        "check": "vp check",
+        "check:fix": "vp check --fix",
+        "types:check": "tsc --noEmit",
+        "test": "vp test run"
+    },
+    "dependencies": {
+        "@fontsource-variable/anek-bangla": "5.3.1",
+        "@fontsource-variable/noto-sans-bengali": "5.3.1",
+        "@fontsource-variable/outfit": "5.3.1",
+        "@inertiajs/react": "^3.0.0",
+        "@inertiajs/vite": "^3.0.0",
+        "@tailwindcss/vite": "^4.1.11",
+        "@vitejs/plugin-react": "^6.2.0",
+        "clsx": "^2.1.1",
+        "laravel-vite-plugin": "^3.0.0",
+        "lucide-react": "^0.475.0",
+        "react": "^19.2.0",
+        "react-dom": "^19.2.0",
+        "tailwindcss": "^4.0.0",
+        "typescript": "^5.7.2",
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
+        "@breezystack/lamejs": "1.2.7"
+    },
+    "devDependencies": {
+        "@playwright/test": "1.63.0",
+        "@types/node": "^22.13.5",
+        "@types/react": "19.3.4",
+        "@types/react-dom": "19.3.0",
+        "axe-core": "4.14.1",
+        "oxc-transform-react": "^0.156.0",
+        "vite-plus": "1.8.0",
+        "fake-indexeddb": "6.2.9"
+    },
+    "optionalDependencies": {
+        "@rollup/rollup-linux-x64-gnu": "4.9.5",
+        "@rollup/rollup-win32-x64-msvc": "4.9.5",
+        "@tailwindcss/oxide-linux-x64-gnu": "^4.0.1",
+        "@tailwindcss/oxide-win32-x64-msvc": "^4.0.1",
+        "lightningcss-linux-x64-gnu": "^1.29.1",
+        "lightningcss-win32-x64-msvc": "^1.29.1"
+    },
+    "overrides": {
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+    }
+}

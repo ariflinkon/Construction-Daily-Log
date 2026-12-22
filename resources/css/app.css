@@ -1,0 +1,158 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/outfit/wght.css';
+@import '@fontsource-variable/anek-bangla/wght.css';
+@import '@fontsource-variable/noto-sans-bengali/wght.css';
+
+@source '../views';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Colours are set once per theme and named by what they mean. */
+:root {
+    --paper: #f4f7f1;
+    --sheet: #ffffff;
+    --sunk: #edf2e9;
+    --ink: #0b0d0c;
+    --soft: #55605b;
+    --line: #e1e7de;
+    --edge: #83928a;
+    --teal: #2a4e45;
+    --on-teal: #ffffff;
+    --gecko: #3f8f6c;
+    --lime: #d8ff85;
+    --good: #14683f;
+    --gap: #a34a05;
+    --gap-wash: #fdf1e3;
+    --stop: #b42318;
+    --stop-wash: #fdecea;
+    --good-wash: #e4f4e3;
+    --note-wash: #eaf1ea;
+    --rail: #0a211f;
+    --lift: 0 1px 2px rgb(10 33 31 / 0.04), 0 10px 28px -18px rgb(10 33 31 / 0.22);
+    color-scheme: light;
+}
+
+.dark {
+    --paper: #081715;
+    --sheet: #0e2421;
+    --sunk: #16312d;
+    --ink: #edf3ea;
+    --soft: #a9bab2;
+    --line: #213f3a;
+    --edge: #6f8880;
+    --teal: #b9e36a;
+    --on-teal: #0a211f;
+    --gecko: #57b98c;
+    --lime: #d8ff85;
+    --good: #84dba6;
+    --gap: #f0a657;
+    --gap-wash: #382711;
+    --stop: #f7968c;
+    --stop-wash: #3c1a17;
+    --good-wash: #123527;
+    --note-wash: #15332e;
+    --rail: #05110f;
+    --lift: none;
+    color-scheme: dark;
+}
+
+@theme inline {
+    --font-sans: 'Outfit Variable', 'Noto Sans Bengali Variable', system-ui, sans-serif;
+    --font-display: 'Outfit Variable', 'Anek Bangla Variable', 'Noto Sans Bengali Variable', system-ui, sans-serif;
+    --color-paper: var(--paper);
+    --color-sheet: var(--sheet);
+    --color-sunk: var(--sunk);
+    --color-ink: var(--ink);
+    --color-soft: var(--soft);
+    --color-line: var(--line);
+    --color-edge: var(--edge);
+    --color-teal: var(--teal);
+    --color-on-teal: var(--on-teal);
+    --color-gecko: var(--gecko);
+    --color-lime: var(--lime);
+    --color-good: var(--good);
+    --color-gap: var(--gap);
+    --color-gap-wash: var(--gap-wash);
+    --color-stop: var(--stop);
+    --color-stop-wash: var(--stop-wash);
+    --color-good-wash: var(--good-wash);
+    --color-note-wash: var(--note-wash);
+    --color-rail: var(--rail);
+}
+
+@layer base {
+    html {
+        background: var(--paper);
+    }
+
+    body {
+        @apply bg-paper font-sans text-base leading-relaxed text-ink antialiased;
+        font-variant-numeric: tabular-nums;
+    }
+
+    h1,
+    h2,
+    h3 {
+        @apply font-display leading-snug font-semibold text-balance;
+    }
+
+    * {
+        border-color: var(--line);
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--teal);
+        outline-offset: 2px;
+        border-radius: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        * {
+            transition-duration: 0s !important;
+            animation-duration: 0s !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+@layer components {
+    .sheet {
+        @apply border border-line bg-sheet;
+        border-radius: 16px;
+        box-shadow: var(--lift);
+    }
+
+    .field {
+        @apply min-h-12 w-full min-w-0 border border-edge bg-sheet px-3 py-2 text-ink placeholder:text-soft;
+        border-radius: 10px;
+    }
+
+    .field[aria-invalid='true'] {
+        border-color: var(--stop);
+    }
+
+    .link {
+        @apply font-medium text-teal underline decoration-1 underline-offset-4 hover:decoration-2;
+    }
+
+    /* The dark side menu */
+    .deep {
+        background: var(--rail);
+        color: #edf3ea;
+    }
+}
+
+@media print {
+    :root {
+        --paper: #fff;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}

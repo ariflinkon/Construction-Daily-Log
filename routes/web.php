@@ -1,0 +1,80 @@
+<?php
+
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\PublicController;
+use App\Http\Controllers\SignInController;
+use App\Http\Controllers\SiteController;
+use App\Http\Controllers\StartController;
+use Illuminate\Support\Facades\Route;
+
+/* Pages. What they change goes through routes/api.php, except for the few steps before there is a company. */
+
+Route::get('/', [PublicController::class, 'home'])->name('home');
+Route::get('up', [PublicController::class, 'health'])->name('up');
+Route::get('manifest.webmanifest', [PublicController::class, 'manifest'])->name('manifest');
+Route::get('worker.js', [PublicController::class, 'worker'])->name('worker');
+Route::post('language', [PublicController::class, 'language'])->middleware('throttle:public')->name('language');
+
+// Signing in happens at geckox.net.
+Route::middleware('throttle:sign-in')->group(function (): void {
+    Route::get('login', [SignInController::class, 'start'])->name('login');
+    Route::get('sso', [SignInController::class, 'finish'])->name('sso');
+    Route::get('sign-in-problem', [SignInController::class, 'showProblem'])->name('sign-in.problem');
+});
+
+// Anyone with the address.
+Route::middleware('throttle:public')->group(function (): void {
+    Route::get('s/{token}', [PublicController::class, 'share'])->where('token', '[A-Za-z0-9]{1,64}')->name('share');
+    Route::get('s/{token}/report.pdf', [PublicController::class, 'shareFile'])->where('token', '[A-Za-z0-9]{1,64}')->name('share.file');
+    Route::post('s/{token}/acknowledge', [PublicController::class, 'acknowledge'])->where('token', '[A-Za-z0-9]{1,64}')->middleware('throttle:receipt')->name('share.acknowledge');
+    Route::get('verify/{hash}', [PublicController::class, 'verify'])->where('hash', '[A-Za-z0-9_-]{1,64}')->name('verify');
+});
+
+// Signed calls from geckox.net.
+Route::middleware('throttle:site')->prefix('site')->name('site.')->group(function (): void {
+    Route::post('access-changed', [SiteController::class, 'accessChanged'])->name('access-changed');
+    Route::post('admin/overview', [SiteController::class, 'overview'])->name('overview');
+    Route::post('admin/customers', [SiteController::class, 'customers'])->name('customers');
+    Route::post('admin/customer', [SiteController::class, 'customer'])->name('customer');
+    Route::post('admin/customer/logs', [SiteController::class, 'logs'])->name('customer.logs');
+    Route::post('admin/customer/recheck', [SiteController::class, 'recheck'])->name('customer.recheck');
+    Route::post('admin/customer/suspend', [SiteController::class, 'suspend'])->name('customer.suspend');
+    Route::post('admin/customer/extra', [SiteController::class, 'extra'])->name('customer.extra');
+    Route::post('admin/customer/release-device', [SiteController::class, 'releaseDevice'])->name('customer.release-device');
+    Route::post('admin/ai-runs', [SiteController::class, 'runs'])->name('ai-runs');
+    Route::post('admin/ai-runs/retry', [SiteController::class, 'retry'])->name('ai-runs.retry');
+    Route::post('admin/settings', [SiteController::class, 'settings'])->name('settings');
+    Route::post('admin/settings/save', [SiteController::class, 'saveSettings'])->name('settings.save');
+    Route::post('admin/settings/test', [SiteController::class, 'test'])->name('settings.test');
+    Route::post('admin/audit', [SiteController::class, 'audit'])->name('audit');
+});
+
+Route::middleware('auth')->group(function (): void {
+    Route::post('logout', [SignInController::class, 'signOut'])->name('logout');
+    Route::get('start', [StartController::class, 'show'])->name('start');
+    Route::post('start', [StartController::class, 'store'])->name('start.store');
+    Route::post('companies/{company}/open', [StartController::class, 'switch'])->name('companies.open');
+    Route::get('invitations/{token}', [StartController::class, 'invitation'])->where('token', '[A-Za-z0-9]{1,64}')->name('invitations.show');
+    Route::post('invitations/{token}', [StartController::class, 'accept'])->where('token', '[A-Za-z0-9]{1,64}')->name('invitations.accept');
+    Route::get('app/authorize', [StartController::class, 'authorizeApp'])->name('app.authorize');
+    Route::post('app/authorize', [StartController::class, 'approveApp'])->name('app.approve');
+
+    Route::middleware('page.company')->group(function (): void {
+        Route::get('today', [PageController::class, 'dashboard'])->name('dashboard');
+        Route::get('logs/new', [PageController::class, 'newLog'])->name('logs.new');
+        Route::get('logs/{log}', [PageController::class, 'log'])->name('logs.page');
+        Route::get('logs/{log}/report', [PageController::class, 'report'])->name('logs.report');
+        Route::get('history', [PageController::class, 'history'])->name('history');
+        Route::get('history.csv', [PageController::class, 'csv'])->name('history.csv');
+        Route::get('materials', [PageController::class, 'materials'])->name('materials');
+        Route::get('summaries', [PageController::class, 'summaries'])->name('summaries');
+        Route::get('projects', [PageController::class, 'projectList'])->name('projects.page');
+        Route::get('team', [PageController::class, 'team'])->name('team');
+        Route::get('branding', [PageController::class, 'branding'])->name('branding');
+        Route::get('plan', [PageController::class, 'plan'])->name('plan');
+        Route::get('devices', [PageController::class, 'devices'])->name('devices.page');
+        Route::get('settings', [PageController::class, 'settings'])->name('settings');
+        Route::get('notifications', [PageController::class, 'notifications'])->name('notifications.page');
+        Route::get('sample', [PageController::class, 'sample'])->name('sample');
+    });
+});
