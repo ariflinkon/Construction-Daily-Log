@@ -21,8 +21,10 @@ export function watch(page: Page): string[] {
     // "Access control checks" on our own address is how Safari's engine reports a question whose page was left.
     const left = new RegExp(`cannot load http://127\\.0\\.0\\.1:${port}/\\S+ due to access control checks`);
     page.on('pageerror', (error) => {
-        if (!left.test(error.message)) {
-            problems.push(error.stack ?? error.message);
+        // The stack, because the message loses what stands before its first colon.
+        const text = error.stack ?? error.message;
+        if (!left.test(text)) {
+            problems.push(text);
         }
     });
 
