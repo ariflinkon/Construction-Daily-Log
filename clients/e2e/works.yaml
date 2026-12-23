@@ -29,6 +29,12 @@ appId: ${APP_ID}
 - extendedWaitUntil: { notVisible: 'bKash.*', timeout: 10000 }
 - scrollUntilVisible: { element: 'Save' }
 - tapOn: 'Save'
+# With a network, as on the iPhone here, the saved account is shown. Without one there is only the way back to the books.
+- runFlow:
+      when: { platform: iOS }
+      commands:
+          - extendedWaitUntil: { visible: 'Who changed what.*', timeout: 30000 }
+          - tapOn: 'Back'
 - extendedWaitUntil: { visible: 'Expenses and vouchers.*', timeout: 30000 }
 - runFlow:
       when: { platform: Android }
