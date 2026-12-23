@@ -3,9 +3,11 @@ import { Mic } from 'lucide-react';
 import { useEffect } from 'react';
 import { CheckIn } from '@/components/checkin';
 import { LogList, Status } from '@/components/log';
+import { Tiles } from '@/components/menu';
 import { Todo } from '@/components/todo';
 import { ButtonLink, Empty, Section, Title } from '@/components/ui';
 import { useText } from '@/lib/i18n';
+import { useMenu } from '@/lib/menu';
 import { to } from '@/lib/path';
 import type { LogLine, Project, Shared } from '@/types';
 
@@ -20,6 +22,7 @@ export default function Today({ today, projects, pending, open }: Props) {
     const { t, date, project, num } = useText();
     const { company } = usePage<Shared>().props;
     const rights = company!.rights;
+    const menu = useMenu();
     const canStart = rights['logs.write'] && !['read_only', 'suspended'].includes(company!.access.state);
 
     useEffect(() => {
@@ -44,6 +47,11 @@ export default function Today({ today, projects, pending, open }: Props) {
                     </ButtonLink>
                 </div>
             )}
+            {/* The side of a computer shows these already. */}
+            <div className="mb-8 lg:hidden">
+                <h2 className="mb-3 text-xl">{t('menu.main')}</h2>
+                <Tiles places={[menu.projects, ...menu.subjects, ...menu.last]} />
+            </div>
             {pending.length > 0 && (
                 <Section title={t('today.pending', { n: pending.length })}>
                     <LogList logs={pending} />

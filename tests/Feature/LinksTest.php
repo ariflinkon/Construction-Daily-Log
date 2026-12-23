@@ -13,6 +13,7 @@ use App\Models\WebhookDelivery;
 use App\Modules\Ai\Drivers\Fake;
 use App\Modules\Ai\Schemas;
 use App\Modules\Logs\Sections;
+use App\Modules\Records\Kinds;
 use App\Modules\Records\Options;
 use App\Modules\System\Remind;
 use App\Modules\System\Reminders;
@@ -348,7 +349,7 @@ it('gives the books and papers with the export of the company', function () {
 it('opens every page of the works', function () {
     $w = works();
     [$me, $site, $r] = [$w['owner'], $w['project'], $w['r']];
-    foreach (['overview', "projects/{$site->id}", 'books/expense', "records/{$r['bill']['id']}", "drawings/{$r['drawing']['id']}", 'figures/profit', "figures/boq?project_id={$site->id}", 'figures/boq?project_id=x', 'schedule', 'attendance', 'calculator', 'boq/import', 'timeline', 'connect'] as $page) {
+    foreach (['menu', 'areas/money', "areas/schedule?project_id={$site->id}", 'overview', "projects/{$site->id}", 'books/expense', "records/{$r['bill']['id']}", "drawings/{$r['drawing']['id']}", 'figures/profit', "figures/boq?project_id={$site->id}", 'figures/boq?project_id=x', 'schedule', 'attendance', 'calculator', 'boq/import', 'timeline', 'connect'] as $page) {
         expect($this->actingAs($me)->get("/$page")->status())->toBe(200, $page);
     }
     $this->actingAs($me)->get('/books/nothing')->assertNotFound();
@@ -356,6 +357,13 @@ it('opens every page of the works', function () {
     $viewer = member($me, 'viewer', [$site]);
     $this->actingAs($viewer)->get('/connect')->assertForbidden();
     $this->actingAs($viewer)->get('/figures/profit')->assertForbidden();
+    // The menu holds nothing that would be refused, and keeps its one order.
+    $areas = fn ($user) => array_column($this->actingAs($user)->get('/today')->viewData('page')['props']['company']['areas'], 'area');
+    expect($areas($me))->toBe(Kinds::AREAS);
+    foreach (Kinds::AREAS as $area) {
+        $this->actingAs($viewer)->get("/areas/$area")->assertStatus(in_array($area, $areas($viewer), true) ? 200 : 403);
+    }
+    $this->actingAs($me)->get('/areas/nothing')->assertNotFound();
     // A small package sees what the report is about, and not an error.
     $small = owner(licence(['plan' => 'starter']));
     $this->actingAs($small)->get('/figures/profit')->assertOk();

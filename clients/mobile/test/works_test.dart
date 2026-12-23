@@ -67,8 +67,8 @@ void main() {
       for (final name in [
         'Projects',
         'Store',
-        'Subcontracts',
-        'Contract and bills',
+        'Subs',
+        'Contract & bills',
         'Schedule',
         'Quality',
         'Drawings',

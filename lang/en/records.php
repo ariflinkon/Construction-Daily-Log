@@ -4,7 +4,7 @@
 return [
     'areas' => [
         'money' => 'Money and accounts',
-        'people' => 'People and wages',
+        'people' => 'Attendance and wages',
         'store' => 'Store and buying',
         'sub' => 'Subcontractors and machines',
         'contract' => 'Contract, BOQ and bills',
@@ -12,6 +12,18 @@ return [
         'quality' => 'Quality and safety',
         'papers' => 'Drawings and papers',
         'client' => 'Client and flats',
+    ],
+    // Under an icon of the menu, so one or two words.
+    'areas_short' => [
+        'money' => 'Money',
+        'people' => 'Attendance',
+        'store' => 'Store',
+        'sub' => 'Subs',
+        'contract' => 'Contract & bills',
+        'schedule' => 'Schedule',
+        'quality' => 'Quality',
+        'papers' => 'Drawings',
+        'client' => 'Client',
     ],
     'kinds' => [
         'party' => 'Party',

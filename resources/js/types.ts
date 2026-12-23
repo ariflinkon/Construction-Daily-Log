@@ -63,6 +63,8 @@ export interface Shared extends InertiaPageProps {
         rights: Record<Right, boolean>;
         access: Access;
         deleting: boolean;
+        /** The subjects this person may open, in the order of the menu. */
+        areas: { area: string; label: string; short: string; open: boolean }[];
         all: { id: string; name: string }[];
     } | null;
     unread: number;

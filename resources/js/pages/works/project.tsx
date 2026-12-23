@@ -2,26 +2,26 @@ import { Head, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { FigureView } from '@/components/figure';
 import { Form } from '@/components/form';
+import { Tiles } from '@/components/menu';
 import { ButtonLink, Button, Dialog, Facts, Section, Title } from '@/components/ui';
-import { Shelves } from '@/components/works';
 import { refresh } from '@/lib/act';
 import { api } from '@/lib/api';
 import { today, useText } from '@/lib/i18n';
+import { useMenu } from '@/lib/menu';
 import { to } from '@/lib/path';
-import { type Area, type Figure, type FigureName, query } from '@/lib/works';
+import { type Figure, query } from '@/lib/works';
 import type { Project, Shared } from '@/types';
 
 interface Props {
     project: Project;
     figure: Figure | null;
-    areas: Area[];
-    figures: FigureName[];
     templates: { value: string; label: string }[];
 }
 
-export default function ProjectPage({ project, figure, areas, figures, templates }: Props) {
+export default function ProjectPage({ project, figure, templates }: Props) {
     const { t, project: nameOf, date, num } = useText();
     const { rights, access } = usePage<Shared>().props.company!;
+    const menu = useMenu();
     const [open, setOpen] = useState(false);
     const [made, setMade] = useState<number | null>(null);
     const closed = ['read_only', 'suspended'].includes(access.state);
@@ -52,6 +52,9 @@ export default function ProjectPage({ project, figure, areas, figures, templates
             >
                 {nameOf(project)}
             </Title>
+            <Section title={t('menu.work')}>
+                <Tiles places={menu.subjects} project={project.id} />
+            </Section>
             {figure && <FigureView figure={{ ...figure, subtitle: null }} />}
             <div className="mb-8">
                 <Facts
@@ -63,9 +66,6 @@ export default function ProjectPage({ project, figure, areas, figures, templates
                     ]}
                 />
             </div>
-            <Section title={t('works.shelves')}>
-                <Shelves areas={areas} figures={figures.filter((one) => one.group !== 'home')} project={project.id} />
-            </Section>
             {rights['plan.write'] && !closed && access.parts.templates && (
                 <Section title={t('template.title')} note={t('template.note')}>
                     {made === null ? (
