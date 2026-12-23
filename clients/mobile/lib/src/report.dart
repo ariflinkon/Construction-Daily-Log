@@ -237,7 +237,7 @@ class _ReportScreenState extends State<ReportScreen> {
         if (store.changes(log.id).isNotEmpty) Notice(t('app.report_older')),
         Padding(
           padding: const EdgeInsets.only(bottom: 16),
-          child: Labelled(
+          child: Labelled.group(
             t('report.language'),
             Segments(
               value: language,

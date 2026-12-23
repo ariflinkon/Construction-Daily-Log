@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:sitelog/src/base.dart';
 import 'package:sitelog/src/log.dart';
+import 'package:sitelog/src/projects.dart' show ProjectForm;
 import 'package:sitelog/src/works/attendance.dart';
 import 'package:sitelog/src/works/drawing.dart';
 import 'package:sitelog/src/works/marks.dart';
@@ -324,6 +326,13 @@ void main() {
       // Said once is enough.
       await app.tap(app.t('checkin.leave'));
       expect(sent, hasLength(3));
+    });
+
+    check('a screen reader finds the buttons that belong to a box', (app) async {
+      await show(app, ProjectForm(project: site(app)));
+      final button = app.tester.getSemantics(find.text(app.t('projects.i_am_here')));
+      expect(button.label, app.t('projects.i_am_here'));
+      expect(button.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
     });
 
     check('marks go on a copy of the photo', (app) async {

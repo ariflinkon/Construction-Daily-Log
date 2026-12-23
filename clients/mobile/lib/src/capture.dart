@@ -266,7 +266,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
                 const SizedBox(height: 14),
                 Labelled(t('field.date'), DateField(value: date, onChanged: (value) => _change({'date': value}))),
                 const SizedBox(height: 14),
-                Labelled(
+                Labelled.group(
                   t('field.shift'),
                   Segments(
                     value: _draft['shift'] as String,

@@ -89,4 +89,5 @@ appId: ${APP_ID}
 - takeScreenshot: 28-place
 - scrollUntilVisible: { element: 'Save' }
 - tapOn: 'Save'
-- extendedWaitUntil: { visible: 'Edit the project', timeout: 30000 }
+- extendedWaitUntil: { notVisible: 'Save', timeout: 30000 }
+- assertVisible: 'Edit the project'

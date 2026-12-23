@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
 import 'base.dart';
@@ -216,6 +217,7 @@ class _FormPageState extends State<FormPage> {
       );
     }
     final Widget input;
+    var below = const <Widget>[];
     switch (field.kind) {
       case Input.choice:
         input = Pick(
@@ -236,69 +238,66 @@ class _FormPageState extends State<FormPage> {
         );
       default:
         final number = field.kind == Input.number;
-        input = Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextFormField(
-              key: ValueKey(field.name),
-              controller: _typed[field.name],
-              decoration: look,
-              keyboardType: number
-                  ? const TextInputType.numberWithOptions(decimal: true)
-                  : field.kind == Input.area
-                  ? TextInputType.multiline
-                  : null,
-              textCapitalization: TextCapitalization.sentences,
-              minLines: field.kind == Input.area ? 3 : 1,
-              maxLines: field.kind == Input.area ? 8 : 1,
-              inputFormatters: number ? null : [LengthLimitingTextInputFormatter(field.max)],
-              validator: (_) => _wrong(field),
-              onChanged: (_) => _changed ? null : setState(() => _changed = true),
-            ),
-            if (field.onFind != null)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Doing(
-                  label: field.find!,
-                  icon: Icons.my_location,
-                  look: Look.quiet,
-                  work: () async {
-                    final found = await field.onFind!();
-                    if (!mounted) {
-                      return;
-                    }
-                    if (found == null) {
-                      say(this.context, _t('app.place_failed'));
-                    } else {
-                      _typed[field.name]!.text = found;
-                      setState(() => _changed = true);
-                    }
-                  },
-                ),
-              ),
-            if (field.suggestions.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final words in field.suggestions)
-                      ActionChip(
-                        label: Text(words),
-                        materialTapTargetSize: MaterialTapTargetSize.padded,
-                        onPressed: () {
-                          _typed[field.name]!.text = words;
-                          setState(() => _changed = true);
-                        },
-                      ),
-                  ],
-                ),
-              ),
-          ],
+        input = TextFormField(
+          key: ValueKey(field.name),
+          controller: _typed[field.name],
+          decoration: look,
+          keyboardType: number
+              ? const TextInputType.numberWithOptions(decimal: true)
+              : field.kind == Input.area
+              ? TextInputType.multiline
+              : null,
+          textCapitalization: TextCapitalization.sentences,
+          minLines: field.kind == Input.area ? 3 : 1,
+          maxLines: field.kind == Input.area ? 8 : 1,
+          inputFormatters: number ? null : [LengthLimitingTextInputFormatter(field.max)],
+          validator: (_) => _wrong(field),
+          onChanged: (_) => _changed ? null : setState(() => _changed = true),
         );
+        below = [
+          if (field.onFind != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Doing(
+                label: field.find!,
+                icon: Icons.my_location,
+                look: Look.quiet,
+                work: () async {
+                  final found = await field.onFind!();
+                  if (!mounted) {
+                    return;
+                  }
+                  if (found == null) {
+                    say(this.context, _t('app.place_failed'));
+                  } else {
+                    _typed[field.name]!.text = found;
+                    setState(() => _changed = true);
+                  }
+                },
+              ),
+            ),
+          if (field.suggestions.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final words in field.suggestions)
+                    ActionChip(
+                      label: Text(words),
+                      materialTapTargetSize: MaterialTapTargetSize.padded,
+                      onPressed: () {
+                        _typed[field.name]!.text = words;
+                        setState(() => _changed = true);
+                      },
+                    ),
+                ],
+              ),
+            ),
+        ];
     }
-    return Labelled(label, input);
+    return Labelled(label, input, below: below);
   }
 }
 
@@ -398,22 +397,31 @@ class Segments<T extends Object> extends StatelessWidget {
 
 /// The name stands above its box, where it stays readable while somebody types.
 class Labelled extends StatelessWidget {
-  const Labelled(this.label, this.child, {super.key});
+  const Labelled(this.label, this.child, {this.below = const [], super.key}) : _one = true;
+
+  /// Several buttons under one name. A screen reader goes to each of them.
+  const Labelled.group(this.label, this.child, {super.key}) : below = const [], _one = false;
 
   final String label;
   final Widget child;
 
+  /// Buttons that help to fill the box. They stay apart from it, or a screen reader would not find them.
+  final List<Widget> below;
+  final bool _one;
+
   @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: Column(
+  Widget build(BuildContext context) {
+    final box = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 6,
       children: [
         Text(label, style: context.styles.labelLarge),
         child,
       ],
-    ),
-  );
+    );
+    final named = _one ? MergeSemantics(child: box) : box;
+    return below.isEmpty ? named : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [named, ...below]);
+  }
 }
 
 class DateField extends StatelessWidget {
@@ -456,14 +464,20 @@ class DateField extends StatelessWidget {
       },
       child: Semantics(
         button: true,
+        // The cross is part of the box, so a screen reader offers it as an action of the box.
+        customSemanticsActions: {
+          if (clear && value != null) CustomSemanticsAction(label: context.t('common.delete')): () => onChanged(null),
+        },
         child: InputDecorator(
           decoration: InputDecoration(
             errorText: wrong ?? state.errorText,
             suffixIcon: clear && value != null
-                ? IconButton(
-                    icon: const Icon(Icons.close),
-                    tooltip: context.t('common.delete'),
-                    onPressed: () => onChanged(null),
+                ? ExcludeSemantics(
+                    child: IconButton(
+                      icon: const Icon(Icons.close),
+                      tooltip: context.t('common.delete'),
+                      onPressed: () => onChanged(null),
+                    ),
                   )
                 : const Icon(Icons.calendar_today_outlined, size: 20),
           ),

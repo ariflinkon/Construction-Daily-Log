@@ -620,30 +620,27 @@ class _FormState extends State<_Form> {
     );
     return Labelled(
       label,
-      field.type != 'unit'
-          ? box
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+      box,
+      below: [
+        if (field.type == 'unit' && isEmptyValue(value))
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Wrap(
               spacing: 6,
               children: [
-                box,
-                if (isEmptyValue(value))
-                  Wrap(
-                    spacing: 6,
-                    children: [
-                      for (final unit in const ['bag', 'cft', 'sft', 'kg', 'ton', 'pcs', 'rft'])
-                        ActionChip(
-                          label: Text(t.label('units', unit)),
-                          materialTapTargetSize: MaterialTapTargetSize.padded,
-                          onPressed: () {
-                            set(unit);
-                            setState(() => _round++);
-                          },
-                        ),
-                    ],
+                for (final unit in const ['bag', 'cft', 'sft', 'kg', 'ton', 'pcs', 'rft'])
+                  ActionChip(
+                    label: Text(t.label('units', unit)),
+                    materialTapTargetSize: MaterialTapTargetSize.padded,
+                    onPressed: () {
+                      set(unit);
+                      setState(() => _round++);
+                    },
                   ),
               ],
             ),
+          ),
+      ],
     );
   }
 
