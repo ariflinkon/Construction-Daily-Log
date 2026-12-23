@@ -1,24 +1,25 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { BarChart3, CalendarRange, HardHat } from 'lucide-react';
+import { BarChart3 } from 'lucide-react';
 import { FigureView } from '@/components/figure';
+import { Tiles } from '@/components/menu';
 import { ButtonLink, Empty, Section, Title } from '@/components/ui';
-import { Shelves } from '@/components/works';
 import { useText } from '@/lib/i18n';
+import { useMenu } from '@/lib/menu';
 import { to } from '@/lib/path';
-import type { Area, Figure, FigureName } from '@/lib/works';
+import type { Figure, FigureName } from '@/lib/works';
 import type { ProjectName, Shared } from '@/types';
 
 interface Props {
     figure: Figure | null;
-    areas: Area[];
     figures: FigureName[];
     projects: ProjectName[];
 }
 
-/** The whole company at a glance, and the way to every book and report. */
-export default function Overview({ figure, areas, figures, projects }: Props) {
+/** The whole company at a glance. */
+export default function Overview({ figure, figures, projects }: Props) {
     const { t, project } = useText();
     const { rights } = usePage<Shared>().props.company!;
+    const menu = useMenu();
     const home = figures.filter((one) => one.group === 'home' && !['overview', 'project'].includes(one.name) && one.open);
 
     return (
@@ -53,16 +54,6 @@ export default function Overview({ figure, areas, figures, projects }: Props) {
             )}
             {figure && projects.length > 0 && <FigureView figure={figure} />}
             <div className="my-8 flex flex-wrap gap-2">
-                <ButtonLink look="plain" href={to('/schedule')}>
-                    <CalendarRange className="size-5" aria-hidden />
-                    {t('schedule.title')}
-                </ButtonLink>
-                {rights['people.write'] && (
-                    <ButtonLink look="plain" href={to('/attendance')}>
-                        <HardHat className="size-5" aria-hidden />
-                        {t('attendance.title')}
-                    </ButtonLink>
-                )}
                 {home.map((one) => (
                     <ButtonLink key={one.name} look="plain" href={to(`/figures/${one.name}`)}>
                         <BarChart3 className="size-5" aria-hidden />
@@ -70,8 +61,8 @@ export default function Overview({ figure, areas, figures, projects }: Props) {
                     </ButtonLink>
                 ))}
             </div>
-            <Section title={t('works.shelves')} note={t('works.shelves_note')}>
-                <Shelves areas={areas} figures={figures} />
+            <Section title={t('menu.work')}>
+                <Tiles places={menu.subjects} />
             </Section>
         </>
     );

@@ -4,7 +4,7 @@
 return [
     'areas' => [
         'money' => 'টাকা ও হিসাব',
-        'people' => 'মানুষ ও মজুরি',
+        'people' => 'হাজিরা ও মজুরি',
         'store' => 'স্টোর ও কেনাকাটা',
         'sub' => 'সাব-কন্ট্রাক্টর ও যন্ত্র',
         'contract' => 'চুক্তি, BOQ ও বিল',
@@ -12,6 +12,18 @@ return [
         'quality' => 'মান ও নিরাপত্তা',
         'papers' => 'ড্রয়িং ও কাগজপত্র',
         'client' => 'ক্লায়েন্ট ও ফ্ল্যাট',
+    ],
+    // Under an icon of the menu, so one or two words.
+    'areas_short' => [
+        'money' => 'টাকা',
+        'people' => 'হাজিরা',
+        'store' => 'স্টোর',
+        'sub' => 'সাব-কন্ট্রাক্ট',
+        'contract' => 'চুক্তি ও বিল',
+        'schedule' => 'শিডিউল',
+        'quality' => 'মান',
+        'papers' => 'ড্রয়িং',
+        'client' => 'ক্লায়েন্ট',
     ],
     'kinds' => [
         'party' => 'পার্টি',

@@ -1,60 +1,15 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import {
-    BarChart3,
-    Bell,
-    Calculator,
-    CalendarDays,
-    CalendarRange,
-    ClipboardList,
-    Crown,
-    ExternalLink,
-    FileText,
-    FolderKanban,
-    HardHat,
-    Home,
-    Images,
-    LogOut,
-    Menu,
-    Package,
-    PlugZap,
-    Settings,
-    Smartphone,
-    Stamp,
-    Users,
-} from 'lucide-react';
+import { Bell, ChevronLeft, ExternalLink, LayoutGrid, LogOut } from 'lucide-react';
 import { type PropsWithChildren, useEffect, useState } from 'react';
 import { Outbox } from '@/components/outbox';
-import { Dialog, Notice } from '@/components/ui';
+import { Notice } from '@/components/ui';
 import { Brand, Flash, LanguageButton, ThemeButton } from '@/layouts/shared';
-import { type Key, useText } from '@/lib/i18n';
+import { useText } from '@/lib/i18n';
+import { areaOf, type Place, useMenu } from '@/lib/menu';
 import { ownerOf } from '@/lib/owner';
 import { to } from '@/lib/path';
 import { sendFor } from '@/lib/sender';
-import type { Right, Shared } from '@/types';
-
-type Item = { href: string; label: Key; icon: typeof Home; right?: Right };
-
-const main: Item[] = [
-    { href: '/today', label: 'nav.today', icon: Home },
-    { href: '/overview', label: 'nav.overview', icon: BarChart3 },
-    { href: '/history', label: 'nav.history', icon: CalendarDays },
-];
-const more: Item[] = [
-    { href: '/schedule', label: 'schedule.title', icon: CalendarRange },
-    { href: '/attendance', label: 'attendance.title', icon: HardHat, right: 'people.write' },
-    { href: '/materials', label: 'nav.materials', icon: Package },
-    { href: '/timeline', label: 'timeline.title', icon: Images },
-    { href: '/calculator', label: 'calculator.title', icon: Calculator },
-    { href: '/summaries', label: 'nav.summaries', icon: FileText, right: 'summaries.create' },
-    { href: '/projects', label: 'nav.projects', icon: FolderKanban },
-    { href: '/team', label: 'nav.team', icon: Users },
-    { href: '/branding', label: 'nav.branding', icon: Stamp, right: 'company.manage' },
-    { href: '/connect', label: 'nav.connect', icon: PlugZap, right: 'company.manage' },
-    { href: '/plan', label: 'nav.plan', icon: Crown },
-    { href: '/devices', label: 'nav.devices', icon: Smartphone },
-    { href: '/settings', label: 'nav.settings', icon: Settings },
-    { href: '/sample', label: 'nav.sample', icon: ClipboardList },
-];
+import type { Shared } from '@/types';
 
 /** Pages kept for use without a network hold this person's data, so they go when the person goes. */
 export async function signOut(): Promise<void> {
@@ -64,16 +19,19 @@ export async function signOut(): Promise<void> {
 
 /** The customer's own place. It has no part of the website's menu or footer. */
 export default function AppLayout({ children }: PropsWithChildren) {
-    const { props, url } = usePage<Shared>();
+    const { props, url } = usePage<Shared & { area?: string | null }>();
     const { t, num, locale, date } = useText();
-    const [open, setOpen] = useState(false);
     const [online, setOnline] = useState(true);
     const { company, unread, announcement, me, site } = props;
     const owner = ownerOf(props);
     const canWrite = company?.rights['logs.write'] ?? false;
-    const extra = more.filter((item) => !item.right || company?.rights[item.right]);
+    const menu = useMenu();
     const here = url.split('?')[0];
     const active = (href: string): boolean => here.startsWith(to(href));
+    // A book, a report or a tool lights up its subject, and shows the way back to it.
+    const area = props.area ?? areaOf(here.slice(to('').length));
+    const subject = active('/areas/') ? undefined : menu.subjects.find((one) => one.area === area);
+    const lit = (one: Place): boolean => active(one.href) || (one.area !== undefined && one.area === subject?.area);
     const state = company?.access.state;
 
     useEffect(() => (owner && canWrite ? sendFor(owner) : undefined), [owner, canWrite]);
@@ -89,18 +47,19 @@ export default function AppLayout({ children }: PropsWithChildren) {
         };
     }, []);
 
-    const entry = (item: Item) => (
+    const entry = (one: Place) => (
         <Link
-            key={item.href}
-            href={to(item.href)}
-            onClick={() => setOpen(false)}
-            aria-current={active(item.href) ? 'page' : undefined}
-            className="flex min-h-11 items-center gap-3 rounded-xl px-3 font-medium transition-colors hover:bg-current/10 aria-[current=page]:bg-current/15"
+            key={one.href}
+            href={to(one.href)}
+            aria-current={lit(one) ? 'page' : undefined}
+            className="flex min-h-10 items-center gap-3 rounded-xl px-3 py-1.5 leading-snug font-medium transition-colors hover:bg-current/10 aria-[current=page]:bg-current/15"
         >
-            <item.icon className="size-5 shrink-0" aria-hidden />
-            {t(item.label)}
+            <one.icon className="size-5 shrink-0" aria-hidden />
+            {one.label}
         </Link>
     );
+    const heading = (text: string) => <p className="mt-4 mb-1 px-3 text-sm opacity-75">{text}</p>;
+    const all: Place = { href: '/menu', short: t('menu.all'), label: t('menu.all'), icon: LayoutGrid, open: true };
     const companies = company && company.all.length > 1 && (
         <label className="block text-sm">
             <span className="sr-only">{t('nav.company')}</span>
@@ -155,9 +114,18 @@ export default function AppLayout({ children }: PropsWithChildren) {
                 </Link>
                 {companies && <div className="mb-4 text-ink">{companies}</div>}
                 <nav className="grid gap-1" aria-label={t('nav.main')}>
-                    {main.map(entry)}
-                    <hr className="my-3 border-white/15" />
-                    {extra.map(entry)}
+                    {[...menu.first, menu.projects].map(entry)}
+                    {heading(t('menu.work'))}
+                    {[...menu.subjects, ...menu.last].map(entry)}
+                    {heading(t('menu.office'))}
+                    {menu.office.map(entry)}
+                    <Link
+                        href={to('/menu')}
+                        className="mt-3 flex min-h-10 items-center gap-3 rounded-xl px-3 font-medium hover:bg-current/10"
+                    >
+                        <LayoutGrid className="size-5 shrink-0" aria-hidden />
+                        {t('menu.all')}
+                    </Link>
                 </nav>
             </aside>
 
@@ -219,7 +187,17 @@ export default function AppLayout({ children }: PropsWithChildren) {
                         <Notice className="mb-5">{locale === 'en' ? announcement.text_en : announcement.text_bn}</Notice>
                     )}
                     <Flash />
+                    {active('/menu') && companies && <div className="mb-5 lg:hidden">{companies}</div>}
                     {owner && canWrite && !active('/logs/new') && <Outbox owner={owner} />}
+                    {subject && (
+                        <Link
+                            href={to(subject.href)}
+                            className="no-print -mt-2 mb-2 inline-flex min-h-11 items-center gap-1 font-medium text-teal hover:underline"
+                        >
+                            <ChevronLeft className="size-4" aria-hidden />
+                            {subject.label}
+                        </Link>
+                    )}
                     {children}
                 </main>
             </div>
@@ -228,38 +206,18 @@ export default function AppLayout({ children }: PropsWithChildren) {
                 className="no-print fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-sheet pb-[env(safe-area-inset-bottom)] lg:hidden"
                 aria-label={t('nav.main')}
             >
-                {main.map((item) => (
+                {[...menu.bar, all].map((one) => (
                     <Link
-                        key={item.href}
-                        href={to(item.href)}
-                        aria-current={active(item.href) ? 'page' : undefined}
-                        className="flex min-h-15 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium text-soft aria-[current=page]:font-bold aria-[current=page]:text-teal"
+                        key={one.href}
+                        href={to(one.href)}
+                        aria-current={lit(one) ? 'page' : undefined}
+                        className="flex min-h-15 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium text-soft aria-[current=page]:font-bold aria-[current=page]:text-teal"
                     >
-                        <item.icon className="size-5" aria-hidden />
-                        {t(item.label)}
+                        <one.icon className="size-5" aria-hidden />
+                        {one.short}
                     </Link>
                 ))}
-                <button
-                    type="button"
-                    onClick={() => setOpen(true)}
-                    className="flex min-h-15 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium text-soft"
-                >
-                    <Menu className="size-5" aria-hidden />
-                    {t('nav.more')}
-                </button>
             </nav>
-            <Dialog title={company?.name ?? t('nav.more')} open={open} onClose={() => setOpen(false)}>
-                {companies}
-                <nav className="my-3 grid gap-1" aria-label={t('nav.more')}>
-                    {extra.map(entry)}
-                </nav>
-                <div className="mt-3 grid gap-1 border-t border-line pt-3">
-                    {account}
-                    <span className="justify-self-start">
-                        <LanguageButton />
-                    </span>
-                </div>
-            </Dialog>
         </div>
     );
 }

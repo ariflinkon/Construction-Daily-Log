@@ -4,7 +4,7 @@ import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from '
 import { Button, Tag, type Tone } from '@/components/ui';
 import { useText } from '@/lib/i18n';
 import { to } from '@/lib/path';
-import { type Area, type FigureName, query, type RecordLine, show } from '@/lib/works';
+import { type RecordLine, show } from '@/lib/works';
 import type { ProjectName } from '@/types';
 
 const TONES: Record<string, Tone> = {
@@ -45,65 +45,6 @@ export function PlanTag({ plan }: { plan: string }) {
             <span className="sr-only">{t('works.needs_plan')} </span>
             {plan[0].toUpperCase() + plan.slice(1)}
         </Tag>
-    );
-}
-
-/** Every book and report of the company in groups. What the package does not have is shown with the package that has it. */
-export function Shelves({ areas, figures, project }: { areas: Area[]; figures: FigureName[]; project?: string }) {
-    const { t, num } = useText();
-    const entry = (href: string, name: string, open: boolean, plan: string, report = false) => (
-        <li key={href}>
-            <Link
-                href={to(open ? href : '/plan')}
-                className={`flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 py-1.5 hover:bg-sunk ${open ? '' : 'text-soft'}`}
-            >
-                <span>
-                    {name}
-                    {report && <span className="text-sm text-soft"> · {t('works.report')}</span>}
-                </span>
-                {!open && <PlanTag plan={plan} />}
-            </Link>
-        </li>
-    );
-
-    return (
-        <div className="grid items-start gap-3 md:grid-cols-2">
-            {areas.map((area) => {
-                const kinds = project ? area.kinds.filter((kind) => kind.scope !== 'company') : area.kinds;
-                const reports = figures.filter((figure) => figure.group === area.area);
-
-                return kinds.length + reports.length === 0 ? null : (
-                    <details key={area.area} className="sheet group">
-                        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 font-display text-lg font-semibold [&::-webkit-details-marker]:hidden">
-                            {area.label}
-                            <span className="text-sm font-normal text-soft">{num(kinds.length + reports.length)}</span>
-                        </summary>
-                        <ul className="border-t border-line p-2">
-                            {kinds.map((kind) =>
-                                entry(`/books/${kind.kind}${query({ project_id: project })}`, kind.many, kind.open, kind.plan),
-                            )}
-                            {area.area === 'contract' &&
-                                kinds.some((kind) => kind.kind === 'boq') &&
-                                entry(
-                                    `/boq/import${query({ project_id: project })}`,
-                                    t('boq.title'),
-                                    kinds.find((kind) => kind.kind === 'boq')!.open,
-                                    'business',
-                                )}
-                            {reports.map((figure) =>
-                                entry(
-                                    `/figures/${figure.name}${query({ project_id: project })}`,
-                                    figure.title,
-                                    figure.open,
-                                    figure.plan,
-                                    true,
-                                ),
-                            )}
-                        </ul>
-                    </details>
-                );
-            })}
-        </div>
     );
 }
 
