@@ -61,9 +61,10 @@ export default defineConfig({
         { reuseExistingServer: !process.env.CI, command: `node e2e/site.mjs ${port}`, url: `http://127.0.0.1:${port + 1}/` },
         {
             // The live host starts work after an answer and from cron. PHP's own server cannot, so a worker runs beside it.
+            // Without PHP's JIT compiler, which GitHub turns on and the live host does not: it brings PHP's own server down.
             // PHP's server directly: "artisan serve" leaves its workers running, and then the test run never ends.
             reuseExistingServer: !process.env.CI,
-            command: `rm -f storage/e2e-${port}.sqlite* && touch storage/e2e-${port}.sqlite && php artisan migrate:fresh --force && { php artisan queue:work --sleep=0.3 --tries=1 & } && exec php -q -d upload_max_filesize=16M -d post_max_size=20M -S 127.0.0.1:${port} e2e/router.php`,
+            command: `rm -f storage/e2e-${port}.sqlite* && touch storage/e2e-${port}.sqlite && php artisan migrate:fresh --force && { php artisan queue:work --sleep=0.3 --tries=1 & } && exec php -q -d opcache.jit=disable -d upload_max_filesize=16M -d post_max_size=20M -S 127.0.0.1:${port} e2e/router.php`,
             url: `http://127.0.0.1:${port}/sitelog/up`,
             timeout: 60_000,
             env,

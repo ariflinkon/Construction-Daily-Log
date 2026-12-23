@@ -41,6 +41,31 @@ final readonly class Material
         return new self($log->language, $log->log_date->toDateString(), $voices, $typed, $photos, $log->project->glossary_terms ?? []);
     }
 
+    /** Every source with a print of its words, so a later round knows what is new. @return array<string, string> */
+    public function prints(): array
+    {
+        $print = fn (string $words): string => substr(hash('sha256', $words), 0, 16);
+
+        return [...array_column(array_map(fn (array $voice): array => [$voice['id'], $print($voice['text'])], $this->voices), 1, 0), ...array_column(array_map(fn (array $photo): array => [$photo['id'], $print((string) $photo['caption'])], $this->photos), 1, 0), ...$this->note === null ? [] : ['note' => $print($this->note)]];
+    }
+
+    /**
+     * Only what came after the last draft. Null when the draft has to be made from everything again: nothing was read before,
+     * something that was read has changed, or nothing is new.
+     *
+     * @param  array<string, string>  $read  the prints of what earlier drafts were made from
+     */
+    public function newSince(array $read): ?self
+    {
+        $now = $this->prints();
+        $fresh = array_diff_key($now, $read);
+        if ($read === [] || $fresh === [] || array_diff_assoc(array_intersect_key($read, $now), $now) !== [] || array_diff_key($read, $now) !== []) {
+            return null;
+        }
+
+        return new self($this->language, $this->date, array_filter($this->voices, fn (array $voice): bool => isset($fresh[$voice['id']])), isset($fresh['note']) ? $this->note : null, array_filter($this->photos, fn (array $photo): bool => isset($fresh[$photo['id']])), $this->terms);
+    }
+
     public function empty(): bool
     {
         return $this->voices === [] && $this->note === null && array_filter(array_column($this->photos, 'caption')) === [];

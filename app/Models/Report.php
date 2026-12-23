@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\Synced;
+use App\Modules\Companies\Tenant;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,7 +19,7 @@ class Report extends Model
 
     protected function casts(): array
     {
-        return ['content' => 'array', 'draft' => 'boolean', 'translated' => 'boolean', 'from_date' => 'immutable_date:Y-m-d', 'to_date' => 'immutable_date:Y-m-d', 'approved_at' => 'immutable_datetime', 'revoked_at' => 'immutable_datetime', 'revision' => 'integer', 'bytes' => 'integer', 'pages' => 'integer'];
+        return ['content' => 'array', 'draft' => 'boolean', 'has_money' => 'boolean', 'translated' => 'boolean', 'from_date' => 'immutable_date:Y-m-d', 'to_date' => 'immutable_date:Y-m-d', 'approved_at' => 'immutable_datetime', 'revoked_at' => 'immutable_datetime', 'revision' => 'integer', 'bytes' => 'integer', 'pages' => 'integer'];
     }
 
     /** @return BelongsTo<Project, $this> */
@@ -52,5 +54,16 @@ class Report extends Model
     public function syncProject(): ?string
     {
         return $this->project_id;
+    }
+
+    /**
+     * Reports of the projects of this person, and those with money only for people who may see it.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeVisible(Builder $query): Builder
+    {
+        return $query->whereIn('reports.project_id', Project::query()->visible()->select('projects.id'))->when(! app(Tenant::class)->can('money.see'), fn (Builder $q) => $q->where('reports.has_money', false));
     }
 }

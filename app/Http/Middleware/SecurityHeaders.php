@@ -19,7 +19,7 @@ class SecurityHeaders
             'X-Content-Type-Options' => 'nosniff',
             'X-Frame-Options' => $framed ? 'SAMEORIGIN' : 'DENY',
             'Referrer-Policy' => 'strict-origin-when-cross-origin',
-            'Permissions-Policy' => 'camera=(self), microphone=(self), geolocation=()',
+            'Permissions-Policy' => 'camera=(self), microphone=(self), geolocation=(self)',
         ]);
         if (! Vite::isRunningHot()) {
             $response->headers->set('Content-Security-Policy', implode('; ', [

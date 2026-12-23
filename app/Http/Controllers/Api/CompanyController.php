@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\AppDevice;
+use App\Models\Company;
 use App\Models\Invitation;
 use App\Modules\Companies\Companies;
 use App\Modules\Companies\Team;
@@ -69,7 +70,7 @@ class CompanyController extends Controller
 
     public function invite(Request $request): JsonResponse
     {
-        $data = $request->validate(['email' => 'required|email|max:200', 'role' => ['required', Rule::in(['manager', 'engineer', 'viewer'])]]);
+        $data = $request->validate(['email' => 'required|email|max:200', 'role' => ['required', Rule::in(array_diff(Company::ROLES, ['owner']))]]);
         [$invitation, $link] = $this->team->invite($data['email'], $data['role']);
 
         return Api::ok(Resources::invitation($invitation) + ['link' => $link], 201);
@@ -84,9 +85,9 @@ class CompanyController extends Controller
 
     public function updateMember(Request $request, string $member): JsonResponse
     {
-        $data = $request->validate(['role' => ['required', Rule::in(['manager', 'engineer', 'viewer'])], 'can_approve' => 'sometimes|boolean']);
+        $data = $request->validate(['role' => ['required', Rule::in(array_diff(Company::ROLES, ['owner']))], 'can_approve' => 'sometimes|boolean', 'can_money' => 'sometimes|boolean']);
 
-        return Api::ok(Resources::member($this->team->change($member, $data['role'], $data['can_approve'] ?? false)));
+        return Api::ok(Resources::member($this->team->change($member, $data['role'], $data['can_approve'] ?? false, $data['can_money'] ?? false)));
     }
 
     public function removeMember(string $member): JsonResponse

@@ -1,7 +1,8 @@
 import { usePage } from '@inertiajs/react';
-import { ArrowDown, ArrowUp, Play, Square } from 'lucide-react';
+import { ArrowDown, ArrowUp, PencilRuler, Play, Square } from 'lucide-react';
 import { useState } from 'react';
 import { Form } from '@/components/form';
+import { Markup } from '@/components/marks';
 import { type Save, Sure } from '@/components/rows';
 import { Button, Dialog, Notice, Section, Tag } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -13,10 +14,21 @@ import type { Lists, Log, Photo, Shared, VoiceNote } from '@/types';
 export const photoFile = (photo: Pick<Photo, 'id'>, thumb = false): string =>
     to(`/api/v1/photos/${photo.id}/file${thumb ? '?size=thumb' : ''}`);
 
+const markedFile = (photo: Pick<Photo, 'id'>, at: number): string => to(`/api/v1/photos/${photo.id}/marked?v=${at}`);
+
 export function Photos({ log, lists, editable, save }: { log: Log; lists: Lists; editable: boolean; save: Save }) {
     const { t, locale, label, time } = useText();
     const [open, setOpen] = useState<string | null>(null);
     const [problem, setProblem] = useState(false);
+    const [drawing, setDrawing] = useState(false);
+    // The browser may keep the marked copy, so a new one gets a new address.
+    const [drawn, setDrawn] = useState(0);
+    const { company } = usePage<Shared>().props;
+    const mayDraw =
+        log.id !== 'sample' &&
+        company!.access.parts.marks &&
+        company!.rights['logs.write'] &&
+        !['read_only', 'suspended'].includes(company!.access.state);
     const at = log.photos.findIndex((photo) => photo.id === open);
     const photo = log.photos[at] as Photo | undefined;
     const main = `caption_${log.language}` as const;
@@ -59,18 +71,43 @@ export function Photos({ log, lists, editable, save }: { log: Log; lists: Lists;
                     </li>
                 ))}
             </ul>
-            <Dialog title={t('capture.photo_n', { n: at + 1 })} open={photo !== undefined} onClose={() => setOpen(null)}>
-                {photo && (
+            <Dialog
+                title={t('capture.photo_n', { n: at + 1 })}
+                open={photo !== undefined}
+                onClose={() => {
+                    setOpen(null);
+                    setDrawing(false);
+                }}
+            >
+                {photo && drawing && (
+                    <Markup
+                        photo={photo}
+                        onDone={(answer) => {
+                            setDrawing(false);
+                            if (answer) {
+                                setDrawn(Date.now());
+                                void save(api<Log>('GET', `logs/${log.id}`)).catch(() => setProblem(true));
+                            }
+                        }}
+                    />
+                )}
+                {photo && !drawing && (
                     <div className="grid gap-4" key={photo.id}>
                         <a href={photoFile(photo)} target="_blank" rel="noreferrer" aria-label={t('photo.full')}>
                             <img
-                                src={photoFile(photo)}
+                                src={photo.marked ? markedFile(photo, drawn) : photoFile(photo)}
                                 alt={caption(photo) ?? t('capture.photo_n', { n: at + 1 })}
                                 width={photo.width}
                                 height={photo.height}
                                 className="max-h-[50vh] w-full rounded-xl bg-sunk object-contain"
                             />
                         </a>
+                        {mayDraw && (
+                            <Button look="plain" className="justify-self-start" onClick={() => setDrawing(true)}>
+                                <PencilRuler className="size-5" aria-hidden />
+                                {t(photo.marked ? 'marks.change' : 'marks.start')}
+                            </Button>
+                        )}
                         {photo.taken_at && (
                             <p className="text-sm text-soft">
                                 {t(photo.taken_from === 'upload' ? 'photo.uploaded' : 'photo.taken', { time: time(photo.taken_at) })}

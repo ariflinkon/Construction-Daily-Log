@@ -10,6 +10,7 @@
 | M3 to M6 foundation, API, AI, review, PDF, share, web app | done |
 | M7 Admin pages on geckox.net | done |
 | M8 Hardening | done: test gate, three-app test, deploy rehearsal, documents |
+| Works upgrade: 94 features for the whole of a contractor's work | done, see `docs/WORKS.md` |
 | Phase 2, phone apps | started, after the owner's yes (STOP A) |
 | Phase 3, desktop | not started |
 
@@ -24,4 +25,7 @@
 
 - The real Gemini and Soniox. There is no key. The drivers are tested against answers in the documented form, and `sitelog:smoke --live` and `sitelog:evals --live` are ready.
 - Recording in Safari. WebKit has no pretend microphone, so there the tests cover everything except recording; recording is tested in Chromium.
+- Reading real receipts and challans. There is no paid key; the reader is tested against pretend answers.
+- The import into a real Tally. The file follows Tally's published format and its vouchers balance.
+- Push messages on a real iPhone.
 - Real e-mail, and a real phone with a real microphone.

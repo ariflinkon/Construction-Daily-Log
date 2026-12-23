@@ -10,7 +10,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
-/** The company this request or job works for, and what the person may do in it (Appendix B of the master prompt). */
+/** The company this request or job works for, and what the person may do in it (Appendix B of the master prompt, and docs/WORKS.md). */
 final class Tenant
 {
     /** What each role may do. "assigned" means only in projects the person was given. */
@@ -20,7 +20,17 @@ final class Tenant
         'logs.write' => ['owner' => true, 'manager' => true, 'engineer' => true],
         'logs.approve' => ['owner' => true, 'manager' => true, 'engineer' => 'allowed'],
         'summaries.create' => ['owner' => true, 'manager' => true],
-        'read' => ['owner' => true, 'manager' => true, 'engineer' => true, 'viewer' => true],
+        'read' => ['owner' => true, 'manager' => true, 'engineer' => true, 'viewer' => true, 'accountant' => true, 'storekeeper' => true],
+        // "money" and "allowed" are given to one person at a time by the owner.
+        'money.see' => ['owner' => true, 'accountant' => true, 'manager' => 'money', 'engineer' => 'money'],
+        'money.approve' => ['owner' => true, 'accountant' => 'allowed', 'manager' => 'money'],
+        'records.approve' => ['owner' => true, 'manager' => true, 'engineer' => 'allowed'],
+        'plan.write' => ['owner' => true, 'manager' => true],
+        'site.write' => ['owner' => true, 'manager' => true, 'engineer' => true],
+        'people.write' => ['owner' => true, 'manager' => true, 'engineer' => true, 'accountant' => true],
+        'store.write' => ['owner' => true, 'manager' => true, 'engineer' => true, 'storekeeper' => true],
+        'store.see' => ['owner' => true, 'manager' => true, 'engineer' => true, 'storekeeper' => true, 'accountant' => true],
+        'party.write' => ['owner' => true, 'manager' => true, 'engineer' => true, 'storekeeper' => true, 'accountant' => true],
     ];
 
     private ?Company $company = null;
@@ -31,6 +41,8 @@ final class Tenant
 
     private bool $mayApprove = false;
 
+    private bool $seesMoney = false;
+
     public function set(?Company $company, ?User $user = null): void
     {
         $this->company = $company;
@@ -38,6 +50,7 @@ final class Tenant
         $member = $company === null || $user === null ? null : DB::table('company_user')->where(['company_id' => $company->id, 'user_id' => $user->id])->first();
         $this->role = $member->role ?? null;
         $this->mayApprove = (bool) ($member->can_approve ?? false);
+        $this->seesMoney = (bool) ($member->can_money ?? false);
     }
 
     public function get(): ?Company
@@ -73,7 +86,7 @@ final class Tenant
     /** Background work has no person, and sees the whole company it was started for. */
     public function seesEverything(): bool
     {
-        return $this->company !== null && ($this->user === null || in_array($this->role, ['owner', 'manager'], true));
+        return $this->company !== null && ($this->user === null || in_array($this->role, ['owner', 'manager', 'accountant'], true));
     }
 
     /** A query for the projects an engineer or a viewer was given. */
@@ -84,9 +97,18 @@ final class Tenant
 
     public function can(string $right): bool
     {
-        $answer = self::RIGHTS[$right][$this->role] ?? false;
+        // Background work has no person and may do what the company may.
+        return $this->company !== null && $this->user === null ? isset(self::RIGHTS[$right]) : self::allows($right, $this->role, $this->mayApprove, $this->seesMoney);
+    }
 
-        return $answer === 'allowed' ? $this->mayApprove : $answer;
+    /** The same question about somebody else. */
+    public static function allows(string $right, ?string $role, bool $mayApprove, bool $seesMoney): bool
+    {
+        $answer = self::RIGHTS[$right][$role] ?? false;
+
+        return match ($answer) {
+            'allowed' => $mayApprove, 'money' => $seesMoney, default => $answer
+        };
     }
 
     public function authorize(string $right): void
@@ -110,12 +132,12 @@ final class Tenant
      */
     public function run(Company $company, Closure $work): mixed
     {
-        $before = [$this->company, $this->user, $this->role, $this->mayApprove];
-        [$this->company, $this->user, $this->role, $this->mayApprove] = [$company, null, null, false];
+        $before = [$this->company, $this->user, $this->role, $this->mayApprove, $this->seesMoney];
+        [$this->company, $this->user, $this->role, $this->mayApprove, $this->seesMoney] = [$company, null, null, false, false];
         try {
             return $work();
         } finally {
-            [$this->company, $this->user, $this->role, $this->mayApprove] = $before;
+            [$this->company, $this->user, $this->role, $this->mayApprove, $this->seesMoney] = $before;
         }
     }
 }

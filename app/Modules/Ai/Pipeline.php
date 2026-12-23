@@ -96,18 +96,21 @@ final class Pipeline
             if ($log->aiRuns()->whereIn('step', ['transcribe', 'photos'])->whereIn('status', ['waiting', 'running', 'budget'])->exists()) {
                 return null;
             }
-            $material = Material::of($log, $this->engine->free());
+            $whole = Material::of($log, $this->engine->free());
+            // Something was said after the first draft: only that part is read, and it is added to the rows that are there.
+            $added = $whole->newSince(self::read($log));
+            $material = $added ?? $whole;
             if ($material->empty()) {
                 $this->finish($log, 'voice_failed');
 
                 return null;
             }
-            $run = Runner::prepare($log, $this->engine->step('extract'), 'log', [$material->digest()]);
+            $run = Runner::prepare($log, $this->engine->step('extract'), 'log', [$material->digest()], ['prints' => $material->prints(), 'only' => $added !== null, 'round' => $log->process_count]);
             if ($run->wasRecentlyCreated) {
                 return $run;
             }
             if ($run->status === 'done') {
-                $this->draft->apply($log, $material, $run->result ?? []);
+                $this->draft->apply($log, $material, $run->result ?? [], $added !== null);
                 $photosFailed = $log->aiRuns()->where(['step' => 'photos', 'status' => 'failed'])->where('finished_at', '>=', $log->processing_since)->exists();
                 $this->finish($log, $this->allowance->level($this->tenant->company()) === Allowance::FULL && $this->unheard($log) ? 'voice_failed' : ($photosFailed ? 'photos_failed' : null));
             } elseif ($run->status === 'failed') {
@@ -123,6 +126,18 @@ final class Pipeline
         if ($next !== null) {
             Runner::start($next);
         }
+    }
+
+    /** What the drafts of earlier rounds were made from. @return array<string, string> */
+    public static function read(DailyLog $log): array
+    {
+        $prints = [];
+        $runs = $log->aiRuns()->where(['step' => 'extract', 'status' => 'done'])->get()->filter(fn (AiRun $run): bool => ($run->input['round'] ?? 0) < $log->process_count)->sortBy(fn (AiRun $run): int => $run->input['round'] ?? 0);
+        foreach ($runs as $run) {
+            $prints = ($run->input['only'] ?? false) ? [...$prints, ...$run->input['prints']] : $run->input['prints'] ?? [];
+        }
+
+        return $prints;
     }
 
     /** Puts transcripts and captions on their records. Words a person changed stay. */

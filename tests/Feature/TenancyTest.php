@@ -1,11 +1,16 @@
 <?php
 
+use App\Models\ApiKey;
 use App\Models\AppDevice;
 use App\Models\Invitation;
 use App\Models\Notification;
+use App\Models\Portal;
+use App\Models\Record;
+use App\Models\RecordFile;
 use App\Models\Report;
 use App\Models\Upload;
 use App\Models\User;
+use App\Models\Webhook;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -23,10 +28,18 @@ function everythingOf(User $owner): array
     $export = api($owner, 'post', 'exports')->assertCreated()->json('data.id');
     $engineer = member($owner, 'engineer', [$project]);
 
+    // Written past the API, because a small package does not have every kind.
+    $record = within($owner, fn () => Record::query()->create(['kind' => 'drawing', 'project_id' => $project->id, 'number' => 1, 'status' => 'current', 'title' => 'x', 'data' => ['number' => 'S-1', 'name' => 'x'], 'created_by' => $owner->id])->id);
+    $file = within($owner, fn () => RecordFile::query()->create(['record_id' => $record, 'name' => 'x', 'path' => 'x', 'mime' => 'image/jpeg', 'bytes' => 1])->id);
+
     return within($owner, fn (): array => [
+        'record' => $record, 'file' => $file,
         'project' => $project->id, 'log' => $log->id, 'item' => $sent['items']['manpower'][0]['id'], 'voice' => $sent['voice_notes'][0]['id'], 'photo' => $photo, 'upload' => $open, 'report' => $report, 'share' => $share, 'export' => $export, 'member' => $engineer->id,
         'invitation' => Invitation::query()->create(['email' => 'x@example.com', 'role' => 'viewer', 'token_hash' => Str::random(64), 'expires_at' => now()->addDay()])->id,
         'device' => AppDevice::query()->create(['user_id' => $engineer->id, 'device_id' => Str::random(26), 'public_key' => 'x', 'platform' => 'android', 'name' => 'x'])->id,
+        'portal' => Portal::query()->create(['project_id' => $project->id, 'name' => 'x', 'token' => 'x', 'token_hash' => Str::random(64), 'pin_hash' => 'x', 'parts' => ['progress']])->id,
+        'key' => ApiKey::query()->create(['user_id' => $owner->id, 'name' => 'x', 'token_hash' => Str::random(64), 'hint' => 'xxxx', 'can_write' => false])->id,
+        'webhook' => Webhook::query()->create(['url' => 'https://example.com', 'events' => ['log.approved'], 'secret' => 'x'])->id,
         'notification' => Notification::query()->create(['user_id' => $owner->id, 'type' => 'log_approved', 'data' => []])->id,
     ]);
 }
@@ -65,7 +78,7 @@ it('shows a user of company A nothing of company B, on any route', function (): 
         $kinds = [...$kinds, ...$names];
     }
     // Pages with an id in the address too.
-    foreach (["logs/{$ids['log']}", "logs/{$ids['log']}/report"] as $page) {
+    foreach (["logs/{$ids['log']}", "logs/{$ids['log']}/report", "projects/{$ids['project']}", "records/{$ids['record']}", "drawings/{$ids['record']}", "figures/project?project_id={$ids['project']}"] as $page) {
         $this->actingAs($a)->get("/$page")->assertNotFound();
     }
     $this->actingAs($a)->post("/companies/{$b->current_company_id}/open")->assertNotFound();

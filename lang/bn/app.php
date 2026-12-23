@@ -19,4 +19,9 @@ return [
         'bn' => 'বাংলা',
         'en' => 'ইংরেজি',
     ],
+    'report_subject_daily' => 'দৈনিক সাইট রিপোর্ট: :project, :date',
+    'report_subject_weekly' => 'সাপ্তাহিক সাইট রিপোর্ট: :project, :date',
+    'report_subject_monthly' => 'মাসিক সাইট রিপোর্ট: :project, :date',
+    'report_body' => "প্রজেক্ট: :project\nতারিখ: :date\n\nরিপোর্টটি সঙ্গে দেওয়া আছে।\n\n:company",
+    'alerts_subject' => 'আজ যা মনে রাখতে হবে: :company',
 ];

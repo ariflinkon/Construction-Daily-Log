@@ -6,8 +6,13 @@ use App\Models\DailyLog;
 use App\Models\Export;
 use App\Models\Photo;
 use App\Models\Project;
+use App\Models\Record;
+use App\Models\RecordFile;
 use App\Models\Report;
 use App\Models\VoiceNote;
+use App\Modules\Figures\Excel;
+use App\Modules\Records\Kinds;
+use App\Modules\Records\Show;
 use App\Modules\System\AuditLogger;
 use App\Support\ApiException;
 use App\Support\Files;
@@ -28,7 +33,7 @@ final class Exports
 
     private const DAYS = 7;
 
-    private const KINDS = ['data', 'photos', 'voice', 'reports'];
+    private const KINDS = ['data', 'records', 'photos', 'voice', 'papers', 'reports'];
 
     public function __construct(private Tenant $tenant, private Files $files, private AuditLogger $audit) {}
 
@@ -56,9 +61,17 @@ final class Exports
         $temporary = tempnam(sys_get_temp_dir(), 'sle');
         $zip = new ZipArchive;
         $zip->open($temporary, ZipArchive::OVERWRITE);
-        $last = $kind === 'data' ? $this->data($zip) : $this->media($zip, $kind, $after);
+        $sheet = null;
+        if ($kind === 'records') {
+            [$last, $sheet] = $this->records($zip, $after);
+        } else {
+            $last = $kind === 'data' ? $this->data($zip) : $this->media($zip, $kind, $after);
+        }
         $count = $zip->numFiles;
         $zip->close();
+        if ($sheet !== null) {
+            @unlink($sheet);
+        }
         $files = $export->files;
         if ($count > 0) {
             $name = 'site-log-'.now('Asia/Dhaka')->format('Y-m-d').'-'.(count($files) + 1)."-$kind.zip";
@@ -103,6 +116,42 @@ final class Exports
         return null;
     }
 
+    /**
+     * The books and papers, a few kinds in each file: an Excel sheet for people and JSON with everything in it.
+     *
+     * @return array{string|null, string|null} the last kind when there are more, and the temporary Excel file
+     */
+    private function records(ZipArchive $zip, ?string $after): array
+    {
+        $kinds = Record::query()->distinct()->orderBy('kind')->when($after, fn ($q) => $q->where('kind', '>', $after))->pluck('kind')->all();
+        if ($kinds === []) {
+            return [null, null];
+        }
+        $excel = app(Excel::class)->open();
+        $show = app(Show::class);
+        $rows = 0;
+        $last = null;
+        foreach ($kinds as $n => $kind) {
+            $list = Record::query()->with('project')->where('kind', $kind)->orderBy('number')->get();
+            $excel->list($kind, $list->toBase());
+            $json = [];
+            foreach ($list->chunk(200) as $some) {
+                foreach ($some->load(['lines', 'files', 'author:id,name', 'decider:id,name']) as $record) {
+                    $json[] = json_encode(array_diff_key($show->full($record), ['can' => 1]), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                }
+            }
+            $zip->addFromString("records/$kind.json", "[\n".implode(",\n", $json)."\n]");
+            $rows += $list->count();
+            if ($rows > 3000 && $n < count($kinds) - 1) {
+                $last = $kind;
+                break;
+            }
+        }
+        $zip->addFile($path = $excel->close(), 'records/records-'.$kinds[0].'.xlsx');
+
+        return [$last, $path];
+    }
+
     /** @param resource $csv */
     public static function csvHead($csv): void
     {
@@ -125,7 +174,7 @@ final class Exports
     private function media(ZipArchive $zip, string $kind, ?string $after): ?string
     {
         $query = match ($kind) {
-            'photos' => Photo::query()->with('log.project'), 'voice' => VoiceNote::query()->with('log.project')->whereNotNull('path'), default => Report::query()->with('project')->where('status', 'ready')
+            'photos' => Photo::query()->with('log.project'), 'voice' => VoiceNote::query()->with('log.project')->whereNotNull('path'), 'papers' => RecordFile::query()->with(['record' => fn ($q) => $q->withTrashed()]), default => Report::query()->with('project')->where('status', 'ready')
         };
         $bytes = 0;
         $last = null;
@@ -135,6 +184,14 @@ final class Exports
             }
             $last = $record->id;
             if (! $this->files->disk()->exists($record->path)) {
+                continue;
+            }
+            if ($record instanceof RecordFile) {
+                $entry = "papers/{$record->record->kind}/".Kinds::code($record->record->kind, $record->record->number).'-'.substr($record->id, -6).'.'.pathinfo($record->path, PATHINFO_EXTENSION);
+                $zip->addFile($this->files->local($record->path), $entry);
+                $zip->setCompressionName($entry, ZipArchive::CM_STORE);
+                $bytes += (int) $record->bytes;
+
                 continue;
             }
             $folder = $record instanceof Report ? $record->project->code : "{$record->log->project->code}/{$record->log->log_date->toDateString()}-{$record->log->shift}";

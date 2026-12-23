@@ -5,6 +5,9 @@ namespace App\Modules\Logs;
 use App\Models\DailyLog;
 use App\Models\LogRevision;
 use App\Modules\Companies\Tenant;
+use App\Modules\Records\Effects;
+use App\Modules\Records\Webhooks;
+use App\Modules\Reports\Mails;
 use App\Modules\Reports\ReportContent;
 use App\Modules\System\AuditLogger;
 use App\Modules\System\Notifier;
@@ -16,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 /** draft → processing → review → (pending_approval) → approved, and back. */
 final class Approval
 {
-    public function __construct(private Tenant $tenant, private AuditLogger $audit, private Notifier $notifier) {}
+    public function __construct(private Tenant $tenant, private AuditLogger $audit, private Notifier $notifier, private Effects $effects, private Webhooks $webhooks, private Mails $mails) {}
 
     public function submit(DailyLog $log, int $version): DailyLog
     {
@@ -39,9 +42,12 @@ final class Approval
             $log->fill(['status' => 'approved', 'approved_by' => $this->tenant->user()?->id, 'approved_at' => now(), 'return_note' => null]);
             $log->save();
             LogRevision::query()->updateOrCreate(['daily_log_id' => $log->id, 'revision' => $log->revision], [
-                'content' => app(ReportContent::class)->ofLog($log->fresh(Resources::LOG)), 'approved_by' => $log->approved_by, 'approved_at' => $log->approved_at,
+                'content' => $content = app(ReportContent::class)->ofLog($log->fresh(Resources::LOG)), 'approved_by' => $log->approved_by, 'approved_at' => $log->approved_at,
             ]);
             $this->notifier->writers($log, 'log_approved');
+            $this->effects->ofLog($log, $content);
+            $this->webhooks->tell('log.approved', null, ['id' => $log->id, 'project_id' => $log->project_id, 'date' => $log->log_date->toDateString(), 'revision' => $log->revision]);
+            $this->mails->daily($log);
         }, 'log.approved');
     }
 

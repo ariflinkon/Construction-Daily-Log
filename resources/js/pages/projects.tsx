@@ -1,19 +1,47 @@
-import { Head, usePage } from '@inertiajs/react';
-import { useState } from 'react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { MapPin } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { type Field, Form } from '@/components/form';
 import { Button, Dialog, Empty, Section, Tag, Title } from '@/components/ui';
 import { refresh, useAct } from '@/lib/act';
-import { api } from '@/lib/api';
+import { api, ApiError } from '@/lib/api';
 import { useText } from '@/lib/i18n';
+import { englishDigits } from '@/lib/numbers';
+import { to } from '@/lib/path';
+import { query } from '@/lib/works';
 import type { Member, Project, Shared } from '@/types';
+
+/** A won tender comes with its facts in the address, from Tender Match Engine. A person sees them in the form before anything is made. */
+const asked = (): Record<string, string> | null => {
+    const given = new URLSearchParams(window.location.search);
+
+    return given.get('new') === null
+        ? null
+        : Object.fromEntries(
+              ['name_bn', 'name_en', 'client', 'location', 'starts_on', 'ends_on', 'tender', 'amount'].flatMap((name) => {
+                  const value = given
+                      .get(name)
+                      ?.trim()
+                      .slice(0, name.startsWith('name') ? 200 : 400);
+
+                  return value ? [[name, value]] : [];
+              }),
+          );
+};
 
 export default function Projects({ projects, people }: { projects: Project[]; people: Member[] }) {
     const { t, project, num } = useText();
     const { company } = usePage<Shared>().props;
+    const [tender] = useState(asked);
     const [open, setOpen] = useState<string | null>(null);
     const canChange = company!.rights['projects.write'] && !['read_only', 'suspended'].includes(company!.access.state);
     const { limit, used } = company!.access.usage.projects;
     const current = projects.find((item) => item.id === open);
+    useEffect(() => {
+        if (tender && canChange) {
+            setOpen('new');
+        }
+    }, [tender, canChange]);
 
     return (
         <>
@@ -32,7 +60,10 @@ export default function Projects({ projects, people }: { projects: Project[]; pe
                         <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
                             <div className="min-w-0 flex-1 basis-60">
                                 <p className="font-medium wrap-anywhere">
-                                    {project(item)} {item.status === 'archived' && <Tag>{t('projects.archived')}</Tag>}
+                                    <Link className="hover:underline" href={to(`/projects/${item.id}`)}>
+                                        {project(item)}
+                                    </Link>{' '}
+                                    {item.status === 'archived' && <Tag>{t('projects.archived')}</Tag>}
                                 </p>
                                 <p className="text-sm wrap-anywhere text-soft">
                                     {[item.code, item.client, item.location].filter(Boolean).join(', ')}
@@ -56,14 +87,33 @@ export default function Projects({ projects, people }: { projects: Project[]; pe
                 </ul>
             )}
             <Dialog title={t(open === 'new' ? 'projects.add' : 'projects.edit')} open={open !== null} onClose={() => setOpen(null)}>
-                {open !== null && <Edit project={current ?? null} people={people} onDone={() => setOpen(null)} />}
+                {open !== null && (
+                    <Edit
+                        project={current ?? null}
+                        people={people}
+                        tender={open === 'new' && company!.access.parts.tender ? tender : null}
+                        onDone={() => setOpen(null)}
+                    />
+                )}
             </Dialog>
         </>
     );
 }
 
-function Edit({ project, people, onDone }: { project: Project | null; people: Member[]; onDone: () => void }) {
-    const { t } = useText();
+function Edit({
+    project,
+    people,
+    tender,
+    onDone,
+}: {
+    project: Project | null;
+    people: Member[];
+    tender: Record<string, string> | null;
+    onDone: () => void;
+}) {
+    const { t, num } = useText();
+    const [place, setPlace] = useState(project?.latitude != null ? `${project.latitude}, ${project.longitude}` : '');
+    const [finding, setFinding] = useState<'no' | 'busy' | 'failed'>('no');
     // The words are for the AI that hears recordings.
     const hears = usePage<Shared>().props.company!.access.ai === 'full';
     const { act, busy, problem } = useAct();
@@ -96,23 +146,74 @@ function Edit({ project, people, onDone }: { project: Project | null; people: Me
             <Form
                 columns
                 fields={fields}
-                values={project ? { ...project, glossary_terms: project.glossary_terms.join(', ') } : {}}
+                values={project ? { ...project, glossary_terms: project.glossary_terms.join(', ') } : (tender ?? {})}
                 submit={t(project ? 'common.save' : 'projects.add')}
                 onSend={async (values) => {
                     const words = String(values.glossary_terms ?? '')
                         .split(/[,\n،]/)
                         .map((word) => word.trim())
                         .filter(Boolean);
-                    const body = { ...values, glossary_terms: hears ? words : (project?.glossary_terms ?? []) };
+                    const point = readPlace(place);
+                    if (point === undefined) {
+                        throw new ApiError('PLACE', 422, '', '', { fields: { place: [t('projects.place_wrong')] } });
+                    }
+                    const body = { ...values, ...point, glossary_terms: hears ? words : (project?.glossary_terms ?? []) };
                     if (project) {
                         await api('PATCH', `projects/${project.id}`, { body: { ...body, lock_version: project.lock_version } });
                     } else {
-                        await api('POST', 'projects', { key, body });
+                        const made = await api<Project>('POST', 'projects', { key, body });
+                        if (tender) {
+                            router.visit(
+                                to(
+                                    `/books/contract${query({ project_id: made.id, new: '1', tender: tender.tender, amount: tender.amount })}`,
+                                ),
+                            );
+
+                            return;
+                        }
                     }
                     await refresh('projects', 'company');
                     onDone();
                 }}
-            />
+            >
+                <div>
+                    <label htmlFor="project-place" className="mb-1 block font-medium">
+                        {t('projects.place')} <span className="font-normal text-soft">({t('common.optional')})</span>
+                    </label>
+                    <span className="flex gap-1.5">
+                        <input
+                            id="project-place"
+                            className="field"
+                            inputMode="decimal"
+                            placeholder={num('23.8103, 90.4125')}
+                            value={place}
+                            onChange={(event) => setPlace(event.target.value)}
+                        />
+                        <Button
+                            look="plain"
+                            className="shrink-0"
+                            disabled={finding === 'busy'}
+                            onClick={() => {
+                                setFinding('busy');
+                                navigator.geolocation.getCurrentPosition(
+                                    ({ coords }) => {
+                                        setPlace(`${coords.latitude.toFixed(6)}, ${coords.longitude.toFixed(6)}`);
+                                        setFinding('no');
+                                    },
+                                    () => setFinding('failed'),
+                                    { enableHighAccuracy: true, timeout: 12_000 },
+                                );
+                            }}
+                        >
+                            <MapPin className="size-5" aria-hidden />
+                            {t(finding === 'busy' ? 'checkin.finding' : 'projects.i_am_here')}
+                        </Button>
+                    </span>
+                    <p className={`mt-1 text-sm ${finding === 'failed' ? 'font-medium text-stop' : 'text-soft'}`}>
+                        {t(finding === 'failed' ? 'projects.place_failed' : 'projects.place_note')}
+                    </p>
+                </div>
+            </Form>
             {project && people.length > 0 && (
                 <Section title={t('projects.people')} note={t('projects.people_note')}>
                     <ul>
@@ -180,4 +281,19 @@ function Edit({ project, people, onDone }: { project: Project | null; people: Me
             )}
         </div>
     );
+}
+
+/** "23.81, 90.41" as a phone or a map writes it. Undefined when it is something else. */
+export function readPlace(text: string): { latitude: number | null; longitude: number | null } | undefined {
+    const parts = englishDigits(text)
+        .split(/[,\s]+/)
+        .filter(Boolean)
+        .map(Number);
+    if (parts.length === 0) {
+        return { latitude: null, longitude: null };
+    }
+
+    return parts.length === 2 && Math.abs(parts[0]) <= 90 && Math.abs(parts[1]) <= 180
+        ? { latitude: parts[0], longitude: parts[1] }
+        : undefined;
 }

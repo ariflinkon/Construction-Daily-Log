@@ -19,4 +19,9 @@ return [
         'bn' => 'Bangla',
         'en' => 'English',
     ],
+    'report_subject_daily' => 'Daily site report: :project, :date',
+    'report_subject_weekly' => 'Weekly site report: :project, :date',
+    'report_subject_monthly' => 'Monthly site report: :project, :date',
+    'report_body' => "Project: :project\nDate: :date\n\nThe report is attached.\n\n:company",
+    'alerts_subject' => 'To remember today: :company',
 ];

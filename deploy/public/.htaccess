@@ -25,12 +25,17 @@
 
 DirectoryIndex index.php
 
+<IfModule mod_mime.c>
+    # The reader of drawings is a module, and a browser refuses one with another type.
+    AddType text/javascript .mjs
+</IfModule>
+
 <IfModule mod_headers.c>
     # Files whose names do not change with their content.
     <FilesMatch "\.(png|svg)$">
         Header set Cache-Control "public, max-age=604800"
     </FilesMatch>
-    <FilesMatch "\.(js|css|png|svg|woff2)$">
+    <FilesMatch "\.(js|mjs|css|png|svg|woff2)$">
         Header set X-Content-Type-Options "nosniff"
     </FilesMatch>
 </IfModule>

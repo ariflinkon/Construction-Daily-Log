@@ -112,6 +112,7 @@ final class Quota
             ],
             'photos_per_log' => $this->access->limit($company, 'max_photos_per_log'),
             'resets_at' => ($licence['trial'] ?? false) ? null : now('Asia/Dhaka')->startOfMonth()->addMonth()->utc()->toIso8601ZuluString(),
+            'parts' => app(Plans::class)->all($company),
         ];
     }
 
