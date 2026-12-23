@@ -1,0 +1,113 @@
+# The books beside the daily log: the menu in front, an account written without a network, an expense paid out of it, the
+# search, and the place of a project.
+appId: ${APP_ID}
+---
+- setLocation: { latitude: 23.79, longitude: 90.41 }
+- launchApp
+- extendedWaitUntil: { visible: 'Main menu', timeout: 60000 }
+- assertVisible: 'Dashboard.*'
+- assertVisible: 'All menus.*'
+- takeScreenshot: 20-menu
+- tapOn: { text: 'Money.*', index: 0 }
+- extendedWaitUntil: { visible: 'Expenses and vouchers.*', timeout: 30000 }
+- takeScreenshot: 21-money
+# The book was never opened, so only the forms are known by now.
+- runFlow:
+      when: { platform: Android }
+      commands:
+          - setAirplaneMode: enabled
+- tapOn: 'Add new: Cash and bank accounts'
+- extendedWaitUntil: { visible: 'Account name.*', timeout: 30000 }
+- tapOn: 'Account name.*'
+- inputText: 'Site cash'
+- runFlow:
+      when: { platform: Android }
+      commands: [hideKeyboard]
+- tapOn: 'Type.*'
+- extendedWaitUntil: { visible: 'Cash', timeout: 10000 }
+- tapOn: 'Cash'
+- extendedWaitUntil: { notVisible: 'bKash.*', timeout: 10000 }
+- scrollUntilVisible: { element: 'Save', timeout: 40000 }
+- tapOn: 'Save'
+# With a network, as on the iPhone here, the saved account is shown. Without one there is only the way back to the books.
+- runFlow:
+      when: { platform: iOS }
+      commands:
+          - extendedWaitUntil: { visible: 'Who changed what.*', timeout: 30000 }
+          - tapOn: 'Back'
+- extendedWaitUntil: { visible: 'Expenses and vouchers.*', timeout: 30000 }
+- runFlow:
+      when: { platform: Android }
+      commands:
+          - stopApp
+          - launchApp: { stopApp: false }
+          - extendedWaitUntil: { visible: 'Entries on this phone', timeout: 30000 }
+          - takeScreenshot: 22-entry-waits
+          - setAirplaneMode: disabled
+          - extendedWaitUntil: { notVisible: 'Entries on this phone', timeout: 90000 }
+          - tapOn: { text: 'Money.*', index: 0 }
+          - extendedWaitUntil: { visible: 'Expenses and vouchers.*', timeout: 30000 }
+- tapOn: 'Add new: Expenses and vouchers'
+- extendedWaitUntil: { visible: 'Category.*', timeout: 30000 }
+- tapOn: 'Category.*'
+- extendedWaitUntil: { visible: 'Transport', timeout: 10000 }
+- tapOn: 'Transport'
+- tapOn: 'Amount.*'
+- inputText: '2500'
+- runFlow:
+      when: { platform: Android }
+      commands: [hideKeyboard]
+- scrollUntilVisible: { element: 'Account .*', centerElement: true, timeout: 40000, speed: 25 }
+- tapOn: 'Account .*'
+- extendedWaitUntil: { visible: 'Site cash.*', timeout: 30000 }
+- tapOn: 'Site cash.*'
+- scrollUntilVisible: { element: 'Save', timeout: 40000 }
+- tapOn: 'Save'
+- extendedWaitUntil: { notVisible: 'Save', timeout: 30000 }
+- takeScreenshot: 23-expense
+- launchApp
+- extendedWaitUntil: { visible: 'Main menu', timeout: 60000 }
+- tapOn: 'All menus.*'
+- extendedWaitUntil: { visible: 'Search in the menus.*', timeout: 15000 }
+- takeScreenshot: 24-all-menus
+- tapOn: 'Search in the menus.*'
+- inputText: 'bank book'
+- extendedWaitUntil: { visible: 'Cash and bank book', timeout: 30000 }
+- tapOn: 'Cash and bank book'
+- extendedWaitUntil: { visible: '.*2,500.*', timeout: 30000 }
+- takeScreenshot: 25-cash-book
+- launchApp: { permissions: { location: unset } }
+- extendedWaitUntil: { visible: 'Main menu', timeout: 60000 }
+- tapOn: 'Projects'
+- extendedWaitUntil: { visible: 'Green House Building.*', timeout: 15000 }
+- tapOn: 'Green House Building.*'
+- extendedWaitUntil: { visible: 'Edit the project', timeout: 30000 }
+- takeScreenshot: 26-project
+- tapOn: 'Edit the project'
+- scrollUntilVisible: { element: 'I am at the site.*', centerElement: true, timeout: 40000, speed: 25 }
+- tapOn: 'I am at the site.*'
+- extendedWaitUntil: { visible: 'Go on', timeout: 10000 }
+- takeScreenshot: 27-why-the-place
+- tapOn: 'Go on'
+- extendedWaitUntil: { visible: '(While using the app|Allow While Using App)', timeout: 15000 }
+# Android passes over a touch on a question that has only just opened.
+- waitForAnimationToEnd: { timeout: 3000 }
+- repeat:
+      times: 5
+      while: { visible: '(While using the app|Allow While Using App)' }
+      commands:
+          - tapOn: '(While using the app|Allow While Using App)'
+          - waitForAnimationToEnd: { timeout: 2000 }
+- extendedWaitUntil: { notVisible: '(While using the app|Allow While Using App)', timeout: 10000 }
+# Android asks once more when its location is not set to the best.
+- runFlow:
+      when: { platform: Android }
+      commands:
+          - tapOn: { text: 'Turn on', optional: true }
+          - setLocation: { latitude: 23.79, longitude: 90.41 }
+- extendedWaitUntil: { visible: '.*23\.[78][0-9]*, 90\.[34][0-9]*.*', timeout: 30000 }
+- takeScreenshot: 28-place
+- scrollUntilVisible: { element: 'Save', timeout: 40000 }
+- tapOn: 'Save'
+- extendedWaitUntil: { notVisible: 'Save', timeout: 30000 }
+- assertVisible: 'Edit the project'

@@ -30,6 +30,8 @@ Route::middleware(['person', 'throttle:api', 'company:always'])->group(function 
 
     Route::get('me', [AccountController::class, 'show'])->name('me');
     Route::patch('me', [AccountController::class, 'update'])->name('me.update');
+    Route::post('me/deletion', [AccountController::class, 'requestDeletion'])->name('me.deletion');
+    Route::delete('me/deletion', [AccountController::class, 'cancelDeletion'])->name('me.deletion.cancel');
     Route::get('notifications', [AccountController::class, 'notifications'])->name('notifications');
     Route::post('notifications/read', [AccountController::class, 'readAll'])->name('notifications.read-all');
     Route::post('notifications/{notification}/read', [AccountController::class, 'read'])->name('notifications.read');

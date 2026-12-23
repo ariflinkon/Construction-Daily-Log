@@ -11,7 +11,7 @@
     <body>
         <main class="mx-auto w-full max-w-2xl px-4 py-8 sm:py-14">
             @yield('body')
-            <p class="mt-10 border-t border-line pt-4 text-sm text-soft">GeckoX Site Log · <a class="link" href="{{ App\Modules\Site\MainSite::url() }}">geckox.net</a></p>
+            <p class="mt-10 border-t border-line pt-4 text-sm text-soft">@section('foot')GeckoX Site Log · <a class="link" href="{{ App\Modules\Site\MainSite::url() }}">geckox.net</a>@show</p>
         </main>
     </body>
 </html>

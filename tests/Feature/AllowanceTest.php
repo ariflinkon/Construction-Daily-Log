@@ -120,6 +120,16 @@ it('asks again before the note goes to a free service', function (): void {
     expect($this->owner->fresh())->ai_consent_at->toBeNull()->ai_consent_free_at->toBeNull();
 });
 
+it('keeps a permission that arrives late for the service the person read about', function (): void {
+    freeKey();
+    api($this->owner, 'patch', 'me', ['ai_consent' => false])->assertOk();
+    // Agreed to on a phone without a network, while the AI was a paid service.
+    api($this->owner, 'patch', 'me', ['ai_consent' => true, 'ai_consent_free' => false])->assertOk()->assertJsonPath('data.ai_consent', false);
+    expect($this->owner->fresh())->ai_consent_at->not->toBeNull()->ai_consent_free_at->toBeNull();
+    api($this->owner, 'patch', 'me', ['ai_consent' => true, 'ai_consent_free' => true])->assertOk()->assertJsonPath('data.ai_consent', true);
+    expect($this->owner->fresh()->ai_consent_free_at)->not->toBeNull();
+});
+
 it('tells the administrator what works', function (): void {
     app(Settings::class)->set('ai_plans', []);
     app()->detectEnvironment(fn () => 'production');

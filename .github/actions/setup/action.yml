@@ -2,7 +2,7 @@ name: Set up
 description: PHP, Node, packages and a local .env
 
 inputs:
-  php: { default: '8.3', description: PHP version }
+  php: { default: '8.4', description: 'PHP version. The server has 8.4, and only from there on SQLite begins a transaction in a way that waits for others' }
   node: { default: 'true', description: Whether the Node packages are needed }
   folder: { default: '.', description: Where Site Log is }
 

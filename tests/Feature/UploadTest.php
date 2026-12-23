@@ -32,6 +32,14 @@ it('goes on after a lost part', function (): void {
         ->and(File::exists(storage_path('app/uploads/'.$upload['id'])))->toBeFalse();
 });
 
+it('takes the AAC with ADTS headers that phones record', function (): void {
+    $sound = file_get_contents(base_path('clients/core/test/five_seconds.aac'));
+    $upload = ($this->start)('voice', $sound)->assertCreated()->json('data');
+    sendPart($this->owner, $upload['id'], 1, $sound)->assertOk();
+    $note = api($this->owner, 'post', "uploads/{$upload['id']}/complete")->assertOk()->json('data.voice_note');
+    expect($note['duration_ms'])->toBeGreaterThan(4900)->toBeLessThan(5300);
+});
+
 it('refuses damaged parts and files', function (): void {
     $sound = mp3(20);
     $upload = ($this->start)('voice', $sound)->json('data');

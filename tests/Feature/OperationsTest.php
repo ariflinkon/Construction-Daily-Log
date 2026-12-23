@@ -4,11 +4,13 @@ use App\Models\Company;
 use App\Models\DailyLog;
 use App\Models\Export;
 use App\Models\Photo;
+use App\Models\User;
 use App\Models\VoiceNote;
 use App\Modules\Billing\Quota;
 use App\Modules\System\Backup;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
@@ -71,6 +73,41 @@ it('drops old sound but keeps its words, and sound nobody wrote down', function 
     expect($written->fresh())->path->toBeNull()->transcript->not->toBeNull()->and($used())->toBe($before - $written->bytes);
     scheduled('clean');
     expect($used())->toBe($before - $written->bytes);
+});
+
+it('deletes an account 30 days after the person asked, and an owner takes their company along', function (): void {
+    Mail::fake();
+    [$owner, $other] = [owner(), owner()];
+    $project = project($other);
+    $engineer = member($other, 'engineer', [$project]);
+    $log = newLog($engineer, $project);
+    foreach ([$owner, $engineer] as $user) {
+        api($user, 'post', 'me/deletion')->assertSuccessful()->assertJsonPath('data.delete_requested_at', fn ($at) => $at !== null);
+    }
+    expect(companyOf($owner)->fresh()->delete_requested_at)->not->toBeNull()->and(companyOf($other)->fresh()->delete_requested_at)->toBeNull();
+    api($owner, 'delete', 'me/deletion')->assertSuccessful()->assertJsonPath('data.delete_requested_at', null);
+    expect(companyOf($owner)->fresh()->delete_requested_at)->toBeNull();
+    api($owner, 'post', 'me/deletion')->assertSuccessful();
+    // Keeping the company keeps the person who owns it.
+    api($owner, 'delete', 'company/deletion')->assertSuccessful();
+    expect($owner->fresh()->delete_requested_at)->toBeNull();
+    api($owner, 'post', 'me/deletion')->assertSuccessful();
+    $this->travel(29)->days();
+    scheduled('clean');
+    expect(User::query()->count())->toBe(3);
+    $this->travel(2)->days();
+    scheduled('clean');
+    expect(User::query()->pluck('id')->all())->toBe([$other->id])
+        ->and(Company::query()->pluck('id')->all())->toBe([$other->current_company_id])
+        ->and($log->fresh()->created_by)->toBeNull();
+    api($other, 'get', "logs/{$log->id}")->assertSuccessful()->assertJsonPath('data.author', null);
+});
+
+it('explains privacy and how to delete an account to anyone, in both languages', function (): void {
+    foreach (['privacy' => ['গোপনীয়তা', 'What we keep'], 'delete-account' => ['অ্যাকাউন্ট মুছুন', 'What happens']] as $page => [$bn, $en]) {
+        $this->get(route($page))->assertOk()->assertSee('GeckoX Site Log')->assertSee($bn);
+        $this->get(route($page, ['lang' => 'en']))->assertOk()->assertSee($en)->assertDontSee($bn);
+    }
 });
 
 it('removes a company 30 days after its owner asked, and nothing of another', function (): void {
@@ -146,4 +183,12 @@ it('says before the start what is missing', function (): void {
     config(['sitelog.ai.gemini_key' => null, 'sitelog.backup.key' => null]);
     Artisan::call('sitelog:smoke');
     expect(Artisan::output())->toContain('WRONG settings')->toContain('GEMINI_API_KEY')->toContain('BACKUP_KEY')->toContain('ok    pdf')->toContain('ok    private files')->toContain('ok    geckox.net')->toContain('ok    database');
+});
+
+it('asks the AI for a translation and with a sound file of the apps when that is wanted', function (): void {
+    Http::fake(['*' => Http::response(['ok' => true, 'exists' => false, 'access' => null])]);
+    Artisan::call('sitelog:smoke');
+    expect(Artisan::output())->toContain('ok    sound of the apps  not asked');
+    Artisan::call('sitelog:smoke', ['--live' => true]);
+    expect(Artisan::output())->toContain('ok    ai  answered')->toContain('ok    sound of the apps  AAC was accepted');
 });

@@ -1,0 +1,249 @@
+name: apps
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - 'clients/**'
+      - 'app/**'
+      - 'routes/**'
+      - 'database/**'
+      - 'docs/openapi.yaml'
+      - 'resources/js/lang/**'
+      - 'e2e/site.mjs'
+      - '.github/workflows/apps.yml'
+      - '.github/actions/**'
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  LARAVEL_BYPASS_ENV_CHECK: 1
+  MAESTRO_CLI_NO_ANALYTICS: 1
+
+# Mac computers are rare and slow to get, so a run on one is not cut off by the next push.
+jobs:
+  code:
+    name: Code, pages, and the real backend
+    concurrency: { group: 'apps-code-${{ github.ref }}', cancel-in-progress: true }
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/flutter
+      - run: sh clients/tool/check.sh code live
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages-that-differ
+          path: clients/mobile/test/failures
+          retention-days: 5
+          if-no-files-found: ignore
+
+  android:
+    name: Android APK and AAB
+    concurrency: { group: 'apps-android-${{ github.ref }}', cancel-in-progress: true }
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/flutter
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('clients/pubspec.lock', 'clients/**/*.gradle.kts', 'clients/**/gradle-wrapper.properties') }}
+          restore-keys: gradle-
+      # The key of the owner is used on main only. Without it this is a test app with a name of its own.
+      - name: Key of the owner
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+        working-directory: clients/mobile/android
+        run: |
+          [ -n "$KEYSTORE" ] || { echo 'No key in the secrets: a test app is built.'; exit 0; }
+          printf '%s' "$KEYSTORE" | base64 -d > owner.jks
+          printf '%s\nstoreFile=owner.jks\n' "$PROPERTIES" > key.properties
+      - run: |
+          flutter build apk --release --target-platform android-arm,android-arm64 -P sitelog.small=true
+          flutter build appbundle --release
+        working-directory: clients/mobile
+      - name: What is in it
+        working-directory: clients/mobile/build/app/outputs
+        run: |
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          ls -l flutter-apk/app-release.apk bundle/release/app-release.aab
+          sha256sum flutter-apk/app-release.apk bundle/release/app-release.aab
+          "$aapt2" dump badging flutter-apk/app-release.apk | grep -E "^package|dkVersion:|^uses-permission|^application-label:|^native-code"
+          python3 "$GITHUB_WORKSPACE/clients/tool/pages16.py" bundle/release/app-release.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: |
+            clients/mobile/build/app/outputs/flutter-apk/app-release.apk
+            clients/mobile/build/app/outputs/bundle/release/app-release.aab
+          retention-days: 14
+
+  release:
+    name: Draft on a test Hub, and the download
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Only needed once that repository is private: a token that may read it.
+      TOKEN: ${{ secrets.GECKOX_READ_TOKEN || github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: site-log
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ariflinkon/GeckoX-Business-Hub
+          ref: main
+          token: ${{ env.TOKEN }}
+          persist-credentials: false
+          path: hub
+      - uses: ./site-log/.github/actions/setup
+        with:
+          node: 'false'
+          folder: site-log
+      - uses: actions/download-artifact@v4
+        with:
+          name: android
+          path: app
+      - run: |
+          composer install --no-interaction --prefer-dist --no-progress --quiet
+          cp .env.example .env && php artisan key:generate
+          cp ../site-log/clients/tool/ReleaseTest.php tests/Feature/
+          APK=$(find "$GITHUB_WORKSPACE/app" -name '*.apk') php vendor/bin/phpunit --no-progress tests/Feature/ReleaseTest.php
+        working-directory: hub
+
+  emulator:
+    name: Android emulator
+    concurrency: { group: 'apps-emulator-${{ github.ref }}', cancel-in-progress: true }
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/flutter
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('clients/pubspec.lock', 'clients/**/*.gradle.kts', 'clients/**/gradle-wrapper.properties') }}
+          restore-keys: gradle-
+      - run: flutter build apk --release --target-platform android-x64 -P sitelog.local=true --dart-define SITELOG_URL=http://10.0.2.2:8323/sitelog
+        working-directory: clients/mobile
+      - uses: ./.github/actions/maestro
+      - name: Backend
+        run: |
+          # The app and the backend call each other by the address that the emulator has for this computer.
+          sudo ip address add 10.0.2.2/32 dev lo
+          node clients/tool/backend.mjs 8323 10.0.2.2 > /tmp/backend.log 2>&1 &
+          for _ in $(seq 60); do curl -sf http://10.0.2.2:8323/sitelog/up && break; sleep 1; done
+          sudo chmod 666 /dev/kvm
+      - run: sh clients/e2e/android.sh
+      - name: Pictures, small, in the log
+        if: always()
+        run: sh clients/tool/pictures.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-android
+          path: |
+            storage/app-shots
+            /tmp/backend.log
+            /tmp/logcat.txt
+            /tmp/emulator.log
+          retention-days: 5
+
+  ios:
+    name: iPhone build (${{ matrix.mac }})
+    # GitHub is often short of one kind of Mac, so both are asked.
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15, macos-15-intel]
+    concurrency: { group: 'apps-ios-${{ matrix.mac }}-${{ github.ref }}', cancel-in-progress: false }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 60
+    env:
+      # The packages need the iOS 26 SDK. It is on these Macs, but is not their first choice.
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/flutter
+      - run: BYPASS_PERMISSION_LOCATION_ALWAYS=1 flutter build ios --release --no-codesign
+        working-directory: clients/mobile
+
+  simulator:
+    name: iPhone simulator (${{ matrix.mac }})
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15, macos-15-intel]
+    concurrency: { group: 'apps-simulator-${{ matrix.mac }}-${{ github.ref }}', cancel-in-progress: false }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/flutter
+      - uses: ./.github/actions/maestro
+      - run: flutter build ios --simulator --debug --dart-define SITELOG_URL=http://127.0.0.1:8323/sitelog
+        working-directory: clients/mobile
+      # iOS 18 asks less of these small computers than iOS 26. The log collector is the busiest program of a new simulator.
+      - name: Start the phone
+        run: |
+          phone=$(xcrun simctl list devices available -j | jq -r '.devices | ([to_entries[] | select(.key | contains("iOS-18")) | .value[]] + [.[][]]) | [.[] | select(.name | startswith("iPhone"))][0].udid')
+          echo "PHONE=$phone" >> "$GITHUB_ENV"
+          sudo launchctl unload -w /System/Library/LaunchDaemons/com.apple.diagnosticd.plist || true
+          xcrun simctl boot "$phone"
+          xcrun simctl bootstatus "$phone" -b | tail -3
+          xcrun simctl spawn "$phone" killall diagnosticd || true
+      - name: Simulator
+        run: |
+          node clients/tool/backend.mjs 8323 > /tmp/backend.log 2>&1 &
+          for _ in $(seq 60); do curl -sf http://127.0.0.1:8323/sitelog/up && break; sleep 1; done
+          xcrun simctl install "$PHONE" clients/mobile/build/ios/iphonesimulator/Runner.app
+          # Until the computer is calm, pages take longer than Safari waits.
+          for _ in $(seq 40); do
+              [ "$(sysctl -n vm.loadavg | awk '{print int($2)}')" -lt 6 ] && break
+              sleep 10
+          done
+          uptime
+          ps -Aro %cpu,comm 2>/dev/null | head -8
+          curl -s -o /dev/null -w 'a page: %{http_code} in %{time_total} s\n' http://127.0.0.1:8323/sitelog/privacy
+          WAIT=4 sh clients/e2e/run.sh 8323 net.geckox.sitelog || { tail -40 /tmp/backend.log; uptime; exit 1; }
+      - name: Pictures, small, in the log
+        if: always()
+        run: sh clients/tool/pictures.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-ios-${{ matrix.mac }}
+          path: |
+            storage/app-shots
+            /tmp/backend.log
+          retention-days: 5

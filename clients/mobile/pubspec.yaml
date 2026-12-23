@@ -1,0 +1,44 @@
+name: sitelog
+description: GeckoX Site Log for Android and iPhone.
+publish_to: none
+version: 1.0.0+1
+resolution: workspace
+
+environment:
+    sdk: ^3.14.0
+    flutter: ^3.50.0
+
+dependencies:
+    clock: ^1.1.2
+    connectivity_plus: ^7.3.2
+    file_selector: ^1.1.0
+    flutter:
+        sdk: flutter
+    flutter_secure_storage: ^11.2.0
+    flutter_web_auth_2: ^6.1.0
+    geolocator: ^14.0.0
+    http: ^1.7.0
+    image: ^4.13.0
+    image_picker: ^1.2.4
+    just_audio: ^0.10.6
+    material_ui: ^1.1.0
+    path: ^1.9.0
+    path_provider: ^2.1.7
+    pdfrx: ^3.8.2
+    record: ^7.2.0
+    share_plus: ^13.3.1
+    sitelog_core:
+        path: ../core
+    sitelog_device:
+        path: ../device
+    url_launcher: ^6.3.3
+    workmanager: ^0.10.10
+
+dev_dependencies:
+    flutter_lints: ^6.0.0
+    flutter_test:
+        sdk: flutter
+
+flutter:
+    uses-material-design: true
+    assets: [assets/icon.png]

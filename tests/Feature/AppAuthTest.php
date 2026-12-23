@@ -154,6 +154,25 @@ it('gives new tokens on every refresh and closes the session when an old one com
     $phone->post('/auth/refresh', ['refresh_token' => $second['refresh_token']])->assertUnauthorized();
 });
 
+it('gives the answer of a refresh again when a weak network lost it, and only then', function (): void {
+    $phone = new PhoneApp;
+    $first = $phone->post('/auth/token', $phone->exchange($phone->code($this->owner)))->json('data');
+    $try = ['refresh_token' => $first['refresh_token'], 'attempt' => 'attempt-attempt-1'];
+    $lost = $phone->post('/auth/refresh', $try)->assertOk()->json('data');
+    $second = $phone->post('/auth/refresh', $try)->assertOk()->json('data');
+    // What was in the lost answer opens nothing.
+    withToken($lost['access_token'], 'GET', '/me')->assertUnauthorized();
+    withToken($second['access_token'], 'GET', '/me')->assertOk();
+    // The next refresh proves that the second answer arrived. From then on the first token is a copy.
+    $third = $phone->post('/auth/refresh', ['refresh_token' => $second['refresh_token'], 'attempt' => 'attempt-attempt-2'])->assertOk()->json('data');
+    $phone->post('/auth/refresh', $try)->assertUnauthorized()->assertJsonPath('error.code', 'TOKEN_REUSED');
+    withToken($third['access_token'], 'GET', '/me')->assertUnauthorized()->assertJsonPath('error.code', 'SESSION_ENDED');
+
+    $first = $phone->post('/auth/token', $phone->exchange($phone->code($this->owner)))->json('data');
+    $phone->post('/auth/refresh', ['attempt' => 'attempt-attempt-3', 'refresh_token' => $first['refresh_token']])->assertOk();
+    $phone->post('/auth/refresh', ['attempt' => 'attempt-attempt-4', 'refresh_token' => $first['refresh_token']])->assertUnauthorized()->assertJsonPath('error.code', 'TOKEN_REUSED');
+});
+
 it('passes on what the License Panel says about devices', function (int $status, array $error, string $code): void {
     $this->panel = fn () => Http::response(['ok' => false, 'error' => $error], $status);
     $phone = new PhoneApp('windows');
@@ -211,4 +230,18 @@ it('tells an app about a newer version', function (): void {
         $this->getJson("/api/v1/app/release?platform=android&build=$build")->assertOk()->assertJsonPath('data.update', $update)->assertJsonPath('data.newest.notes_en', 'New');
     }
     $this->getJson('/api/v1/app/release?platform=ios&build=1')->assertJsonPath('data.newest', null)->assertJsonPath('data.update', 'none');
+});
+
+it('takes a new person who came from an app through the first questions and back to the app', function (): void {
+    $trial = licence(['trial' => true]);
+    $user = User::factory()->create(['access' => $trial]);
+    $app = '/app/authorize?'.http_build_query((new PhoneApp)->request());
+    $this->actingAs($user)->get($app)->assertRedirect('/start');
+    $this->get('/start')->assertRedirect('https://geckox.test/tools/geckox-sitelog/start');
+    $about = ['id' => $user->geckox_id, 'name' => $user->name, 'email' => $user->email, 'phone' => null, 'email_verified' => true, 'admin' => false, 'locale' => 'bn'];
+    fromSite('site/setup/save', ['user' => $about, 'access' => $trial, 'locale' => 'bn', 'answers' => ['company' => 'নির্মাণ', 'project' => 'গুলশান টাওয়ার', 'report_language' => 'bn']])->assertOk();
+    $back = $this->get("/login?as={$user->geckox_id}")->headers->get('Location');
+    parse_str((string) parse_url($back, PHP_URL_QUERY), $query);
+    expect(parse_url($back, PHP_URL_PATH))->toEndWith('/app/authorize')->and($query['client_id'])->toBe('net.geckox.sitelog');
+    $this->get($app)->assertOk()->assertInertia(fn ($page) => $page->component('authorize', false)->has('companies', 1));
 });

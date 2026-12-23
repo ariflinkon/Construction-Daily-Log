@@ -9,7 +9,7 @@ Admin → Site Log at geckox.net shows customers, AI cost, failures, waiting wor
 | Command | What it does |
 |---|---|
 | `php artisan sitelog:status` | One look: cron, waiting and failed jobs, stuck logs, AI state and cost today, storage, last contact with geckox.net, newest backup, empty settings |
-| `php artisan sitelog:smoke` | Checks every part a customer needs and makes one backup. `--live` also asks the AI one small paid question |
+| `php artisan sitelog:smoke` | Checks every part a customer needs and makes one backup. `--live` also asks the AI two small paid questions, one with a sound file of the phone apps |
 | `sh deploy/check.sh` | Looks at the live addresses from outside. Changes nothing |
 
 Use `/opt/alt/php84/usr/bin/php` for `php` over SSH.

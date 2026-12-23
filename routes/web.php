@@ -40,6 +40,8 @@ Route::middleware('throttle:public')->group(function (): void {
     Route::get('s/{token}', [PublicController::class, 'share'])->where('token', '[A-Za-z0-9]{1,64}')->name('share');
     Route::get('s/{token}/report.pdf', [PublicController::class, 'shareFile'])->where('token', '[A-Za-z0-9]{1,64}')->name('share.file');
     Route::post('s/{token}/acknowledge', [PublicController::class, 'acknowledge'])->where('token', '[A-Za-z0-9]{1,64}')->middleware('throttle:receipt')->name('share.acknowledge');
+    Route::get('privacy', [PublicController::class, 'privacy'])->name('privacy');
+    Route::get('delete-account', [PublicController::class, 'deleteAccount'])->name('delete-account');
     Route::get('verify/{hash}', [PublicController::class, 'verify'])->where('hash', '[A-Za-z0-9_-]{1,64}')->name('verify');
 });
 

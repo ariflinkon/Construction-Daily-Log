@@ -1,0 +1,13 @@
+# Leaves nothing on the phone. Then somebody whose plan has no place left for a phone hears why.
+appId: ${APP_ID}
+---
+- launchApp
+- tapOn: 'All menus.*'
+- scrollUntilVisible: { element: 'Settings', centerElement: true, timeout: 40000, speed: 25 }
+- tapOn: 'Settings'
+- scrollUntilVisible: { element: 'Sign out', centerElement: true, timeout: 40000, speed: 25 }
+- tapOn: 'Sign out'
+- extendedWaitUntil: { visible: "Sign out\\?", timeout: 10000 }
+- tapOn: { text: 'Sign out', below: "Sign out\\?" }
+- extendedWaitUntil: { visible: 'Sign in', timeout: 30000 }
+- takeScreenshot: 15-signed-out

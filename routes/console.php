@@ -34,6 +34,7 @@ Schedule::call(function (Cleaning $cleaning, Uploads $uploads, Exports $exports,
     $exports->prune();
     $removal->audio();
     $removal->companies();
+    $removal->accounts();
     $cleaning->run();
 })->name('clean')->timezone($dhaka)->dailyAt('03:10');
 Schedule::call(function (Overview $overview, Alarm $alarm): void {

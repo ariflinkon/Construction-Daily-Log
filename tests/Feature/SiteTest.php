@@ -97,7 +97,8 @@ it('signs in again when geckox.net names somebody else', function (): void {
 it('believes a signed push and nothing else', function (): void {
     $owner = owner();
     $good = ['user' => $owner->geckox_id];
-    foreach ([['secret' => 'other'], ['direction' => 'tool-to-site'], ['time' => (string) (time() - 61)], ['time' => (string) (time() + 61)], ['signed_body' => '{"user":1}'], ['signature' => ''], ['time' => 'x']] as $change) {
+    // A minute is allowed. The time ahead comes nearer while the test runs, so it needs a few seconds more.
+    foreach ([['secret' => 'other'], ['direction' => 'tool-to-site'], ['time' => (string) (time() - 61)], ['time' => (string) (time() + 65)], ['signed_body' => '{"user":1}'], ['signature' => ''], ['time' => 'x']] as $change) {
         fromSite('site/access-changed', $good, $change)->assertUnauthorized();
     }
     expect($owner->fresh()->access_checked_at)->not->toBeNull();

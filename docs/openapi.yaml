@@ -109,7 +109,16 @@ paths:
                                         type: object,
                                         additionalProperties: false,
                                         required: [refresh_token],
-                                        properties: { refresh_token: { type: string, maxLength: 100 } },
+                                        properties:
+                                            {
+                                                refresh_token: { type: string, maxLength: 100 },
+                                                attempt:
+                                                    {
+                                                        type: string,
+                                                        pattern: '^[\w-]{16,64}$',
+                                                        description: 'Random. The same again when the answer was lost, so the used token is not taken for a copied one.',
+                                                    },
+                                            },
                                     },
                             },
                     }
@@ -141,6 +150,7 @@ paths:
                     description: The file. Range requests work.
                     content:
                         audio/mpeg: { schema: { type: string, format: binary } }
+                        audio/aac: { schema: { type: string, format: binary } }
                         image/jpeg: { schema: { type: string, format: binary } }
                         application/pdf: { schema: { type: string, format: binary } }
                         application/zip: { schema: { type: string, format: binary } }
@@ -148,6 +158,7 @@ paths:
                     description: A part of the file, when the request has a Range header.
                     content:
                         audio/mpeg: { schema: { type: string, format: binary } }
+                        audio/aac: { schema: { type: string, format: binary } }
                         image/jpeg: { schema: { type: string, format: binary } }
                         application/pdf: { schema: { type: string, format: binary } }
                         application/zip: { schema: { type: string, format: binary } }
@@ -197,7 +208,43 @@ paths:
                                     locale: { type: string, enum: [bn, en] },
                                     digits: { type: string, enum: [bn, en] },
                                     ai_consent: { type: boolean },
+                                    ai_consent_free:
+                                        {
+                                            type: boolean,
+                                            description: 'Which text the person agreed to: the one for the free service (ai_free) or the usual one. An app that sends the permission later says it. Without it, the service in use now.',
+                                        },
                                 }
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/User' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+    /me/deletion:
+        post:
+            operationId: requestAccountDeletion
+            summary: Delete the account after 30 days, with the company when it belongs to this person.
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                additionalProperties: false
+                                required: [ok, data, request_id]
+                                properties:
+                                    { ok: { const: true }, data: { $ref: '#/components/schemas/User' }, request_id: { type: string } }
+                default: { $ref: '#/components/responses/Error' }
+        delete:
+            operationId: cancelAccountDeletion
+            summary: Keep the account, and the company.
             responses:
                 '200':
                     description: OK
@@ -995,6 +1042,12 @@ paths:
                             additionalProperties: false
                             required: [project_id, date]
                             properties:
+                                id:
+                                    {
+                                        type: string,
+                                        format: uuid,
+                                        description: 'UUIDv7. An app that made this without a network names it itself.',
+                                    }
                                 project_id: { type: string, format: uuid }
                                 date: { type: string, format: date }
                                 shift: { type: string, enum: [full_day, day, night] }
@@ -1300,6 +1353,12 @@ paths:
                             additionalProperties: false
                             required: [section, data]
                             properties:
+                                id:
+                                    {
+                                        type: string,
+                                        format: uuid,
+                                        description: 'UUIDv7. An app that made this without a network names it itself.',
+                                    }
                                 section:
                                     { type: string, enum: [work_done, manpower, equipment, materials, issues, safety, visitors, next_day] }
                                 data: { type: object }
@@ -1606,11 +1665,22 @@ paths:
                 - { name: voice, in: path, required: true, schema: { type: string } }
             responses:
                 '200':
-                    { description: The file. Range requests work., content: { audio/mpeg: { schema: { type: string, format: binary } } } }
+                    {
+                        description: The file. Range requests work.,
+                        content:
+                            {
+                                audio/mpeg: { schema: { type: string, format: binary } },
+                                audio/aac: { schema: { type: string, format: binary } },
+                            },
+                    }
                 '206':
                     {
                         description: 'A part of the file, when the request has a Range header.',
-                        content: { audio/mpeg: { schema: { type: string, format: binary } } },
+                        content:
+                            {
+                                audio/mpeg: { schema: { type: string, format: binary } },
+                                audio/aac: { schema: { type: string, format: binary } },
+                            },
                     }
                 default: { $ref: '#/components/responses/Error' }
     /voice-notes/{voice}/link:
@@ -3492,7 +3562,8 @@ components:
             {
                 type: object,
                 additionalProperties: false,
-                required: [name, label, many, note, area, plan, scope, fields, lines, files, pdf, signature, date, due, statuses],
+                required:
+                    [name, label, many, note, area, plan, scope, see, write, fields, lines, files, pdf, signature, date, due, statuses],
                 properties:
                     {
                         name: { type: string },
@@ -3502,6 +3573,8 @@ components:
                         area: { type: string },
                         plan: { type: string, enum: [starter, pro, business] },
                         scope: { type: string, enum: [project, company, either] },
+                        see: { type: boolean, description: This person may open the list. The package is in access.parts. },
+                        write: { type: boolean, description: This person may add one. },
                         fields: { type: array, items: { $ref: '#/components/schemas/KindField' } },
                         lines:
                             {
@@ -4151,7 +4224,7 @@ components:
         User:
             type: object
             additionalProperties: false
-            required: [id, name, email, locale, digits, ai_consent]
+            required: [id, name, email, locale, digits, ai_consent, delete_requested_at]
             properties:
                 id: { type: string, format: uuid }
                 name: { type: string }
@@ -4159,6 +4232,7 @@ components:
                 locale: { type: string, enum: [bn, en] }
                 digits: { type: string, enum: [bn, en] }
                 ai_consent: { type: boolean }
+                delete_requested_at: { description: The account is deleted 30 days after this., type: [string, 'null'], format: date-time }
         Role: { type: string, enum: [owner, manager, engineer, viewer, accountant, storekeeper] }
         Usage:
             type: object

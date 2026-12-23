@@ -123,9 +123,10 @@ final class Kinds
         return (string) __("records.kinds.$kind");
     }
 
-    public static function label(string $kind, string $field): string
+    /** A name of its own belongs to the paper. Its lines have it only for what the paper itself does not have. */
+    public static function label(string $kind, string $field, bool $line = false): string
     {
-        $own = __("records.own.$kind.$field");
+        $own = __($line && isset(self::get($kind)['fields'][$field]) ? "records.fields.$field" : "records.own.$kind.$field");
 
         return (string) ($own === "records.own.$kind.$field" ? __("records.fields.$field") : $own);
     }
@@ -154,12 +155,12 @@ final class Kinds
     public static function describe(string $kind): array
     {
         $it = self::get($kind);
-        $fields = fn (array $list): array => array_values(array_map(fn (Field $field): array => $field->describe($kind), $list));
+        $fields = fn (array $list, bool $line = false): array => array_values(array_map(fn (Field $field): array => $field->describe($kind, $line), $list));
 
         return [
             'name' => $kind, 'label' => self::name($kind), 'many' => (string) __("records.many.$kind"), 'note' => ($note = __("records.notes.$kind")) === "records.notes.$kind" ? null : $note,
             'area' => $it['area'], 'plan' => $it['plan'], 'scope' => $it['scope'], 'fields' => $fields($it['fields']),
-            'lines' => array_map(fn (string $part): array => ['name' => $part, 'label' => (string) __("records.parts.$kind.$part"), 'fields' => $fields($it['lines'][$part])], array_keys($it['lines'])),
+            'lines' => array_map(fn (string $part): array => ['name' => $part, 'label' => (string) __("records.parts.$kind.$part"), 'fields' => $fields($it['lines'][$part], true)], array_keys($it['lines'])),
             'files' => $it['files'], 'pdf' => $it['pdf'] !== null, 'signature' => $it['signature'], 'date' => isset($it['fields'][$it['date']]) ? $it['date'] : null, 'due' => $it['due'],
             'statuses' => array_map(fn (string $status): array => ['value' => $status, 'label' => self::status($status)], self::statuses($kind)),
         ];

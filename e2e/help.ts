@@ -41,6 +41,15 @@ export const shot = (page: Page, name: string) =>
 
 /** Serious accessibility faults, colour contrast included. */
 export async function accessible(page: Page) {
+    // A button that has just come back to life still fades in, and WebKit was once measured half way. Colours count when they stand still.
+    await page.evaluate(() =>
+        Promise.allSettled(
+            document
+                .getAnimations()
+                .filter((one) => one.effect?.getComputedTiming().endTime !== Infinity)
+                .map((one) => one.finished),
+        ),
+    );
     // Run as our own script would be: the page's policy stays on.
     await page.evaluate(axe.source);
     const faults = await page.evaluate(async () => {

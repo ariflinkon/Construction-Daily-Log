@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Modules\Companies\Team;
 use App\Modules\Devices\AppSessions;
+use App\Modules\Site\Entitlements;
 use App\Modules\Site\MainSite;
 use App\Support\ApiException;
 use Illuminate\Http\RedirectResponse;
@@ -46,10 +47,17 @@ class StartController extends Controller
     }
 
     /** An app opened this page in the system browser. The person chooses the company and agrees. */
-    public function authorizeApp(Request $request): Response
+    public function authorizeApp(Request $request, Entitlements $entitlements): HttpResponse|Response
     {
         $this->appRequest($request);
         $companies = $request->user()->companies()->get();
+        if ($companies->isEmpty()) {
+            $entitlements->refresh($request->user());
+            if ($request->user()->access !== null) {
+                // The first questions, and then back here.
+                return redirect()->guest(route('start'));
+            }
+        }
 
         return Inertia::render('authorize', [
             'desktop' => $request->query('client_id') === 'net.geckox.sitelog.desktop', 'companies' => $companies->map(fn ($company): array => ['id' => $company->id, 'name' => $company->name])->all(), 'current' => $request->user()->current_company_id ?? $companies->first()?->id,

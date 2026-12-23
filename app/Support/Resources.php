@@ -41,7 +41,7 @@ final class Resources
     /** @return array<string, mixed> */
     public static function user(User $user): array
     {
-        return ['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'locale' => $user->locale, 'digits' => $user->digits, 'ai_consent' => app(Allowance::class)->agreed($user)];
+        return ['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'locale' => $user->locale, 'digits' => $user->digits, 'ai_consent' => app(Allowance::class)->agreed($user), 'delete_requested_at' => self::time($user->delete_requested_at)];
     }
 
     /** @return array<string, mixed> */

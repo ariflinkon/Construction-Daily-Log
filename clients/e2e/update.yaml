@@ -1,0 +1,7 @@
+# This version is too old now.
+appId: ${APP_ID}
+---
+- launchApp
+- extendedWaitUntil: { visible: '.*Please update the app.*', timeout: 60000 }
+- assertNotVisible: "Make today's log"
+- takeScreenshot: 14-update

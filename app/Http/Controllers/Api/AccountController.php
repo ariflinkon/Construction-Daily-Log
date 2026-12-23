@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Notification;
 use App\Modules\Ai\Allowance;
 use App\Modules\Billing\Quota;
+use App\Modules\Companies\Removal;
 use App\Modules\Companies\Tenant;
 use App\Modules\System\AuditLogger;
 use App\Support\Api;
@@ -33,15 +34,29 @@ class AccountController extends Controller
 
     public function update(Request $request, AuditLogger $audit, Allowance $allowance): JsonResponse
     {
-        $data = $request->validate(['locale' => 'in:bn,en', 'digits' => 'in:bn,en', 'ai_consent' => 'boolean']);
+        $data = $request->validate(['locale' => 'in:bn,en', 'digits' => 'in:bn,en', 'ai_consent' => 'boolean', 'ai_consent_free' => 'boolean']);
         if (isset($data['ai_consent'])) {
-            $now = $allowance->consent();
-            // Permission is given for the service in use, and taken back for all of them.
+            // Permission is given for the service the person read about, and taken back for all of them. A phone may send it days later.
+            $now = $allowance->consent($data['ai_consent_free'] ?? null);
             $data += $data['ai_consent'] ? [$now => $request->user()->$now ?? now()] : ['ai_consent_at' => null, 'ai_consent_free_at' => null];
             $audit->record('ai.consent', ['given' => $data['ai_consent'], 'free' => $now === 'ai_consent_free_at']);
-            unset($data['ai_consent']);
         }
+        unset($data['ai_consent'], $data['ai_consent_free']);
         $request->user()->update($data);
+
+        return Api::ok(Resources::user($request->user()));
+    }
+
+    public function requestDeletion(Request $request, Removal $removal): JsonResponse
+    {
+        $removal->request($request->user(), true);
+
+        return Api::ok(Resources::user($request->user()));
+    }
+
+    public function cancelDeletion(Request $request, Removal $removal): JsonResponse
+    {
+        $removal->request($request->user(), false);
 
         return Api::ok(Resources::user($request->user()));
     }

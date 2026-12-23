@@ -19,8 +19,14 @@ Optional: a Soniox key (`SONIOX_API_KEY`) as a second speech provider, with its 
 
 ## For the phone apps (phase 2)
 
-- Android upload keystore and its passwords, as repository secrets. Google Play developer account ($25 once).
-- Apple Developer account ($99 a year).
+`docs/STORES.md` says how, step by step.
+
+| # | What | Cost | Where it goes |
+|---|---|---|---|
+| 1 | Google Play developer account | 25 USD once | Your own |
+| 2 | Android upload key, made on your computer | none | GitHub secrets `ANDROID_KEYSTORE`, `ANDROID_KEY_PROPERTIES` |
+| 3 | A test account with a package, for the reviewers of the stores | none | Play Console → App access |
+| 4 | Apple Developer account, only for iPhone | 99 USD a year | Your own |
 
 ## For the desktop software (phase 3)
 

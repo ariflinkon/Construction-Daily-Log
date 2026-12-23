@@ -1,0 +1,43 @@
+# Somebody who never used Site Log: signs in through the browser, names the company there, and comes back into the app.
+appId: ${APP_ID}
+---
+- launchApp:
+      clearState: true
+      clearKeychain: true
+      permissions: { all: unset }
+- extendedWaitUntil: { visible: 'English', timeout: 60000 }
+- tapOn: 'English'
+- tapOn: 'Sign in'
+# The iPhone asks whether the app may open the page.
+- runFlow:
+      when: { platform: iOS }
+      commands:
+          - extendedWaitUntil: { visible: 'Continue', timeout: 20000 }
+          - tapOn: 'Continue'
+- extendedWaitUntil: { visible: 'কোম্পানির নাম.*', timeout: 60000 }
+- takeScreenshot: 1-start
+- tapOn: { below: 'কোম্পানির নাম.*', index: 0 }
+- inputText: 'Nirman Traders'
+# Only Android has a key that puts the keyboard away. On the iPhone the return key sends the form.
+- runFlow:
+      when: { platform: Android }
+      commands: [hideKeyboard]
+- tapOn: { below: 'Name of your first project.*', index: 0 }
+- inputText: 'Green House Building'
+- runFlow:
+      when: { platform: iOS }
+      commands:
+          - pressKey: Enter
+- runFlow:
+      when: { platform: Android }
+      commands:
+          - hideKeyboard
+          - scrollUntilVisible: { element: 'সেভ করে শুরু করুন', centerElement: true, timeout: 40000, speed: 25 }
+          - tapOn: { text: 'সেভ করে শুরু করুন', index: 0 }
+- extendedWaitUntil: { visible: 'Yes, sign in', timeout: 30000 }
+- takeScreenshot: 2-allow
+- tapOn: 'Yes, sign in'
+- extendedWaitUntil: { visible: "Make today's log", timeout: 60000 }
+- scrollUntilVisible: { element: 'Green House Building.*', timeout: 30000 }
+- scrollUntilVisible: { element: "Make today's log", direction: UP, timeout: 40000 }
+- takeScreenshot: 3-today

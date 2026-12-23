@@ -7,6 +7,7 @@ use App\Models\AppDevice;
 use App\Models\Company;
 use App\Models\Invitation;
 use App\Modules\Companies\Companies;
+use App\Modules\Companies\Removal;
 use App\Modules\Companies\Team;
 use App\Modules\Companies\Tenant;
 use App\Modules\Devices\AppSessions;
@@ -129,9 +130,11 @@ class CompanyController extends Controller
         return $this->show();
     }
 
-    public function cancelDeletion(): JsonResponse
+    public function cancelDeletion(Request $request, Removal $removal): JsonResponse
     {
         $this->companies->requestDeletion(false);
+        // An account that is to be deleted would take the company with it.
+        $removal->request($request->user(), false);
 
         return $this->show();
     }

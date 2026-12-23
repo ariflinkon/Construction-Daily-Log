@@ -105,7 +105,7 @@ final class RecordPdf
             }
             $tables[] = [
                 'title' => (string) __("records.parts.{$record->kind}.$part"),
-                'columns' => [['key' => '#', 'label' => __('records.pdf.no'), 'type' => 'text'], ...array_values(array_map(fn (Field $field): array => ['key' => $field->name, 'label' => Kinds::label($record->kind, $field->name), 'type' => in_array($field->type, ['ref', 'refs', 'person', 'project', 'unit', 'pick', 'date'], true) ? 'text' : $field->type], $shown))],
+                'columns' => [['key' => '#', 'label' => __('records.pdf.no'), 'type' => 'text'], ...array_values(array_map(fn (Field $field): array => ['key' => $field->name, 'label' => Kinds::label($record->kind, $field->name, true), 'type' => in_array($field->type, ['ref', 'refs', 'person', 'project', 'unit', 'pick', 'date'], true) ? 'text' : $field->type], $shown))],
                 'rows' => $rows->values()->map(fn (RecordLine $line, int $n): array => ['#' => $n + 1] + array_map(fn (Field $field): mixed => in_array($field->type, ['ref', 'refs', 'person', 'project', 'unit', 'pick', 'date'], true) ? $say($field, $line->data[$field->name] ?? null) : $line->data[$field->name] ?? null, $shown))->all(),
             ];
         }

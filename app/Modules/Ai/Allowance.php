@@ -60,9 +60,9 @@ final class Allowance
         return $this->engine->free();
     }
 
-    /** The column that holds the permission which counts now. */
-    public function consent(): string
+    /** The column that holds the permission for the free or the paid service. Without saying which: for the one in use. */
+    public function consent(?bool $free = null): string
     {
-        return $this->engine->free() ? 'ai_consent_free_at' : 'ai_consent_at';
+        return $free ?? $this->engine->free() ? 'ai_consent_free_at' : 'ai_consent_at';
     }
 }

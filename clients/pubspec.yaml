@@ -1,0 +1,8 @@
+name: sitelog_clients
+publish_to: none
+environment:
+    sdk: ^3.14.0
+workspace:
+    - core
+    - device
+    - mobile

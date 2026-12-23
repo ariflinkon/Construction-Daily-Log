@@ -20,4 +20,5 @@ Read `docs/BUILD_STATE.md` first, then `docs/DECISIONS.md`. The full rules are i
 
 - `php artisan test`, `npm test`, `sh tools/verify.sh [part…]`; Playwright with `--trace off`
 - `SITELOG_FAKE_AI=true` works without a provider (never in production)
+- Phone apps in `clients/` (Flutter 3.50.4): `sh clients/tool/check.sh [code] [live]`; after a change of the API or texts `cd clients/core && dart run tool/generate.dart`
 - `php tools/cost.php` for the unit costs

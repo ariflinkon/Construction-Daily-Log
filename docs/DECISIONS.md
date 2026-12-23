@@ -49,6 +49,30 @@ All made on 22 December 2026 while building phase 1, by the builder unless it sa
 - mPDF draws ya-phala wrong in some words, so an invisible joiner is added. Pictures of 60 conjuncts and 30 sentences are compared with Chrome in every test run.
 - App calls are signed: `GXSL-APP-V1`, path, time, one-time number and body hash, with an ES256 key of the device.
 
+## Phone apps
+
+- Flutter 3.50.4. `clients/core` has no screen in it and serves the desktop software too. `clients/device` is a small plugin of our own for the key in the secure chip, sound and photos, because the ready ones did not give a plain ES256 key or AAC pieces.
+- API client and texts are generated from `docs/openapi.yaml` and the language files. A test fails when they no longer fit.
+- Sound is AAC with ADTS headers, 16 kHz mono, about 32 kbit/s, cut every 5 minutes between two frames. Google documents AAC, so FLAC was not needed. `sitelog:smoke --live` asks with a real file once there is a key.
+- The phone gives each thing its id, so sending twice makes nothing double. When two people changed the same log, both versions stay and the person chooses.
+- Below the smallest supported version the app starts nothing new but still sends what waits.
+- Without the owner's key a build has its own id and the name "Site Log TEST". A key is never made on GitHub.
+- Deleting an account waits 30 days and takes the owner's company with it. The account at geckox.net itself is removed by support, who gets a mail.
+- Managing the team stays on the web. The app neither shows it nor links to it, because the plans are beside it.
+- The app is tested on an emulator with Maestro, which taps like a person, against the real backend with the pretend AI.
+- The fonts Outfit, Noto Sans Bengali and Anek Bangla are under the SIL Open Font License.
+- **The app follows `access.ai`.** `full`: record, photos, note. `text`: no recording, the note comes first and can become a draft. `none`: no AI wording, logs are typed and the note is the summary. The app sends with the permission which text the person read (`ai_consent_free`), because a phone may send it days later, when the service has changed.
+- **Sizes to touch** are 48 × 48, except the days of the calendar: seven columns on a 360 wide phone leave 44.
+
+- **The apps have the works pages too** (owner, 23 December 2026): all 63 kinds of records, the reports, attendance, schedule, drawings with pins, marks on photos, timeline, calculator and BOQ import. Forms, lists and reports are drawn from what the server says about them, so a new kind needs no new app.
+- **The menu is in front** (owner, the same day): five places at the bottom (Today, three that this person may use most, All menus) and all subjects as tiles on the first page. Same names and order as on the web.
+- What the package does not have is shown closed, without a price or a link. Team, rates, report design and devices are changed on the website, because the plans are beside them; the app says so in one sentence.
+- A new entry can be written without a network and is sent once. Changes of an old entry, approvals and reports need the network; what was seen before can still be read, with its time.
+- The place of the phone is taken only when somebody presses a button for it, after a sentence that says why, and everything works without it. The service for the background that the library brings is taken out.
+- Marks on photos are drawn on the phone and packed as JPEG with the Dart package `image`. `geolocator` gives the place and `file_selector` the files of the system.
+- The sum of a line is no longer called by the name of the sum of the paper: a line of a running bill said "Net payable" on screen and on the PDF.
+- The test that keeps prices out of the app now looks for a written price (৳ and a number, BDT, words for buying). The amounts of the company itself are shown with ৳.
+
 ## Hosting
 
 - Hostinger refuses shell commands and has no worker, so everything runs in the scheduler's process, jobs last 40 seconds at most, and queue, cache and sessions are in the database.

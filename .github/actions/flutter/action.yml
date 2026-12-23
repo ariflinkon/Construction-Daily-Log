@@ -1,0 +1,18 @@
+name: Flutter
+description: The one version of Flutter that the apps are made with, and their packages
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v4
+      with:
+        path: |
+          ~/flutter
+          ~/.pub-cache
+        key: flutter-3.50.4-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('clients/pubspec.lock') }}
+    - shell: bash
+      run: |
+        [ -x ~/flutter/bin/flutter ] || git clone -q --depth 1 -b 3.50.4 https://github.com/flutter/flutter.git ~/flutter
+        echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+        ~/flutter/bin/flutter config --no-analytics >/dev/null
+        cd clients && ~/flutter/bin/flutter pub get --enforce-lockfile
