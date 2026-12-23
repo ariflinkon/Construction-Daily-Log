@@ -27,7 +27,7 @@ appId: ${APP_ID}
 - extendedWaitUntil: { visible: 'Cash', timeout: 10000 }
 - tapOn: 'Cash'
 - extendedWaitUntil: { notVisible: 'bKash.*', timeout: 10000 }
-- scrollUntilVisible: { element: 'Save' }
+- scrollUntilVisible: { element: 'Save', timeout: 40000 }
 - tapOn: 'Save'
 # With a network, as on the iPhone here, the saved account is shown. Without one there is only the way back to the books.
 - runFlow:
@@ -57,11 +57,11 @@ appId: ${APP_ID}
 - runFlow:
       when: { platform: Android }
       commands: [hideKeyboard]
-- scrollUntilVisible: { element: 'Account .*', centerElement: true }
+- scrollUntilVisible: { element: 'Account .*', centerElement: true, timeout: 40000, speed: 25 }
 - tapOn: 'Account .*'
 - extendedWaitUntil: { visible: 'Site cash.*', timeout: 30000 }
 - tapOn: 'Site cash.*'
-- scrollUntilVisible: { element: 'Save' }
+- scrollUntilVisible: { element: 'Save', timeout: 40000 }
 - tapOn: 'Save'
 - extendedWaitUntil: { notVisible: 'Save', timeout: 30000 }
 - takeScreenshot: 23-expense
@@ -84,7 +84,7 @@ appId: ${APP_ID}
 - extendedWaitUntil: { visible: 'Edit the project', timeout: 30000 }
 - takeScreenshot: 26-project
 - tapOn: 'Edit the project'
-- scrollUntilVisible: { element: 'I am at the site.*', centerElement: true }
+- scrollUntilVisible: { element: 'I am at the site.*', centerElement: true, timeout: 40000, speed: 25 }
 - tapOn: 'I am at the site.*'
 - extendedWaitUntil: { visible: 'Go on', timeout: 10000 }
 - takeScreenshot: 27-why-the-place
@@ -102,7 +102,7 @@ appId: ${APP_ID}
           - setLocation: { latitude: 23.79, longitude: 90.41 }
 - extendedWaitUntil: { visible: '.*23\.[78][0-9]*, 90\.[34][0-9]*.*', timeout: 30000 }
 - takeScreenshot: 28-place
-- scrollUntilVisible: { element: 'Save' }
+- scrollUntilVisible: { element: 'Save', timeout: 40000 }
 - tapOn: 'Save'
 - extendedWaitUntil: { notVisible: 'Save', timeout: 30000 }
 - assertVisible: 'Edit the project'

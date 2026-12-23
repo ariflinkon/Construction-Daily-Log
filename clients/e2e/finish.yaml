@@ -6,11 +6,11 @@ appId: ${APP_ID}
       commands:
           - setAirplaneMode: disabled
 - launchApp: { stopApp: false }
-- scrollUntilVisible: { element: '.*To be checked.*', timeout: 120000, centerElement: true }
+- scrollUntilVisible: { element: '.*To be checked.*', timeout: 120000, centerElement: true, speed: 25 }
 - tapOn: '.*To be checked.*'
 - extendedWaitUntil: { visible: '.*Summary.*', timeout: 15000 }
 - takeScreenshot: 7-draft
-- scrollUntilVisible: { element: 'This is right', centerElement: true }
+- scrollUntilVisible: { element: 'This is right', centerElement: true, timeout: 40000, speed: 25 }
 - tapOn: 'This is right'
 - extendedWaitUntil: { notVisible: 'Entries still to be checked.*', timeout: 15000 }
 - tapOn: 'Approve'

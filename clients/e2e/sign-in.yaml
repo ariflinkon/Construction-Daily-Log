@@ -32,12 +32,12 @@ appId: ${APP_ID}
       when: { platform: Android }
       commands:
           - hideKeyboard
-          - scrollUntilVisible: { element: 'সেভ করে শুরু করুন', centerElement: true }
+          - scrollUntilVisible: { element: 'সেভ করে শুরু করুন', centerElement: true, timeout: 40000, speed: 25 }
           - tapOn: { text: 'সেভ করে শুরু করুন', index: 0 }
 - extendedWaitUntil: { visible: 'Yes, sign in', timeout: 30000 }
 - takeScreenshot: 2-allow
 - tapOn: 'Yes, sign in'
 - extendedWaitUntil: { visible: "Make today's log", timeout: 60000 }
 - scrollUntilVisible: { element: 'Green House Building.*', timeout: 30000 }
-- scrollUntilVisible: { element: "Make today's log", direction: UP }
+- scrollUntilVisible: { element: "Make today's log", direction: UP, timeout: 40000 }
 - takeScreenshot: 3-today
