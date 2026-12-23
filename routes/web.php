@@ -106,6 +106,8 @@ Route::middleware('auth')->group(function (): void {
         Route::get('devices', [PageController::class, 'devices'])->name('devices.page');
         Route::get('settings', [PageController::class, 'settings'])->name('settings');
         Route::get('notifications', [PageController::class, 'notifications'])->name('notifications.page');
+        Route::get('menu', [WorksController::class, 'menu'])->name('menu');
+        Route::get('areas/{area}', [WorksController::class, 'area'])->where('area', '[a-z]{1,16}')->name('areas');
         Route::get('overview', [WorksController::class, 'overview'])->name('overview');
         Route::get('projects/{project}', [WorksController::class, 'project'])->name('projects.show');
         Route::get('books/{kind}', [WorksController::class, 'book'])->where('kind', '[a-z_]{1,32}')->name('books');

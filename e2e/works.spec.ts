@@ -29,6 +29,10 @@ test('every book, report and page of a business in use', async ({ page }) => {
 
     await look(page, 'today', 'works-today');
     await look(page, 'overview', 'works-overview');
+    await look(page, 'menu', 'works-menu');
+    for (const area of ['money', 'people', 'store', 'sub', 'contract', 'schedule', 'quality', 'papers', 'client']) {
+        await look(page, `areas/${area}`, `works-area-${area}`);
+    }
     await look(page, `projects/${site}`, 'works-project');
     for (const kind of ['expense', 'boq', 'worker', 'letter', 'snag', 'drawing', 'cheque', 'party']) {
         await look(page, `books/${kind}?project_id=${site}`, `works-book-${kind}`);
@@ -70,6 +74,9 @@ test('every book, report and page of a business in use', async ({ page }) => {
     await page.getByRole('button', { name: 'সেভ করুন' }).first().click();
     await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
     for (const [path, name] of [
+        ['today', 'today'],
+        ['menu', 'menu'],
+        ['areas/money', 'area-money'],
         ['overview', 'overview'],
         [`projects/${site}`, 'project'],
         [`schedule?project_id=${site}`, 'schedule'],
@@ -104,6 +111,31 @@ function drawing(): Buffer {
 
     return Buffer.from(`${text}trailer\n<</Size 5/Root 1 0 R>>\nstartxref\n${table}\n%%EOF\n`);
 }
+
+test('the main menus are in front, and any book is found by its name', async ({ page }) => {
+    const problems = watch(page);
+    await signIn(page, 'রাকিব হাসান', plan({ plan: 'business', plan_name: 'Business' }));
+    await begin(page);
+    const small = page.viewportSize()!.width < 1024;
+    const bar = page.getByRole('navigation', { name: 'মূল মেনু' });
+    if (small) {
+        await expect(bar.getByRole('link')).toHaveText(['আজ', 'ড্যাশবোর্ড', 'টাকা', 'হাজিরা', 'সব মেনু']);
+        await page.getByRole('main').getByRole('link', { name: 'স্টোর', exact: true }).click();
+    } else {
+        await bar.getByRole('link', { name: 'স্টোর ও কেনাকাটা' }).click();
+    }
+    await expect(page.getByRole('heading', { name: 'স্টোর ও কেনাকাটা', level: 1 })).toBeVisible();
+    // The plus opens the form at once, and the way back leads to the subject.
+    await bar.getByRole('link', { name: small ? 'টাকা' : 'টাকা ও হিসাব' }).click();
+    await page.getByRole('link', { name: 'নতুন যোগ করুন: খরচ' }).click();
+    await expect(page.getByRole('heading', { name: 'খরচ', level: 1 })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('link', { name: 'টাকা ও হিসাব' })).toBeVisible();
+    await page.goto('menu');
+    await page.getByRole('searchbox').fill('চেক');
+    await page.getByRole('main').getByRole('link', { name: /^চেক/ }).first().click();
+    await expect(page.getByRole('heading', { name: 'চেক', level: 1 })).toBeVisible();
+    expect(problems).toEqual([]);
+});
 
 test('a day of an owner: money, people, a drawing and a page for the client', async ({ page, browser }) => {
     test.setTimeout(240_000);

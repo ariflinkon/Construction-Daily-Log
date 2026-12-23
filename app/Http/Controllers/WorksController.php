@@ -9,6 +9,7 @@ use App\Modules\Companies\Portals;
 use App\Modules\Companies\Tenant;
 use App\Modules\Figures\Figures;
 use App\Modules\Records\Kinds;
+use App\Modules\Records\Menu;
 use App\Modules\Records\Records;
 use App\Modules\Records\Show;
 use App\Modules\Records\Templates;
@@ -22,17 +23,31 @@ use Inertia\Response;
 /** Pages of everything beside the daily logs. The page of a kind fetches its list from the API. */
 class WorksController extends Controller
 {
-    public function __construct(private Tenant $tenant, private Plans $plans, private Figures $figures) {}
+    public function __construct(private Tenant $tenant, private Plans $plans, private Figures $figures, private Menu $menu) {}
 
-    /** The whole company at a glance, and the way to every book and report. */
+    /** Every page of the app in one place, with a search. */
+    public function menu(): Response
+    {
+        return Inertia::render('works/menu', ['areas' => $this->menu->areas(), 'figures' => $this->figures->list()]);
+    }
+
+    /** One subject: its tools, books and reports, for the company or for one project. */
+    public function area(Request $request, string $area): Response
+    {
+        $one = collect($this->menu->areas())->firstWhere('area', $area) ?? throw new ApiException(in_array($area, Kinds::AREAS, true) ? 'FORBIDDEN' : 'NOT_FOUND');
+
+        return Inertia::render('works/area', ['one' => $one, 'figures' => array_values(array_filter($this->figures->list(), fn (array $figure): bool => $figure['group'] === $area)), 'projects' => $this->projects(), 'project' => $this->asked($request)]);
+    }
+
+    /** The whole company at a glance. */
     public function overview(): Response
     {
-        return Inertia::render('works/overview', ['figure' => $this->figure('overview', null), 'areas' => $this->areas(), 'figures' => $this->figures->list(), 'projects' => $this->projects()]);
+        return Inertia::render('works/overview', ['figure' => $this->figure('overview', null), 'figures' => $this->figures->list(), 'projects' => $this->projects()]);
     }
 
     public function project(Project $project): Response
     {
-        return Inertia::render('works/project', ['project' => Resources::project($project->load('members')), 'figure' => $this->figure('project', $project->id), 'areas' => $this->areas(), 'figures' => $this->figures->list(), 'templates' => Templates::names()['projects']]);
+        return Inertia::render('works/project', ['project' => Resources::project($project->load('members')), 'figure' => $this->figure('project', $project->id), 'templates' => Templates::names()['projects']]);
     }
 
     public function book(Request $request, string $kind): Response
@@ -41,12 +56,12 @@ class WorksController extends Controller
             throw new ApiException('NOT_FOUND');
         }
 
-        return Inertia::render('works/book', ['kind' => $kind, 'projects' => $this->projects(), 'filters' => array_filter($request->only(['project_id', 'status', 'party_id', 'ref_id', 'new', 'from_id']), is_string(...))]);
+        return Inertia::render('works/book', ['kind' => $kind, 'area' => Kinds::get($kind)['area'], 'projects' => $this->projects(), 'filters' => array_filter($request->only(['project_id', 'status', 'party_id', 'ref_id', 'new', 'from_id']), is_string(...))]);
     }
 
     public function record(Record $record, Show $show): Response
     {
-        return Inertia::render('works/record', ['record' => $show->full($record), 'projects' => $this->projects()]);
+        return Inertia::render('works/record', ['area' => Kinds::get($record->kind)['area'], 'record' => $show->full($record), 'projects' => $this->projects()]);
     }
 
     public function figurePage(Request $request, string $name): Response
@@ -71,7 +86,7 @@ class WorksController extends Controller
             $problem = $refusal->text();
         }
 
-        return Inertia::render('works/figure', ['about' => $about, 'figure' => $figure, 'problem' => $problem, 'filters' => (object) $filters, 'projects' => $this->projects()]);
+        return Inertia::render('works/figure', ['area' => $about['group'] === 'home' ? null : $about['group'], 'about' => $about, 'figure' => $figure, 'problem' => $problem, 'filters' => (object) $filters, 'projects' => $this->projects()]);
     }
 
     public function schedule(Request $request): Response
@@ -101,7 +116,7 @@ class WorksController extends Controller
         }
         $pins = $this->plans->has($this->tenant->company(), 'snag') ? $records->query('snag')->with(['project', 'author:id,name'])->where('ref_id', $record->id)->limit(500)->get()->toBase() : collect();
 
-        return Inertia::render('works/drawing', ['record' => $show->full($record), 'pins' => $show->lines($pins)]);
+        return Inertia::render('works/drawing', ['area' => 'papers', 'record' => $show->full($record), 'pins' => $show->lines($pins)]);
     }
 
     public function timeline(Request $request): Response
@@ -115,19 +130,6 @@ class WorksController extends Controller
         $this->tenant->authorize('company.manage');
 
         return Inertia::render('settings/connect', ['projects' => $this->projects(), 'parts' => Portals::PARTS]);
-    }
-
-    /** Every kind by area, for the menu. @return list<array<string, mixed>> */
-    private function areas(): array
-    {
-        $areas = [];
-        foreach (Kinds::all() as $kind => $it) {
-            if ($this->tenant->can($it['see']) || $this->tenant->can($it['write'])) {
-                $areas[$it['area']][] = ['kind' => $kind, 'many' => (string) __("records.many.$kind"), 'plan' => $this->plans->needed($kind), 'open' => $this->plans->has($this->tenant->company(), $kind), 'scope' => $it['scope'], 'write' => $this->tenant->can($it['write'])];
-            }
-        }
-
-        return array_map(fn (string $area, array $kinds): array => ['area' => $area, 'label' => (string) __("records.areas.$area"), 'kinds' => $kinds], array_keys($areas), array_values($areas));
     }
 
     /** @return array<string, mixed>|null */

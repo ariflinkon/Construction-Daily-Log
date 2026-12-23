@@ -75,6 +75,8 @@ All made on 22 December 2026 while building phase 1, by the builder unless it sa
 - Reports by e-mail and the AI that reads receipts, challans and added voice notes are built and tested, but stay off until there is a mailbox and a paid key. The product page does not promise them.
 - TDS, VDS and VAT rates are not filled in, because they change with the budget and nobody has confirmed them. Each company writes its own.
 - A won tender in Tender Match Engine opens the form of a new project here, with the facts of the notice. The contract price is not in a notice, so it is left empty.
+- The menu has no "More". Nine subjects, the same everywhere and in one order (`App\Modules\Records\Menu`, `resources/js/lib/menu.ts`): as tiles on Today, in the side of a computer, and on a page of all menus with a search. The bar at the bottom of a phone holds Today, the first three places the person may open, and all menus. The phone app follows the same names and order.
+- openspout (Excel files) has a published fault in its reader, and the fixed version needs PHP 8.4 while the live host answers with 8.3. `SafeWorkbook` refuses such files before the reader sees them, and `composer.json` says why the audit passes. Update the library and remove both when the host answers with PHP 8.4.
 
 ## Repository
 

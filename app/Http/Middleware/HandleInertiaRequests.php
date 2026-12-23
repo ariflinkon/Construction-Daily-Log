@@ -7,6 +7,7 @@ use App\Models\Notification;
 use App\Modules\Ai\Allowance;
 use App\Modules\Billing\Quota;
 use App\Modules\Companies\Tenant;
+use App\Modules\Records\Menu;
 use App\Modules\Site\MainSite;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -31,7 +32,7 @@ class HandleInertiaRequests extends Middleware
             'me' => $user === null ? null : ['id' => $user->id, 'name' => $user->name, 'consented' => app(Allowance::class)->agreed($user)],
             // Evaluated when the page renders, after the company is known.
             'company' => fn () => $user === null || ($company = $tenant->get()) === null ? null : [
-                'id' => $company->id, 'name' => $company->name, 'role' => $tenant->role(), 'rights' => $tenant->rights(), 'access' => app(Quota::class)->summary($company),
+                'id' => $company->id, 'name' => $company->name, 'role' => $tenant->role(), 'rights' => $tenant->rights(), 'access' => app(Quota::class)->summary($company), 'areas' => app(Menu::class)->subjects(),
                 'deleting' => $company->delete_requested_at !== null, 'all' => $user->companies()->get(['companies.id', 'name'])->map->only(['id', 'name']),
             ],
             'unread' => fn () => $user === null || $tenant->id() === null ? 0 : Notification::query()->where('user_id', $user->id)->whereNull('read_at')->count(),
