@@ -157,6 +157,17 @@ void main() {
       );
       await app.tap(find.text('Transport').last);
       expect(keyboard.isVisible, isFalse);
+      // The same after a page to choose from.
+      await app.tester.showKeyboard(named('Amount'));
+      await app.tap(
+        find.descendant(
+          of: find.byWidgetPredicate((one) => one is Labelled && one.label.startsWith('Account')),
+          matching: find.byType(InkWell),
+        ),
+      );
+      expect(keyboard.isVisible, isFalse);
+      await app.tap(find.byType(CloseButton));
+      expect(keyboard.isVisible, isFalse);
       expect(
         app.tester
             .widget<EditableText>(find.descendant(of: named('Amount'), matching: find.byType(EditableText)))

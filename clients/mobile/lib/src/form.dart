@@ -442,6 +442,7 @@ class DateField extends StatelessWidget {
     builder: (state) => InkWell(
       borderRadius: BorderRadius.circular(10),
       onTap: () async {
+        hideKeyboard();
         final now = clock.now().toUtc().add(dhaka);
         final picked = await showDatePicker(
           context: context,

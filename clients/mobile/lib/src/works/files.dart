@@ -9,6 +9,7 @@ import 'pieces.dart';
 /// Asks where the files come from: the camera, the gallery or the files of the phone.
 Future<List<Attachment>> gather(BuildContext context) async {
   final t = Site.read(context).texts, phone = Site.read(context).phone;
+  hideKeyboard();
   final from = await showModalBottomSheet<int>(
     context: context,
     showDragHandle: true,

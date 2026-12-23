@@ -292,12 +292,15 @@ Future<Chosen?> choose(
   String? none,
   Set<String>? many,
   Future<Option?> Function()? onAdd,
-}) => Navigator.of(context).push<Chosen>(
-  MaterialPageRoute(
-    fullscreenDialog: true,
-    builder: (_) => _Choose(title: title, options: options, none: none, many: many, onAdd: onAdd),
-  ),
-);
+}) {
+  hideKeyboard();
+  return Navigator.of(context).push<Chosen>(
+    MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (_) => _Choose(title: title, options: options, none: none, many: many, onAdd: onAdd),
+    ),
+  );
+}
 
 typedef Option = ({String value, String label, String? note});
 

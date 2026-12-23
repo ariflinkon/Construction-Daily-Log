@@ -336,6 +336,9 @@ void say(BuildContext context, String text) => ScaffoldMessenger.of(context)
   ..hideCurrentSnackBar()
   ..showSnackBar(SnackBar(content: Text(text)));
 
+/// Before something opens over a form. Otherwise the text box gets the focus back afterwards, and the keyboard covers the form.
+void hideKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
+
 /// Asks before something that matters.
 Future<bool> ask(
   BuildContext context, {
