@@ -84,12 +84,16 @@ appId: ${APP_ID}
 - takeScreenshot: 27-why-the-place
 - tapOn: 'Go on'
 - extendedWaitUntil: { visible: '(While using the app|Allow While Using App)', timeout: 15000 }
-- tapOn: '(While using the app|Allow While Using App)'
+# Android passes over a touch on a question that has only just opened.
+- waitForAnimationToEnd: { timeout: 3000 }
+- tapOn: { text: '(While using the app|Allow While Using App)', retryTapIfNoChange: true }
+- extendedWaitUntil: { notVisible: '(While using the app|Allow While Using App)', timeout: 10000 }
 # Android asks once more when its location is not set to the best.
 - runFlow:
       when: { platform: Android }
       commands:
           - tapOn: { text: 'Turn on', optional: true }
+          - setLocation: { latitude: 23.79, longitude: 90.41 }
 - extendedWaitUntil: { visible: '.*23\.[78][0-9]*, 90\.[34][0-9]*.*', timeout: 30000 }
 - takeScreenshot: 28-place
 - scrollUntilVisible: { element: 'Save' }
