@@ -35,7 +35,9 @@ export function PushSwitch() {
             return;
         }
         void navigator.serviceWorker.getRegistration().then(async (worker) => {
-            setState(worker ? ((await worker.pushManager.getSubscription()) ? 'on' : 'off') : 'no');
+            // Without a permission there is no subscription, and asking for one can hold up Safari's whole page.
+            const on = worker && Notification.permission === 'granted' && (await worker.pushManager.getSubscription());
+            setState(!worker ? 'no' : on ? 'on' : 'off');
         });
     }, []);
     const turnOn = () =>
