@@ -61,7 +61,7 @@ final class ChangeFeed
         $found = [
             'project' => Project::query()->visible()->with('members')->findMany($changes->where('entity', 'project')->pluck('entity_id'))->keyBy('id'),
             'log' => DailyLog::query()->visible()->with(Resources::LOG)->findMany($changes->where('entity', 'log')->pluck('entity_id'))->keyBy('id'),
-            'report' => Report::query()->with(['project', 'log'])->findMany($changes->where('entity', 'report')->pluck('entity_id'))->keyBy('id'),
+            'report' => Report::query()->visible()->with(['project', 'log'])->findMany($changes->where('entity', 'report')->pluck('entity_id'))->keyBy('id'),
         ];
         $list = $changes->map(function ($row) use ($found): ?array {
             if ($row->change !== 'upsert') {

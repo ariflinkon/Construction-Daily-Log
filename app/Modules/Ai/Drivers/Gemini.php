@@ -5,6 +5,7 @@ namespace App\Modules\Ai\Drivers;
 use App\Modules\Ai\AiFailure;
 use App\Modules\Ai\Answer;
 use App\Modules\Ai\Contracts\LogExtractor;
+use App\Modules\Ai\Contracts\PaperReader;
 use App\Modules\Ai\Contracts\PhotoReader;
 use App\Modules\Ai\Contracts\ReportTranslator;
 use App\Modules\Ai\Contracts\SpeechToText;
@@ -16,7 +17,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
 /** Google Gemini, https://ai.google.dev/gemini-api/docs/generate-content/structured-output */
-final class Gemini implements LogExtractor, PhotoReader, ReportTranslator, SpeechToText
+final class Gemini implements LogExtractor, PaperReader, PhotoReader, ReportTranslator, SpeechToText
 {
     private const URL = 'https://generativelanguage.googleapis.com/v1beta/models/';
 
@@ -45,6 +46,11 @@ final class Gemini implements LogExtractor, PhotoReader, ReportTranslator, Speec
         }
 
         return $this->ask($step, Prompts::photos($hints), $parts, Schemas::photos());
+    }
+
+    public function paper(Step $step, string $jpeg): Answer
+    {
+        return $this->ask($step, Prompts::paper(), [['inlineData' => ['mimeType' => 'image/jpeg', 'data' => base64_encode($jpeg)]]], Schemas::paper());
     }
 
     public function extract(Step $step, Material $material, ?string $wrong): Answer

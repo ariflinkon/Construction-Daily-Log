@@ -19,8 +19,11 @@ final class Draft
     /** Nobody but an engineer may say these about a building. */
     private const CLAIMS = '/নিরাপদ|ঝুঁকিমুক্ত|মজবুত|মানসম্মত|কোড অনুযায়ী|বিএনবিসি|\bsafe\b|\bsafely\b|\bsound\b|\bcompli(?:es|ant|ance)\b|\bBNBC\b|\bACI\b|per code|up to code/iu';
 
-    /** @param array<string, mixed> $answer */
-    public function apply(DailyLog $log, Material $material, array $answer): void
+    /**
+     * @param  array<string, mixed>  $answer
+     * @param  bool  $add  the answer is about something said later, so what is there stays
+     */
+    public function apply(DailyLog $log, Material $material, array $answer, bool $add = false): void
     {
         $words = $material->words();
         $rows = [];
@@ -33,7 +36,9 @@ final class Draft
             }
         }
         // Rows a person wrote or changed stay. Yesterday's copied rows give way where today's words say something.
-        $log->items()->where('edited', false)->where('source_type', '!=', 'user')->delete();
+        if (! $add) {
+            $log->items()->where('edited', false)->where('source_type', '!=', 'user')->delete();
+        }
         $log->items()->where('edited', false)->where('source_type', 'user')->whereIn('section', array_keys($rows))->delete();
         foreach ($rows as $section => $list) {
             $place = (int) $log->items()->where('section', $section)->max('position');
@@ -41,7 +46,7 @@ final class Draft
                 LogItem::query()->create(['daily_log_id' => $log->id, 'section' => $section, 'position' => ++$place] + $row);
             }
         }
-        $this->facts($log, $answer, $words);
+        $this->facts($log, $answer, $words, $add);
         foreach ($answer['photos'] ?? [] as $photo) {
             $id = $material->photos[$photo['ref']]['id'] ?? null;
             if ($id !== null && $photo['related_section'] !== Schemas::UNKNOWN) {
@@ -101,13 +106,15 @@ final class Draft
     }
 
     /** @param array<string, mixed> $answer */
-    private function facts(DailyLog $log, array $answer, string $words): void
+    private function facts(DailyLog $log, array $answer, string $words, bool $add): void
     {
         $summary = trim((string) ($answer['summary'] ?? ''));
         $field = "summary_{$log->language}";
         // Each sentence that claims what nobody said is left out.
         $summary = implode(' ', array_filter(preg_split('/(?<=[।.!?])\s+/u', $summary) ?: [], fn (string $sentence): bool => ! preg_match(self::CLAIMS, $sentence) || $this->said($sentence, $words)));
-        if ($summary !== '' && ($log->$field === null || $log->process_count > 1)) {
+        if ($add && $summary !== '' && $log->$field !== null) {
+            $log->$field = mb_substr(str_contains($log->$field, $summary) ? $log->$field : "{$log->$field} $summary", 0, 3000);
+        } elseif ($summary !== '' && ($log->$field === null || $log->process_count > 1)) {
             $log->$field = mb_substr($summary, 0, 3000);
         }
         $weather = $answer['weather'] ?? [];
@@ -118,7 +125,8 @@ final class Draft
         if ($log->hours_lost === null && $lost !== null && $lost >= 0 && $lost <= 24 && Numbers::mentioned($lost, $words)) {
             $log->hours_lost = $lost;
         }
-        $log->open_questions = array_slice(array_values(array_filter(array_map(fn ($question): string => mb_substr(trim((string) $question), 0, 300), $answer['open_questions'] ?? []))), 0, 5);
+        $questions = array_filter(array_map(fn ($question): string => mb_substr(trim((string) $question), 0, 300), $answer['open_questions'] ?? []));
+        $log->open_questions = array_slice(array_values(array_unique([...$add ? $log->open_questions ?? [] : [], ...$questions])), 0, 5);
         if (($answer['log_type'] ?? 'normal') === 'no_work' && $log->items()->where('section', 'work_done')->doesntExist()) {
             $reason = $answer['no_work_reason'] ?? Schemas::UNKNOWN;
             $log->fill(['log_type' => 'no_work', 'no_work_reason' => in_array($reason, DailyLog::NO_WORK_REASONS, true) ? $reason : 'other']);

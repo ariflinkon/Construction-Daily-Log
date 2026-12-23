@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PortalController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\SignInController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\StartController;
+use App\Http\Controllers\WorksController;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetLocale;
@@ -41,6 +43,18 @@ Route::middleware('throttle:public')->group(function (): void {
     Route::get('privacy', [PublicController::class, 'privacy'])->name('privacy');
     Route::get('delete-account', [PublicController::class, 'deleteAccount'])->name('delete-account');
     Route::get('verify/{hash}', [PublicController::class, 'verify'])->where('hash', '[A-Za-z0-9_-]{1,64}')->name('verify');
+});
+
+// The client's page of a project. The PIN opens it.
+Route::middleware('throttle:portal')->prefix('portal/{token}')->where(['token' => '[A-Za-z0-9]{1,64}'])->name('portal')->group(function (): void {
+    Route::get('/', [PortalController::class, 'show']);
+    Route::post('/', [PortalController::class, 'open'])->middleware('throttle:pin')->name('.open');
+    Route::post('requests/{request_id}', [PortalController::class, 'answer'])->whereUuid('request_id')->name('.answer');
+    // Not the names of the models: those would be looked up before the company of the page is known.
+    Route::get('requests/{request_id}/files/{file_id}', [PortalController::class, 'file'])->whereUuid(['request_id', 'file_id'])->name('.request.file');
+    Route::get('reports/{log_id}.pdf', [PortalController::class, 'report'])->whereUuid('log_id')->name('.report');
+    Route::get('photos/{photo_id}', [PortalController::class, 'photo'])->whereUuid('photo_id')->name('.photo');
+    Route::get('bills/{bill}.pdf', [PortalController::class, 'bill'])->whereUuid('bill')->name('.bill');
 });
 
 // Signed calls from geckox.net.
@@ -94,6 +108,18 @@ Route::middleware('auth')->group(function (): void {
         Route::get('devices', [PageController::class, 'devices'])->name('devices.page');
         Route::get('settings', [PageController::class, 'settings'])->name('settings');
         Route::get('notifications', [PageController::class, 'notifications'])->name('notifications.page');
+        Route::get('overview', [WorksController::class, 'overview'])->name('overview');
+        Route::get('projects/{project}', [WorksController::class, 'project'])->name('projects.show');
+        Route::get('books/{kind}', [WorksController::class, 'book'])->where('kind', '[a-z_]{1,32}')->name('books');
+        Route::get('records/{record}', [WorksController::class, 'record'])->name('records.page');
+        Route::get('figures/{name}', [WorksController::class, 'figurePage'])->where('name', '[a-z_]{1,40}')->name('figures.page');
+        Route::get('schedule', [WorksController::class, 'schedule'])->name('schedule');
+        Route::get('attendance', [WorksController::class, 'attendance'])->name('attendance');
+        Route::get('calculator', [WorksController::class, 'calculator'])->name('calculator');
+        Route::get('boq/import', [WorksController::class, 'boq'])->name('boq.page');
+        Route::get('drawings/{record}', [WorksController::class, 'drawing'])->name('drawings.page');
+        Route::get('timeline', [WorksController::class, 'timeline'])->name('timeline');
+        Route::get('connect', [WorksController::class, 'connect'])->name('connect');
         Route::get('sample', [PageController::class, 'sample'])->name('sample');
     });
 });

@@ -38,11 +38,22 @@ const isVisit = (request) =>
     !request.headers.has('X-Inertia-Partial-Component') &&
     request.headers.get('Purpose') !== 'prefetch';
 
+/** A phone that moves from Wi-Fi to mobile data loses the request it had open. Asked once more, the page opens after all. */
+const ask = (request) =>
+    fetch(request).catch(async (error) => {
+        if (!navigator.onLine) {
+            throw error;
+        }
+        await new Promise((done) => setTimeout(done, 500));
+
+        return fetch(request);
+    });
+
 async function page(request, url) {
     const kept = KEPT.includes(url.pathname);
     const cache = await caches.open(PAGES);
     try {
-        const answer = await fetch(request);
+        const answer = await ask(request);
         // A redirect to the sign-in is not the page.
         if (kept && answer.ok && !answer.redirected) {
             await cache.put(keyOf(request, url), answer.clone());
@@ -99,4 +110,44 @@ self.addEventListener('fetch', (event) => {
     ) {
         event.respondWith(page(request, url));
     }
+});
+
+/** News from the server while the app is closed. */
+self.addEventListener('push', (event) => {
+    let news = {};
+    try {
+        news = event.data?.json() ?? {};
+    } catch {
+        // Something else than ours. Say at least that there is news, because every push must show one.
+    }
+    event.waitUntil(
+        self.registration.showNotification(news.title ?? 'Site Log', {
+            body: news.body ?? '',
+            icon: `${BASE}/icon-192.png`,
+            badge: `${BASE}/icon-192.png`,
+            data: { url: news.url ?? `${BASE}/notifications` },
+        }),
+    );
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const url = new URL(event.notification.data?.url ?? `${BASE}/notifications`, self.location.origin);
+    event.waitUntil(
+        (async () => {
+            // Never an address of another site.
+            if (url.origin !== self.location.origin) {
+                return;
+            }
+            const open = (await self.clients.matchAll({ type: 'window' })).find((page) =>
+                new URL(page.url).pathname.startsWith(`${BASE}/`),
+            );
+            if (open) {
+                await open.focus();
+                await open.navigate(url.href);
+            } else {
+                await self.clients.openWindow(url.href);
+            }
+        })(),
+    );
 });

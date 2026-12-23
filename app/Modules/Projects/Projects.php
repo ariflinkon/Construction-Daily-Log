@@ -67,7 +67,7 @@ final class Projects
         $this->tenant->authorize('projects.write');
         $company = $this->tenant->company();
         // Only people of this company, whatever was sent.
-        $allowed = $company->users()->wherePivotIn('role', ['engineer', 'viewer'])->whereKey($userIds)->pluck('users.id')->all();
+        $allowed = $company->users()->wherePivotIn('role', ['engineer', 'storekeeper', 'viewer'])->whereKey($userIds)->pluck('users.id')->all();
         DB::transaction(function () use ($project, $allowed, $company): void {
             $changes = $project->members()->syncWithPivotValues($allowed, ['company_id' => $company->id]);
             foreach ([...$changes['attached'], ...$changes['detached']] as $userId) {

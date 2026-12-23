@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\Company;
 use App\Modules\Billing\Access;
+use App\Modules\Billing\Plans;
 use App\Modules\Companies\Tenant;
 use App\Modules\Site\Entitlements;
 use App\Support\ApiException;
@@ -17,23 +18,27 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class ApiCompany
 {
-    public function __construct(private Tenant $tenant, private Access $access, private Entitlements $entitlements) {}
+    public function __construct(private Tenant $tenant, private Access $access, private Entitlements $entitlements, private Plans $plans) {}
 
     public function handle(Request $request, Closure $next, string $mode = ''): Response
     {
         $user = $request->user() ?? throw new ApiException('UNAUTHENTICATED');
         app()->setLocale($user->locale);
         $session = $request->attributes->get('app_session');
-        // An app installation belongs to one company. The web app follows the company chosen on the page.
-        $company = $session === null
+        $key = $request->attributes->get('api_key');
+        // An app installation and a key belong to one company. The web app follows the company chosen on the page.
+        $company = $key !== null ? $user->companies()->find($key->company_id) : ($session === null
             ? $user->companies()->find($user->current_company_id) ?? $user->companies()->first()
-            : $user->companies()->find($session->company_id);
+            : $user->companies()->find($session->company_id));
         if (! $company instanceof Company) {
-            throw new ApiException($session === null ? 'NO_COMPANY' : 'SESSION_ENDED');
+            throw new ApiException($key !== null ? 'UNAUTHENTICATED' : ($session === null ? 'NO_COMPANY' : 'SESSION_ENDED'));
         }
         $company->load('owner');
         $this->entitlements->refresh($company->owner);
         $this->tenant->set($company, $user);
+        if ($key !== null) {
+            $this->plans->require($company, 'api');
+        }
         $platform = $session->device->platform ?? 'web';
         if (! $request->isMethodSafe() && $mode !== 'always') {
             $this->access->assertRunning($company, $platform);

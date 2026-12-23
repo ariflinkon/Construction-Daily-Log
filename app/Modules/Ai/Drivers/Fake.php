@@ -5,6 +5,7 @@ namespace App\Modules\Ai\Drivers;
 use App\Modules\Ai\AiFailure;
 use App\Modules\Ai\Answer;
 use App\Modules\Ai\Contracts\LogExtractor;
+use App\Modules\Ai\Contracts\PaperReader;
 use App\Modules\Ai\Contracts\PhotoReader;
 use App\Modules\Ai\Contracts\ReportTranslator;
 use App\Modules\Ai\Contracts\SpeechToText;
@@ -17,7 +18,7 @@ use App\Modules\Logs\Sections;
  * Answers without a provider, the same way every time. The automated tests use it, and a developer can try the app with it.
  * It never runs in production (Engine refuses it).
  */
-final class Fake implements LogExtractor, PhotoReader, ReportTranslator, SpeechToText
+final class Fake implements LogExtractor, PaperReader, PhotoReader, ReportTranslator, SpeechToText
 {
     /**
      * Tests put failures or whole answers here, per step. They are used up one by one.
@@ -49,6 +50,13 @@ final class Fake implements LogExtractor, PhotoReader, ReportTranslator, SpeechT
         return $this->answer('photos', array_keys($photos), fn (): array => ['photos' => array_map(fn (string $ref): array => [
             'ref' => $ref, 'category' => 'progress', 'caption_bn' => 'ছাদের রডের কাজ দেখা যাচ্ছে', 'caption_en' => 'Rebar work on the slab', 'confidence' => 0.88,
         ], array_keys($photos))], new Answer([], 1200 * count($photos), 60 * count($photos)));
+    }
+
+    public function paper(Step $step, string $jpeg): Answer
+    {
+        return $this->answer('paper', strlen($jpeg), fn (): array => ['supplier' => 'মেসার্স রহমান ট্রেডার্স', 'number' => 'CH-1042', 'date' => '2026-12-20', 'truck' => null, 'total' => 26000, 'confidence' => 0.9, 'items' => [
+            ['name' => 'সিমেন্ট', 'qty' => 50, 'unit' => 'ব্যাগ', 'rate' => 520, 'amount' => 26000],
+        ]], new Answer([], 1500, 200));
     }
 
     public function extract(Step $step, Material $material, ?string $wrong): Answer

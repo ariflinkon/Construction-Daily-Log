@@ -11,6 +11,7 @@
         "test": "vp test run"
     },
     "dependencies": {
+        "@breezystack/lamejs": "1.2.7",
         "@fontsource-variable/anek-bangla": "5.3.1",
         "@fontsource-variable/noto-sans-bengali": "5.3.1",
         "@fontsource-variable/outfit": "5.3.1",
@@ -21,12 +22,12 @@
         "clsx": "^2.1.1",
         "laravel-vite-plugin": "^3.0.0",
         "lucide-react": "^0.475.0",
+        "pdfjs-dist": "^6.5.438",
         "react": "^19.2.0",
         "react-dom": "^19.2.0",
         "tailwindcss": "^4.0.0",
         "typescript": "^5.7.2",
-        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
-        "@breezystack/lamejs": "1.2.7"
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
     },
     "devDependencies": {
         "@playwright/test": "1.63.0",
@@ -34,9 +35,9 @@
         "@types/react": "19.3.4",
         "@types/react-dom": "19.3.0",
         "axe-core": "4.14.1",
+        "fake-indexeddb": "6.2.9",
         "oxc-transform-react": "^0.156.0",
-        "vite-plus": "1.8.0",
-        "fake-indexeddb": "6.2.9"
+        "vite-plus": "1.8.0"
     },
     "optionalDependencies": {
         "@rollup/rollup-linux-x64-gnu": "4.9.5",

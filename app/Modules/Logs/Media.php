@@ -51,14 +51,14 @@ final class Media
         $keep = $media instanceof Photo && LogRevision::query()->where('daily_log_id', $media->daily_log_id)->get()->contains(fn (LogRevision $revision): bool => in_array($media->id, array_column($revision->content['photos'], 'id'), true));
         $log = $this->logs->change($media->log, null, function () use ($media, $keep): void {
             if (! $keep) {
-                $this->quota->giveBack($this->tenant->company(), Quota::STORAGE, $media->path === null ? 0 : $media->bytes, 'all', 'deleted', $media->id);
+                $this->quota->giveBack($this->tenant->company(), Quota::STORAGE, $media->path === null ? 0 : $media->bytes + ($media instanceof Photo ? (int) $media->marked_bytes : 0), 'all', 'deleted', $media->id);
             }
             $media->delete();
         });
         if ($keep) {
             return $log;
         }
-        $this->files->delete($media->path, $media instanceof Photo ? $media->thumb_path : null);
+        $this->files->delete($media->path, ...$media instanceof Photo ? [$media->thumb_path, $media->marked_path] : []);
 
         return $log;
     }
@@ -77,7 +77,7 @@ final class Media
     /** Before a whole log goes, its files stop counting. */
     public function freeStorage(DailyLog $log): void
     {
-        $bytes = (int) $log->photos()->sum('bytes') + (int) $log->voiceNotes()->whereNotNull('path')->sum('bytes');
+        $bytes = (int) $log->photos()->sum('bytes') + (int) $log->photos()->sum('marked_bytes') + (int) $log->voiceNotes()->whereNotNull('path')->sum('bytes');
         if ($bytes > 0) {
             $this->quota->giveBack($this->tenant->company(), Quota::STORAGE, $bytes, 'all', 'deleted', $log->id);
         }

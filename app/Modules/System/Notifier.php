@@ -4,9 +4,11 @@ namespace App\Modules\System;
 
 use App\Models\DailyLog;
 use App\Models\Notification;
+use App\Models\PushDevice;
 use App\Models\Report;
 use App\Models\User;
 use App\Modules\Companies\Tenant;
+use App\Support\Soon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -37,17 +39,32 @@ final class Notifier
     }
 
     /**
+     * News about a record, or a reminder. Reminders have no sender.
+     *
      * @param  Collection<int, User>  $people
      * @param  array<string, string>  $data
      */
-    private function send(Collection $people, string $type, ?DailyLog $log, array $data = []): void
+    public function tell(Collection $people, string $type, array $data, ?string $recordId = null): void
+    {
+        $this->send($people, $type, null, $data, $recordId);
+    }
+
+    /**
+     * @param  Collection<int, User>  $people
+     * @param  array<string, string>  $data
+     */
+    private function send(Collection $people, string $type, ?DailyLog $log, array $data = [], ?string $recordId = null): void
     {
         $by = $this->tenant->user();
+        $ids = [];
         foreach ($people->reject(fn (User $user): bool => $user->id === $by?->id) as $user) {
-            Notification::query()->create([
-                'user_id' => $user->id, 'type' => $type, 'daily_log_id' => $log?->id,
+            $ids[] = Notification::query()->create([
+                'user_id' => $user->id, 'type' => $type, 'daily_log_id' => $log?->id, 'record_id' => $recordId,
                 'data' => $data + ($log === null ? [] : ['project' => $log->project->code, 'date' => $log->log_date->format('d/m/Y')]) + ['by' => $by->name ?? ''],
-            ]);
+            ])->id;
+        }
+        if ($ids !== [] && PushDevice::query()->whereIn('user_id', $people->pluck('id'))->exists()) {
+            Soon::push(new SendPush($this->tenant->idOrFail(), $ids));
         }
     }
 }

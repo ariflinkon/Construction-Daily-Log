@@ -78,7 +78,7 @@ class ProjectController extends Controller
     {
         return [
             'code' => ['nullable', 'string', 'max:20', 'regex:/^[A-Za-z0-9][A-Za-z0-9-]*$/'], 'name_bn' => 'required|string|max:200', 'name_en' => 'nullable|string|max:200', 'client' => 'nullable|string|max:200', 'consultant' => 'nullable|string|max:200',
-            'location' => 'nullable|string|max:400', 'starts_on' => 'nullable|date_format:Y-m-d', 'ends_on' => 'nullable|date_format:Y-m-d|after_or_equal:starts_on', 'glossary_terms' => 'nullable|array|max:30', 'glossary_terms.*' => 'required|string|max:60',
+            'location' => 'nullable|string|max:400', 'starts_on' => 'nullable|date_format:Y-m-d', 'ends_on' => 'nullable|date_format:Y-m-d|after_or_equal:starts_on', 'latitude' => 'nullable|numeric|between:-90,90', 'longitude' => 'nullable|numeric|between:-180,180', 'glossary_terms' => 'nullable|array|max:30', 'glossary_terms.*' => 'required|string|max:60',
         ];
     }
 }

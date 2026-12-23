@@ -117,7 +117,7 @@ final class Runner
         [$answer, $schema] = match ($run->step) {
             'transcribe' => [$this->transcribe($step, $run, $hints), Schemas::transcribe()],
             'photos' => [$this->engine->photos($step)->read($step, $this->jpegs($run), $hints), Schemas::photos()],
-            'extract' => [$this->engine->extractor($step)->extract($step, Material::of($log, $this->engine->free()), $run->result['wrong'] ?? null), Schemas::extract()],
+            'extract' => [$this->engine->extractor($step)->extract($step, $this->material($log, $run), $run->result['wrong'] ?? null), Schemas::extract()],
             'translate' => [$this->engine->translator($step)->translate($step, $this->translations->texts($run), $run->subject, $hints), Schemas::translate()],
         };
         if (($problem = Schemas::problem($schema, $answer->data)) !== null) {
@@ -125,6 +125,14 @@ final class Runner
         }
 
         return $answer;
+    }
+
+    /** The same words the run was planned for. */
+    private function material(DailyLog $log, AiRun $run): Material
+    {
+        $whole = Material::of($log, $this->engine->free());
+
+        return ($run->input['only'] ?? false) ? $whole->newSince(array_diff_key($whole->prints(), $run->input['prints'])) ?? $whole : $whole;
     }
 
     /** @param list<string> $hints */

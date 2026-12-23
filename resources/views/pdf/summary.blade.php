@@ -75,5 +75,12 @@
         <tbody>@foreach ($list as $row)<tr><td>{{ $words->date($row['since']) }}</td><td>{{ $words->num($row['description']) }}</td><td>{{ $words->num($row['action']) ?: '—' }}</td></tr>@endforeach</tbody>
     </table>
 @endforeach
+@php($format = fn (string $type, mixed $value): string => \App\Modules\Reports\Sheets::in($report->language, fn (): string => \App\Modules\Reports\Sheets::format($words, $type, $value)))
+@foreach (['schedule' => ['about' => 'text', 'starts' => 'date', 'ends' => 'date', 'planned' => 'percent', 'done' => 'percent'], 'milestones' => ['about' => 'text', 'date' => 'date', 'reached_on' => 'date', 'status' => 'status'], 'boq' => ['item_no' => 'text', 'about' => 'text', 'unit' => 'unit', 'qty' => 'qty', 'month' => 'qty', 'done' => 'qty', 'percent' => 'percent'], 'bills' => ['paper' => 'text', 'date' => 'date', 'amount' => 'money', 'left' => 'money']] as $part => $columns)
+    @continue(($content[$part] ?? []) === [])
+    <h2>{{ __("figures.monthly.$part", [], $report->language) }}</h2>
+    @if ($part === 'schedule' && $content['progress']['done'] !== null)<p>{{ __('figures.columns.planned', [], $report->language) }} {{ $format('percent', $content['progress']['planned']) }}, {{ __('figures.columns.done', [], $report->language) }} {{ $format('percent', $content['progress']['done']) }}</p>@endif
+    @include('pdf.table', ['table' => ['columns' => array_map(fn ($key) => ['key' => $key, 'type' => $columns[$key], 'label' => __("figures.columns.$key", [], $report->language)], array_keys($columns)), 'rows' => $content[$part]]])
+@endforeach
 @include('pdf.photos', ['heading' => 'key_photos'])
 @include('pdf.signers', ['people' => []])

@@ -113,3 +113,5 @@ Route::middleware(['person', 'throttle:api', 'company'])->group(function (): voi
     Route::patch('photos/{photo}', [MediaController::class, 'updatePhoto'])->name('photos.update');
     Route::delete('photos/{photo}', [MediaController::class, 'deletePhoto'])->name('photos.delete');
 });
+
+require __DIR__.'/records.php';

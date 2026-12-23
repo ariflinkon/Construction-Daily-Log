@@ -532,6 +532,7 @@ extension type const Access(Json json) {
   bool get aiFree => json['ai_free'] as bool;
   AccessUsage get usage => AccessUsage(json['usage'] as Json);
   int? get photosPerLog => (json['photos_per_log'] as num?)?.toInt();
+  Json get parts => json['parts'] as Json;
   String? get resetsAt => json['resets_at'] as String?;
 }
 
@@ -542,6 +543,15 @@ extension type const MeCompanyRights(Json json) {
   bool get logsApprove => json['logs.approve'] as bool;
   bool get summariesCreate => json['summaries.create'] as bool;
   bool get read => json['read'] as bool;
+  bool get moneySee => json['money.see'] as bool;
+  bool get moneyApprove => json['money.approve'] as bool;
+  bool get recordsApprove => json['records.approve'] as bool;
+  bool get planWrite => json['plan.write'] as bool;
+  bool get siteWrite => json['site.write'] as bool;
+  bool get peopleWrite => json['people.write'] as bool;
+  bool get storeWrite => json['store.write'] as bool;
+  bool get storeSee => json['store.see'] as bool;
+  bool get partyWrite => json['party.write'] as bool;
 }
 
 extension type const MeCompany(Json json) {
@@ -579,6 +589,7 @@ extension type const Notification(Json json) {
   String get textBn => json['text_bn'] as String;
   String get textEn => json['text_en'] as String;
   String? get logId => json['log_id'] as String?;
+  String? get recordId => json['record_id'] as String?;
   String? get readAt => json['read_at'] as String?;
   String get createdAt => json['created_at'] as String;
 }
@@ -618,6 +629,7 @@ extension type const Member(Json json) {
   String get email => json['email'] as String;
   String get role => json['role'] as String;
   bool get canApprove => json['can_approve'] as bool;
+  bool get canMoney => json['can_money'] as bool;
 }
 
 extension type const Invitation(Json json) {
@@ -673,6 +685,8 @@ extension type const Project(Json json) {
   String? get startsOn => json['starts_on'] as String?;
   String? get endsOn => json['ends_on'] as String?;
   String get status => json['status'] as String;
+  num? get latitude => json['latitude'] as num?;
+  num? get longitude => json['longitude'] as num?;
   List<String> get glossaryTerms => [for (final one in json['glossary_terms'] as List) one as String];
   List<String> get memberIds => [for (final one in json['member_ids'] as List) one as String];
   int get lockVersion => (json['lock_version'] as num).toInt();
@@ -735,6 +749,7 @@ extension type const Photo(Json json) {
   int get width => (json['width'] as num).toInt();
   int get height => (json['height'] as num).toInt();
   int get bytes => (json['bytes'] as num).toInt();
+  bool get marked => json['marked'] as bool;
   int get lockVersion => (json['lock_version'] as num).toInt();
 }
 

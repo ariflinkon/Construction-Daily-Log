@@ -21,6 +21,8 @@ use App\Models\VoiceNote;
 use App\Modules\Ai\Allowance;
 use App\Modules\Ai\Progress;
 use App\Modules\Logs\Sections;
+use App\Modules\Records\Kinds;
+use App\Modules\Records\Records;
 use Carbon\CarbonInterface;
 
 /** Every record as the outside sees it. Pages, the API and the sync feed all use these, so they always agree. */
@@ -45,7 +47,8 @@ final class Resources
     /** @return array<string, mixed> */
     public static function member(User $user): array
     {
-        return ['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'role' => $user->pivot->role, 'can_approve' => $user->pivot->role === 'engineer' ? (bool) $user->pivot->can_approve : in_array($user->pivot->role, ['owner', 'manager'], true)];
+        return ['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'role' => $user->pivot->role, 'can_approve' => in_array($user->pivot->role, ['engineer', 'accountant'], true) ? (bool) $user->pivot->can_approve : in_array($user->pivot->role, ['owner', 'manager'], true),
+            'can_money' => in_array($user->pivot->role, ['owner', 'accountant'], true) || (bool) $user->pivot->can_money];
     }
 
     /** @return array<string, mixed> */
@@ -83,6 +86,7 @@ final class Resources
         return [
             'id' => $project->id, ...$project->only(['code', 'name_bn', 'name_en', 'client', 'consultant', 'location']),
             'starts_on' => $project->starts_on?->toDateString(), 'ends_on' => $project->ends_on?->toDateString(), 'status' => $project->status,
+            'latitude' => $project->latitude === null ? null : (float) $project->latitude, 'longitude' => $project->longitude === null ? null : (float) $project->longitude,
             'glossary_terms' => $project->glossary_terms ?? [], 'member_ids' => $project->relationLoaded('members') ? $project->members->pluck('id')->all() : [],
             'lock_version' => $project->lock_version, 'updated_at' => self::time($project->updated_at),
         ];
@@ -131,7 +135,7 @@ final class Resources
         return [
             'id' => $photo->id, 'log_id' => $photo->daily_log_id, 'position' => $photo->position, 'caption_bn' => $photo->caption_bn, 'caption_en' => $photo->caption_en,
             'category' => $photo->category, 'related_section' => $photo->related_section, 'include_in_report' => $photo->include_in_report, 'needs_check' => $photo->needs_check, 'confidence' => $photo->confidence,
-            'taken_at' => self::time($photo->taken_at), 'taken_from' => $photo->taken_from, 'width' => (int) $photo->width, 'height' => (int) $photo->height, 'bytes' => $photo->bytes, 'lock_version' => $photo->lock_version,
+            'taken_at' => self::time($photo->taken_at), 'taken_from' => $photo->taken_from, 'width' => (int) $photo->width, 'height' => (int) $photo->height, 'bytes' => $photo->bytes, 'marked' => $photo->marked_path !== null, 'lock_version' => $photo->lock_version,
         ];
     }
 
@@ -178,9 +182,29 @@ final class Resources
     /** @return array<string, mixed> */
     public static function notification(Notification $notification): array
     {
-        $text = fn (string $locale): string => (string) __("notifications.{$notification->type}", $notification->data, $locale);
+        $text = function (string $locale) use ($notification): string {
+            $data = $notification->data;
+            // The names of papers are words of the lists, so they are written in the language of the reader too.
+            $before = app()->getLocale();
+            app()->setLocale($locale);
+            try {
+                $data = [...$data, ...isset($data['kind']) ? ['kind' => Kinds::name($data['kind'])] : [], ...isset($data['title']) ? ['title' => Records::shown($data['title'])] : [], ...isset($data['what']) ? ['what' => (string) __("records.alerts.{$data['what']}", $data)] : []];
 
-        return ['id' => $notification->id, 'type' => $notification->type, 'text_bn' => $text('bn'), 'text_en' => $text('en'), 'log_id' => $notification->daily_log_id, 'read_at' => self::time($notification->read_at), 'created_at' => self::time($notification->created_at)];
+                return (string) __("notifications.{$notification->type}", $data);
+            } finally {
+                app()->setLocale($before);
+            }
+        };
+
+        return ['id' => $notification->id, 'type' => $notification->type, 'text_bn' => $text('bn'), 'text_en' => $text('en'), 'log_id' => $notification->daily_log_id, 'record_id' => $notification->record_id, 'read_at' => self::time($notification->read_at), 'created_at' => self::time($notification->created_at)];
+    }
+
+    /** Where a tap on the news leads. */
+    public static function linkOf(Notification $notification): string
+    {
+        return match (true) {
+            $notification->record_id !== null => route('records.page', $notification->record_id, false), $notification->daily_log_id !== null => route('logs.page', $notification->daily_log_id, false), default => route('notifications.page', absolute: false),
+        };
     }
 
     /** @return array<string, mixed> */

@@ -78,6 +78,19 @@ All made on 22 December 2026 while building phase 1, by the builder unless it sa
 - geckox.net admin: a row is written to the audit log before the tool is asked, so an unanswered change is visible too.
 - First setup: geckox.net shows the page and asks this app only for the questions (`POST /site/setup`, then `/site/setup/save`), because the owner wants every GeckoX project to open the same way. `/start` leads there, and `/login` back to the page that was asked for. See `docs/online-tools.md` in the Business Hub.
 
+## The works upgrade (23 December 2026)
+
+- The owner approved a list of 94 features and asked for all of them at once. How it is built: `docs/WORKS.md`.
+- One generic engine for 63 kinds of records instead of 63 modules. One description gives the API, form, list, PDF and history.
+- The record tables are shared by all kinds, with the values in JSON and the columns that are searched or summed beside it. MariaDB on this hosting handles that well for the size of a contractor, and a new kind needs no migration.
+- Charts are drawn by a small component of our own (bars, lines, S-curve) and the Gantt chart too. No chart library was added. Colours were checked for colour-blind readers in both themes, and every chart has its numbers below it.
+- Drawings are read in the browser with PDF.js, served from our own domain.
+- Weather comes from MET Norway (free, CC BY 4.0) and is fetched on the server a few times a day, with the place rounded to about a kilometre.
+- Prices of the packages were not changed. The larger packages now do much more, so the owner may want to look at them.
+- Reports by e-mail and the AI that reads receipts, challans and added voice notes are built and tested, but stay off until there is a mailbox and a paid key. The product page does not promise them.
+- TDS, VDS and VAT rates are not filled in, because they change with the budget and nobody has confirmed them. Each company writes its own.
+- A won tender in Tender Match Engine opens the form of a new project here, with the facts of the notice. The contract price is not in a notice, so it is left empty.
+
 ## Repository
 
 - The owner said the repository will be made private later. Until then it is public, and holds no secret.

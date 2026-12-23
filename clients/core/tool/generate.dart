@@ -71,13 +71,43 @@ String quote(String text) =>
 
 // ---- API
 
-String client(YamlMap document) {
+/// Money, people, store, contracts and papers (docs/WORKS.md) are on the web. The apps have no pages for them.
+final _webOnly = RegExp(
+  '^/(kinds|records|choices|prefill|record-files|figures|records-file|books|templates|boq|papers|options|portals|keys|webhooks|push-key|push-devices|timeline|weather)'
+  r'\b|^/projects/\{project\}/(handover|template|boq)$|^/photos/\{photo\}/marke?[ds]$',
+);
+
+String client(YamlMap whole) {
+  final paths = {
+    for (final MapEntry(:key, :value) in (whole['paths'] as YamlMap).entries)
+      if (!_webOnly.hasMatch(key as String)) key: value,
+  };
+  final all = (whole['components'] as YamlMap)['schemas'] as YamlMap;
+  final used = <String>{};
+  void look(Object? at) {
+    if (at is Map) {
+      if (at[r'$ref'] case final String ref when ref.startsWith('#/components/schemas/')) {
+        final name = ref.split('/').last;
+        if (used.add(name)) {
+          look(all[name]);
+        }
+      }
+      at.values.forEach(look);
+    } else if (at is List) {
+      at.forEach(look);
+    }
+  }
+
+  look(paths);
   final out = StringBuffer(head)..write("part of 'client.dart';\n");
   final types = StringBuffer();
-  final schemas = (document['components'] as YamlMap)['schemas'] as YamlMap;
+  final schemas = {
+    for (final MapEntry(:key, :value) in all.entries)
+      if (used.contains(key)) key as String: value as YamlMap,
+  };
   final names = {
     for (final MapEntry(:key, :value) in schemas.entries)
-      if ((value as YamlMap)['type'] == 'object') key as String,
+      if (value['type'] == 'object') key,
   };
 
   String upper(String text) =>
@@ -100,7 +130,7 @@ String client(YamlMap document) {
     final schema = raw! as YamlMap;
     if (schema[r'$ref'] case final String ref) {
       final to = ref.split('/').last;
-      final target = schemas[to] as YamlMap;
+      final target = schemas[to]!;
       return target.containsKey('enum') || target.containsKey('oneOf')
           ? type(target, to)
           : (to, (at) => '$to($at as Json)');
@@ -152,9 +182,8 @@ String client(YamlMap document) {
   };
 
   for (final MapEntry(:key, :value) in schemas.entries) {
-    final schema = value as YamlMap;
-    if (schema['type'] == 'object' && key != 'Error') {
-      object(key as String, schema);
+    if (value['type'] == 'object' && key != 'Error') {
+      object(key, value);
     }
   }
 
@@ -165,8 +194,8 @@ String client(YamlMap document) {
   out.writeln(
     '  Future<Uint8List> file(String path, {Map<String, Object?> query});\n  Future<Upload> part(String path, Uint8List bytes);',
   );
-  final common = (document['components'] as YamlMap)['parameters'] as YamlMap;
-  for (final MapEntry(key: path as String, value: operations as YamlMap) in (document['paths'] as YamlMap).entries) {
+  final common = (whole['components'] as YamlMap)['parameters'] as YamlMap;
+  for (final MapEntry(key: path, value: operations as YamlMap) in paths.entries) {
     for (final MapEntry(key: method as String, value: raw) in operations.entries) {
       final operation = raw as YamlMap;
       final id = operation['operationId'] as String;

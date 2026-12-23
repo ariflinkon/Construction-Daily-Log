@@ -1,8 +1,23 @@
 import type { PageProps as InertiaPageProps } from '@inertiajs/core';
 
 export type Locale = 'bn' | 'en';
-export type Right = 'company.manage' | 'projects.write' | 'logs.write' | 'logs.approve' | 'summaries.create' | 'read';
-export type Role = 'owner' | 'manager' | 'engineer' | 'viewer';
+export type Right =
+    | 'company.manage'
+    | 'projects.write'
+    | 'logs.write'
+    | 'logs.approve'
+    | 'summaries.create'
+    | 'read'
+    | 'money.see'
+    | 'money.approve'
+    | 'records.approve'
+    | 'plan.write'
+    | 'site.write'
+    | 'people.write'
+    | 'store.write'
+    | 'store.see'
+    | 'party.write';
+export type Role = 'owner' | 'manager' | 'engineer' | 'accountant' | 'storekeeper' | 'viewer';
 export type LogStatus = 'draft' | 'processing' | 'review' | 'pending_approval' | 'approved';
 
 export interface Usage {
@@ -27,6 +42,8 @@ export interface Access {
     /** The AI is a free service that may use and read the note. */
     ai_free: boolean;
     usage: Record<'ai_logs' | 'voice_minutes' | 'storage_mb' | 'users' | 'projects' | 'mobile_devices' | 'desktop_devices', Usage>;
+    /** Every part and kind of record: does the package have it? */
+    parts: Record<string, boolean>;
     photos_per_log: number | null;
     resets_at: string | null;
 }
@@ -66,6 +83,8 @@ export interface Project extends ProjectName {
     starts_on: string | null;
     ends_on: string | null;
     status: 'active' | 'archived';
+    latitude: number | null;
+    longitude: number | null;
     glossary_terms: string[];
     member_ids: string[];
     lock_version: number;
@@ -119,6 +138,8 @@ export interface Photo {
     taken_from: 'exif' | 'phone' | 'upload' | null;
     width: number;
     height: number;
+    /** A copy with notes drawn on it exists. */
+    marked: boolean;
     lock_version: number;
 }
 
@@ -250,4 +271,5 @@ export interface Member {
     email: string;
     role: Role;
     can_approve: boolean;
+    can_money: boolean;
 }

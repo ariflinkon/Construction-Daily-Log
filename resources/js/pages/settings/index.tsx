@@ -1,6 +1,7 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useCallback, useEffect, useState } from 'react';
 import { Form } from '@/components/form';
+import { PushSwitch } from '@/components/push';
 import { Button, ButtonAnchor, Notice, Section, Title } from '@/components/ui';
 import { refresh, useAct } from '@/lib/act';
 import { api } from '@/lib/api';
@@ -57,6 +58,7 @@ export default function Settings({ user, profile, audio_days }: Props) {
                     />
                 </div>
             </Section>
+            <PushSwitch />
             {(ai !== 'none' || user.ai_consent) && (
                 <Section title={t('settings.ai')}>
                     <div className="sheet grid gap-3 p-5">
