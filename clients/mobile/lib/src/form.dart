@@ -303,7 +303,7 @@ class _FormPageState extends State<FormPage> {
 }
 
 /// One of a list. Long names have more lines in the list, and one in the box.
-class Pick extends StatelessWidget {
+class Pick extends StatefulWidget {
   const Pick({
     required this.value,
     required this.options,
@@ -326,10 +326,27 @@ class Pick extends StatelessWidget {
   final String? Function(String?)? validator;
 
   @override
+  State<Pick> createState() => _PickState();
+}
+
+class _PickState extends State<Pick> {
+  /// Outlives the box, which is made anew with each choice. Without it the text box before gets the focus back, and the
+  /// keyboard comes up over the form.
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final all = [if (none != null) (null, none!), ...options];
+    final Pick(:value, :options, :none, :onChanged, :decoration, :validator) = widget;
+    final all = [if (none != null) (null, none), ...options];
     return DropdownButtonFormField<String?>(
       key: ValueKey(value),
+      focusNode: _focus,
       initialValue: value,
       isExpanded: true,
       itemHeight: null,

@@ -18,8 +18,12 @@ done
 flow() { echo "=== $1"; maestro test --no-ansi -e APP_ID="$app" --debug-output "$shots/debug-$1" "$flows/$1.yaml"; }
 
 failed=''
-# One that fails does not hide what comes after it.
-go() { flow "$1" || failed="$failed $1"; }
+# One that fails does not hide what comes after it, and does not leave the phone without a network.
+go() {
+    flow "$1" && return
+    failed="$failed $1"
+    [ "$(uname)" = Darwin ] || adb shell cmd connectivity airplane-mode disable
+}
 
 stage new
 flow sign-in

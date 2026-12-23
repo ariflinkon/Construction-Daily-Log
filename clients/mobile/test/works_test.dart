@@ -145,6 +145,27 @@ void main() {
       expect(find.byType(RecordFormScreen), findsNothing);
     });
 
+    check('a choice from a list does not bring the keyboard back', (app) async {
+      await show(app, RecordFormScreen('expense', project: site(app)));
+      await app.tester.showKeyboard(named('Amount'));
+      final keyboard = app.tester.testTextInput..hide();
+      await app.tap(
+        find.descendant(
+          of: find.byWidgetPredicate((one) => one is Labelled && one.label.startsWith('Category')),
+          matching: find.byIcon(Icons.arrow_drop_down),
+        ),
+      );
+      await app.tap(find.text('Transport').last);
+      expect(keyboard.isVisible, isFalse);
+      expect(
+        app.tester
+            .widget<EditableText>(find.descendant(of: named('Amount'), matching: find.byType(EditableText)))
+            .focusNode
+            .hasFocus,
+        isFalse,
+      );
+    });
+
     check('what the server refuses is said at the field', (app) async {
       app.server.answers['POST /records'] = (_) => throw ApiError(
         'VALIDATION_FAILED',

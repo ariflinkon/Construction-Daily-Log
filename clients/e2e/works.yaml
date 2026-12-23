@@ -27,6 +27,7 @@ appId: ${APP_ID}
 - extendedWaitUntil: { visible: 'Cash', timeout: 10000 }
 - tapOn: 'Cash'
 - extendedWaitUntil: { notVisible: 'bKash.*', timeout: 10000 }
+- scrollUntilVisible: { element: 'Save' }
 - tapOn: 'Save'
 - extendedWaitUntil: { visible: 'Expenses and vouchers.*', timeout: 30000 }
 - runFlow:
@@ -54,6 +55,7 @@ appId: ${APP_ID}
 - tapOn: 'Account .*'
 - extendedWaitUntil: { visible: 'Site cash.*', timeout: 30000 }
 - tapOn: 'Site cash.*'
+- scrollUntilVisible: { element: 'Save' }
 - tapOn: 'Save'
 - extendedWaitUntil: { notVisible: 'Save', timeout: 30000 }
 - takeScreenshot: 23-expense
@@ -85,5 +87,6 @@ appId: ${APP_ID}
 - tapOn: '(While using the app|Allow While Using App)'
 - extendedWaitUntil: { visible: '.*23\.[78][0-9]*, 90\.[34][0-9]*.*', timeout: 30000 }
 - takeScreenshot: 28-place
+- scrollUntilVisible: { element: 'Save' }
 - tapOn: 'Save'
 - extendedWaitUntil: { visible: 'Edit the project', timeout: 30000 }
