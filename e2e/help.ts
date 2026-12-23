@@ -12,19 +12,19 @@ export function watch(page: Page): string[] {
     page.context().on('requestfailed', (request) => lost.push(`${request.url()} ${request.failure()?.errorText}`));
     page.on('console', (message) => {
         // 409 is how Inertia sends the browser to another site, and an offline test loses its network on purpose.
-        // "Access control checks" on our own address is how Safari's engine reports a question whose page was left.
-        const left = new RegExp(`cannot load http://127\\.0\\.0\\.1:${port}/\\S+ due to access control checks`);
-        if (
-            message.type() === 'error' &&
-            !left.test(message.text()) &&
-            !/ 409 |ERR_INTERNET_DISCONNECTED|ERR_FAILED/.test(message.text())
-        ) {
+        if (message.type() === 'error' && !/ 409 |ERR_INTERNET_DISCONNECTED|ERR_FAILED/.test(message.text())) {
             problems.push(
                 `${message.text()} ${message.location().url} ${lost.filter((one) => one.startsWith(`${message.location().url} `)).join(', ')}`,
             );
         }
     });
-    page.on('pageerror', (error) => problems.push(error.stack ?? error.message));
+    // "Access control checks" on our own address is how Safari's engine reports a question whose page was left.
+    const left = new RegExp(`cannot load http://127\\.0\\.0\\.1:${port}/\\S+ due to access control checks`);
+    page.on('pageerror', (error) => {
+        if (!left.test(error.message)) {
+            problems.push(error.stack ?? error.message);
+        }
+    });
 
     return problems;
 }
