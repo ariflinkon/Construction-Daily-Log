@@ -1,8 +1,7 @@
 import 'base.dart';
-import 'history.dart';
-import 'more.dart';
 import 'sign_in.dart';
 import 'today.dart';
+import 'works/menu.dart';
 
 class SiteLog extends StatelessWidget {
   const SiteLog(this.site, {super.key});
@@ -45,22 +44,56 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  int _at = 0;
+  String _at = 'today';
 
   @override
   Widget build(BuildContext context) {
-    final t = context.t;
-    final news = Site.of(context).me?.unreadNotificationsCount ?? 0;
-    Widget more(IconData icon) => Badge(isLabelVisible: news > 0, label: Text(t.num_(news)), child: Icon(icon));
+    final site = Site.of(context), t = context.t;
+    final news = site.me?.unreadNotificationsCount ?? 0, rights = site.rights;
+    (String, String, Widget, Widget, Widget) place(
+      String name,
+      String label,
+      IconData icon,
+      IconData on,
+      Widget page,
+    ) => (name, label, Icon(icon), Icon(on), page);
+    // The first page, three of what this person uses most, and the way to everything.
     final places = [
-      (t('nav.today'), const Icon(Icons.today_outlined), const Icon(Icons.today)),
-      (t('nav.history'), const Icon(Icons.history), const Icon(Icons.history)),
-      (t('nav.more'), more(Icons.menu), more(Icons.menu)),
+      place('today', t('nav.today'), Icons.today_outlined, Icons.today, const TodayScreen()),
+      ...[
+        if (site.works.has('dashboard'))
+          place('dashboard', t('nav.overview'), Icons.dashboard_outlined, Icons.dashboard, const DashboardScreen()),
+        for (final (area, may, icon) in [
+          (Area.money, rights?.moneySee, Icons.payments),
+          (Area.people, rights?.peopleWrite, Icons.groups),
+          (Area.store, rights?.storeSee, Icons.warehouse),
+          (Area.schedule, rights?.read, Icons.calendar_month),
+        ])
+          if (may ?? false) place(area.name, area.title(t), area.icon, icon, AreaScreen(area)),
+      ].take(3),
+      (
+        'menu',
+        t('app.menu_all'),
+        Badge(isLabelVisible: news > 0, label: Text(t.num_(news)), child: const Icon(Icons.grid_view_outlined)),
+        const Icon(Icons.grid_view_rounded),
+        const MenuScreen(),
+      ),
     ];
-    final page = IndexedStack(index: _at, children: const [TodayScreen(), HistoryScreen(), MoreScreen()]);
-    void choose(int place) => setState(() => _at = place);
+    final found = places.indexWhere((one) => one.$1 == _at), at = found < 0 ? 0 : found;
+    final page = IndexedStack(
+      index: at,
+      children: [
+        // The others are built when somebody goes there.
+        for (final (n, (name, _, _, _, page)) in places.indexed)
+          _seen.contains(name) || n == at ? page : const SizedBox.shrink(),
+      ],
+    );
+    void choose(int place) => setState(() {
+      _at = places[place].$1;
+      _seen.add(_at);
+    });
     return PopScope(
-      canPop: _at == 0,
+      canPop: at == 0,
       onPopInvokedWithResult: (popped, _) => popped ? null : choose(0),
       child: MediaQuery.sizeOf(context).width >= 700
           ? Row(
@@ -73,10 +106,10 @@ class _HomeState extends State<Home> {
                       backgroundColor: context.tones.sheet,
                       indicatorColor: context.tones.noteWash,
                       labelType: NavigationRailLabelType.all,
-                      selectedIndex: _at,
+                      selectedIndex: at,
                       onDestinationSelected: choose,
                       destinations: [
-                        for (final (name, icon, selected) in places)
+                        for (final (_, name, icon, selected, _) in places)
                           NavigationRailDestination(icon: icon, selectedIcon: selected, label: Text(name)),
                       ],
                     ),
@@ -88,14 +121,16 @@ class _HomeState extends State<Home> {
           : Scaffold(
               body: page,
               bottomNavigationBar: NavigationBar(
-                selectedIndex: _at,
+                selectedIndex: at,
                 onDestinationSelected: choose,
                 destinations: [
-                  for (final (name, icon, selected) in places)
+                  for (final (_, name, icon, selected, _) in places)
                     NavigationDestination(icon: icon, selectedIcon: selected, label: name),
                 ],
               ),
             ),
     );
   }
+
+  final Set<String> _seen = {'today'};
 }

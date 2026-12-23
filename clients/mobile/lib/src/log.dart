@@ -6,6 +6,7 @@ import 'media.dart';
 import 'report.dart';
 import 'rows.dart';
 import 'today.dart';
+import 'works/known.dart';
 
 class LogScreen extends StatelessWidget {
   const LogScreen(this.id, {super.key});
@@ -134,6 +135,7 @@ class LogScreen extends StatelessWidget {
                   (t('day.hours_lost'), log.hoursLost == null ? null : t('day.hours', {'n': t.amount(log.hoursLost!)})),
                   (t('field.author'), log.author?.name),
                 ]),
+                _Forecast(log),
               ],
             ),
           ),
@@ -592,35 +594,35 @@ class _DayForm extends StatelessWidget {
       title: t('day.title'),
       values: log.json,
       fields: [
-        Field('summary_${log.language}', t('log.summary'), kind: Kind.area, optional: true, max: 3000),
+        Field('summary_${log.language}', t('log.summary'), kind: Input.area, optional: true, max: 3000),
         if (log.json['summary_$other'] != null)
-          Field('summary_$other', t('day.summary_$other'), kind: Kind.area, optional: true, max: 3000),
+          Field('summary_$other', t('day.summary_$other'), kind: Input.area, optional: true, max: 3000),
         Field(
           'weather',
           t('day.weather'),
-          kind: Kind.choice,
+          kind: Input.choice,
           optional: true,
           options: choices(t, 'weathers', config.weather),
         ),
         Field('weather_note', t('day.weather_note'), optional: true, max: 300),
-        Field('hours_lost', t('day.hours_lost_n'), kind: Kind.number, optional: true),
+        Field('hours_lost', t('day.hours_lost_n'), kind: Input.number, optional: true),
         Field(
           'log_type',
           t('day.type'),
-          kind: Kind.choice,
+          kind: Input.choice,
           options: [('normal', t('day.worked')), ('no_work', t('log.no_work'))],
         ),
         Field(
           'no_work_reason',
           t('no_work.reason'),
-          kind: Kind.choice,
+          kind: Input.choice,
           options: choices(t, 'no_work_reasons', config.noWorkReasons),
           when: (values) => values['log_type'] == 'no_work',
         ),
         // Printed reports carry the date and shift in their number, so they stay once there is one.
         if (log.revision == 1) ...[
-          Field('date', t('field.date'), kind: Kind.date),
-          Field('shift', t('field.shift'), kind: Kind.choice, options: choices(t, 'shifts', config.shifts)),
+          Field('date', t('field.date'), kind: Input.date),
+          Field('shift', t('field.shift'), kind: Input.choice, options: choices(t, 'shifts', config.shifts)),
         ],
       ],
       onSend: (values) async => site.work.patch(log, values),
@@ -697,7 +699,7 @@ class _Bottom extends StatelessWidget {
                     FormPage(
                       title: t('log.return'),
                       send: t('log.return'),
-                      fields: [Field('note', t('log.return_note'), kind: Kind.area, max: 500)],
+                      fields: [Field('note', t('log.return_note'), kind: Input.area, max: 500)],
                       onSend: (values) async => work.sendBack(log, values['note'] as String),
                     ),
                   ),
@@ -739,4 +741,32 @@ class _Bottom extends StatelessWidget {
       ],
     );
   }
+}
+
+/// What the forecast model says of that day. A person decides, because nobody measured it on the site.
+class _Forecast extends StatelessWidget {
+  const _Forecast(this.log);
+
+  final Log log;
+
+  @override
+  Widget build(BuildContext context) => !Site.of(context).works.has('weather')
+      ? const SizedBox.shrink()
+      : Known(
+          quiet: true,
+          waiting: const SizedBox.shrink(),
+          ask: (works) => works.weather(log.project.id, log.date),
+          builder: (context, weather) {
+            final t = context.t, day = weather.days.firstOrNull;
+            return day?.condition == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: Text(
+                      '${t('weather.seen', {'what': t.label('weathers', day!.condition), 'rain': t.amount(rounded(day.rain ?? 0, 1)), 'high': day.high == null ? '—' : t.amount(day.high!.round())})} ${t('weather.source')}',
+                      style: context.styles.bodySmall,
+                    ),
+                  );
+          },
+        );
 }

@@ -28,7 +28,10 @@ class RecordController extends Controller
 
     public function kinds(): JsonResponse
     {
-        return Api::ok(['kinds' => array_map(Kinds::describe(...), Kinds::names())]);
+        // The phone app has no page of the server to say what this person may open.
+        $may = fn (string $kind): array => ['see' => $this->tenant->can(Kinds::get($kind)['see']) || $this->tenant->can(Kinds::get($kind)['write']), 'write' => $this->tenant->can(Kinds::get($kind)['write'])];
+
+        return Api::ok(['kinds' => array_map(fn (string $kind): array => Kinds::describe($kind) + $may($kind), Kinds::names())]);
     }
 
     public function index(Request $request): JsonResponse

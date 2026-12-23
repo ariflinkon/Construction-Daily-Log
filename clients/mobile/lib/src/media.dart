@@ -1,7 +1,9 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'base.dart';
 import 'form.dart';
+import 'works/marks.dart';
 
 /// Files of the server that were seen once stay on the phone, so they are there without a network too.
 class Kept {
@@ -109,6 +111,46 @@ class _PictureState extends State<Picture> {
         );
 }
 
+/// The photo with what somebody drew on it. The copy on the phone is shown until the newest one is here.
+class MarkedPicture extends StatefulWidget {
+  const MarkedPicture(this.photo, {this.label, super.key});
+
+  final Photo photo;
+  final String? label;
+
+  @override
+  State<MarkedPicture> createState() => _MarkedPictureState();
+}
+
+class _MarkedPictureState extends State<MarkedPicture> {
+  late final File _file = Site.read(context).store.file('kept/${widget.photo.id}.marked.jpg');
+  Uint8List? _bytes;
+
+  @override
+  void initState() {
+    super.initState();
+    _bytes = _file.existsSync() ? _file.readAsBytesSync() : null;
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final bytes = await Site.read(context).client.markedPhoto(widget.photo.id);
+      _file.writeAsBytesSync(bytes);
+      if (mounted) {
+        setState(() => _bytes = bytes);
+      }
+    } on Exception {
+      // The copy, or the photo without marks, stays.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => _bytes == null
+      ? Picture(widget.photo, label: widget.label)
+      : Image.memory(_bytes!, fit: BoxFit.contain, gaplessPlayback: true, semanticLabel: widget.label);
+}
+
 String? captionOf(Texts t, Photo photo) =>
     t.isBangla ? photo.captionBn ?? photo.captionEn : photo.captionEn ?? photo.captionBn;
 
@@ -181,7 +223,7 @@ class Photos extends StatelessWidget {
   }
 }
 
-class PhotoScreen extends StatelessWidget {
+class PhotoScreen extends StatefulWidget {
   const PhotoScreen(this.log, this.photo, {required this.editable, super.key});
 
   final String log;
@@ -189,11 +231,19 @@ class PhotoScreen extends StatelessWidget {
   final bool editable;
 
   @override
+  State<PhotoScreen> createState() => _PhotoScreenState();
+}
+
+class _PhotoScreenState extends State<PhotoScreen> {
+  /// How often the marks were changed here.
+  int _drawn = 0;
+
+  @override
   Widget build(BuildContext context) {
     final site = Site.of(context), t = context.t, work = site.work;
-    final log = site.store.log(this.log);
+    final log = site.store.log(widget.log);
     final photos = log?.photos ?? const <Photo>[];
-    final at = photos.indexWhere((one) => one.id == this.photo);
+    final at = photos.indexWhere((one) => one.id == widget.photo);
     if (log == null || at < 0) {
       return Screen(title: t('capture.photos'), children: [Notice(t('app.photo_gone'))]);
     }
@@ -229,7 +279,11 @@ class PhotoScreen extends StatelessWidget {
                 ),
                 body: InteractiveViewer(
                   maxScale: 6,
-                  child: Center(child: Picture(photo, label: captionOf(t, photo) ?? title)),
+                  child: Center(
+                    child: photo.marked
+                        ? MarkedPicture(photo, label: captionOf(t, photo) ?? title)
+                        : Picture(photo, label: captionOf(t, photo) ?? title),
+                  ),
                 ),
               ),
             ),
@@ -237,11 +291,23 @@ class PhotoScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               child: AspectRatio(
                 aspectRatio: (photo.width / photo.height).clamp(0.8, 2),
-                child: Picture(photo, label: captionOf(t, photo) ?? title),
+                child: photo.marked
+                    ? MarkedPicture(photo, key: ValueKey(_drawn), label: captionOf(t, photo) ?? title)
+                    : Picture(photo, label: captionOf(t, photo) ?? title),
               ),
             ),
           ),
         ),
+        if (site.writes && site.works.has('marks'))
+          Press(
+            t(photo.marked ? 'marks.change' : 'marks.start'),
+            icon: Icons.draw_outlined,
+            onPressed: () async {
+              if (await go<Photo>(context, MarksScreen(photo)) != null && mounted) {
+                setState(() => _drawn++);
+              }
+            },
+          ),
         if (photo.takenAt != null)
           Text(
             t(photo.takenFrom == 'upload' ? 'photo.uploaded' : 'photo.taken', {'time': t.time(photo.takenAt!)}),
@@ -249,7 +315,7 @@ class PhotoScreen extends StatelessWidget {
           ),
       ],
     );
-    if (!editable) {
+    if (!widget.editable) {
       return Screen(
         title: title,
         children: [
@@ -264,22 +330,22 @@ class PhotoScreen extends StatelessWidget {
       above: picture,
       values: photo.json,
       fields: [
-        Field('caption_${log.language}', t('photo.caption'), kind: Kind.area, optional: true, max: 500),
+        Field('caption_${log.language}', t('photo.caption'), kind: Input.area, optional: true, max: 500),
         Field(
           'category',
           t('photo.category'),
-          kind: Kind.choice,
+          kind: Input.choice,
           optional: true,
           options: choices(t, 'photo_categories', site.store.config?.photoCategories ?? const []),
         ),
         Field(
           'related_section',
           t('photo.section'),
-          kind: Kind.choice,
+          kind: Input.choice,
           optional: true,
           options: choices(t, 'sections', sections),
         ),
-        Field('include_in_report', t('photo.include'), kind: Kind.check),
+        Field('include_in_report', t('photo.include'), kind: Input.check),
       ],
       below: (context, close) => Wrap(
         spacing: 8,
@@ -482,7 +548,7 @@ class _WordsForm extends StatelessWidget {
         Field(
           'transcript',
           t('voice.words'),
-          kind: Kind.area,
+          kind: Input.area,
           max: 20000,
           hint: Site.read(context).hears ? t('voice.edit_hint') : null,
         ),

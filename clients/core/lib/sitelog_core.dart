@@ -8,3 +8,4 @@ export 'src/text.dart';
 export 'src/theme.dart';
 export 'src/util.dart';
 export 'src/work.dart';
+export 'src/works.dart';

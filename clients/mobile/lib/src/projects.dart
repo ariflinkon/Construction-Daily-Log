@@ -1,5 +1,7 @@
 import 'base.dart';
 import 'form.dart';
+import 'place.dart';
+import 'works/project.dart';
 
 class ProjectsScreen extends StatelessWidget {
   const ProjectsScreen({super.key});
@@ -36,10 +38,8 @@ class ProjectsScreen extends StatelessWidget {
                 ListTile(
                   title: Text(t.project(project.nameBn, project.nameEn)),
                   subtitle: Text([project.code, ?project.location].join(', ')),
-                  trailing: project.status == 'active'
-                      ? (writes ? const Icon(Icons.chevron_right) : null)
-                      : Tag(t('projects.archived')),
-                  onTap: writes ? () => go(context, ProjectForm(project: project.id)) : null,
+                  trailing: project.status == 'active' ? const Icon(Icons.chevron_right) : Tag(t('projects.archived')),
+                  onTap: () => go(context, ProjectScreen(project.id)),
                 ),
             ],
           ),
@@ -66,10 +66,17 @@ class _ProjectFormState extends State<ProjectForm> {
     final site = Site.of(context), t = context.t, store = site.store;
     final project = widget.project == null ? null : store.project(widget.project!);
     final active = project?.status == 'active';
+    String words(String locale) => Texts(locale, 'en')('projects.place_wrong');
     return FormPage(
       title: t(project == null ? 'projects.add' : 'projects.edit'),
       send: t(project == null ? 'projects.add' : 'common.save'),
-      values: project == null ? const {} : {...project.json, 'glossary_terms': project.glossaryTerms.join(', ')},
+      values: project == null
+          ? const {}
+          : {
+              ...project.json,
+              'glossary_terms': project.glossaryTerms.join(', '),
+              if (project.latitude != null) 'place': '${project.latitude}, ${project.longitude}',
+            },
       fields: [
         Field('name_bn', t('projects.name_bn')),
         Field('name_en', t('projects.name_en'), optional: true, hint: t('projects.name_en_hint')),
@@ -77,14 +84,26 @@ class _ProjectFormState extends State<ProjectForm> {
         Field('client', t('projects.client'), optional: true),
         Field('consultant', t('projects.consultant'), optional: true),
         Field('location', t('projects.location'), optional: true, max: 400),
-        Field('starts_on', t('projects.starts'), kind: Kind.date, optional: true),
-        Field('ends_on', t('projects.ends'), kind: Kind.date, optional: true),
+        Field(
+          'place',
+          t('projects.place'),
+          optional: true,
+          max: 60,
+          hint: t('projects.place_note'),
+          find: t('projects.i_am_here'),
+          onFind: () async {
+            final at = await askPlace(context);
+            return at == null ? null : '${at.latitude}, ${at.longitude}';
+          },
+        ),
+        Field('starts_on', t('projects.starts'), kind: Input.date, optional: true),
+        Field('ends_on', t('projects.ends'), kind: Input.date, optional: true),
         // For the AI that hears recordings.
         if (site.hears)
           Field(
             'glossary_terms',
             t('projects.words'),
-            kind: Kind.area,
+            kind: Input.area,
             optional: true,
             max: 5000,
             hint: t('projects.words_hint'),
@@ -115,8 +134,14 @@ class _ProjectFormState extends State<ProjectForm> {
               ],
             ),
       onSend: (values) async {
+        final typed = values.remove('place') as String?, place = readPlace(typed ?? '');
+        if (place == null) {
+          throw ApiError('VALIDATION', bn: words('bn'), en: words('en'));
+        }
         final body = {
           ...values,
+          'latitude': place.$1,
+          'longitude': place.$2,
           if (site.hears)
             'glossary_terms': [
               for (final word in ((values['glossary_terms'] as String?) ?? '').split(RegExp('[,\n،]')))
@@ -130,4 +155,18 @@ class _ProjectFormState extends State<ProjectForm> {
       },
     );
   }
+}
+
+/// "23.81, 90.41" as a phone or a map writes it. Null when it is something else.
+(double?, double?)? readPlace(String text) {
+  final parts = [
+    for (final one in englishDigits(text).split(RegExp(r'[,\s]+')))
+      if (one.isNotEmpty) double.tryParse(one),
+  ];
+  if (parts.isEmpty) {
+    return (null, null);
+  }
+  return parts.length == 2 && !parts.contains(null) && parts[0]!.abs() <= 90 && parts[1]!.abs() <= 180
+      ? (parts[0], parts[1])
+      : null;
 }

@@ -99,6 +99,8 @@ class FakePhone implements Phone {
   final opened = <Uri>[];
   final saved = <String>[];
   bool opens = true;
+  Place? spot;
+  List<Attachment> files = [];
   int laters = 0;
   final changes = StreamController<void>.broadcast();
 
@@ -125,6 +127,10 @@ class FakePhone implements Phone {
   Future<List<File>> takePhoto() async => pictures;
   @override
   Future<List<File>> choosePhotos(int limit) async => pictures;
+  @override
+  Future<List<Attachment>> chooseFiles({bool sheets = false}) async => files;
+  @override
+  Future<Place?> place() async => spot;
   @override
   Future<List<File>> lostPhotos() async => [];
   @override

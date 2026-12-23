@@ -48,6 +48,14 @@ class ApiError implements Exception {
   String toString() => 'ApiError($code)';
 }
 
+/// A file that goes along with a form.
+class Attachment {
+  const Attachment(this.name, this.bytes);
+
+  final String name;
+  final Uint8List bytes;
+}
+
 /// Small secrets, in the keystore of the system.
 abstract interface class Vault {
   Future<String?> read(String name);
@@ -100,21 +108,46 @@ class Client with Api {
     String path,
     T Function(Object? data) read, {
     Json? body,
+    Attachment? upload,
+    Map<String, String> form = const {},
     Map<String, Object?> query = const {},
     String? key,
     bool open = false,
     bool signed = false,
   }) async {
+    final (type, bytes) = upload != null
+        ? _parts(upload, form)
+        : ('application/json', body == null ? null : utf8.encode(jsonEncode(body)));
     final response = await _send(
       method,
       path,
       query: query,
-      bytes: body == null ? null : utf8.encode(jsonEncode(body)),
-      headers: {if (body != null) 'Content-Type': 'application/json', 'Idempotency-Key': ?key},
+      bytes: bytes,
+      headers: {if (bytes != null) 'Content-Type': type, 'Idempotency-Key': ?key},
       open: open,
       signed: signed,
     );
     return read(_decode(response));
+  }
+
+  /// The edge between the parts is made from the file, so the same call sent twice is the same to the last byte.
+  static (String, List<int>) _parts(Attachment file, Map<String, String> form) {
+    final edge = 'part-${sha256Hex(file.bytes)}';
+    final name = file.name.replaceAll(RegExp(r'["\r\n\\]'), '_');
+    final bytes = BytesBuilder(copy: false);
+    for (final MapEntry(:key, :value) in form.entries) {
+      bytes.add(utf8.encode('--$edge\r\nContent-Disposition: form-data; name="$key"\r\n\r\n$value\r\n'));
+    }
+    bytes
+      ..add(
+        utf8.encode(
+          '--$edge\r\nContent-Disposition: form-data; name="file"; filename="$name"\r\n'
+          'Content-Type: application/octet-stream\r\n\r\n',
+        ),
+      )
+      ..add(file.bytes)
+      ..add(utf8.encode('\r\n--$edge--\r\n'));
+    return ('multipart/form-data; boundary=$edge', bytes.takeBytes());
   }
 
   @override

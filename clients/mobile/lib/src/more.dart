@@ -2,61 +2,9 @@ import 'base.dart';
 import 'capture.dart';
 import 'form.dart';
 import 'log.dart';
-import 'projects.dart';
 import 'report.dart';
 import 'today.dart';
 import 'update.dart';
-
-class MoreScreen extends StatelessWidget {
-  const MoreScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final site = Site.of(context), t = context.t;
-    final me = site.me;
-    final news = me?.unreadNotificationsCount ?? 0;
-    Widget row(IconData icon, String name, Widget page, {Widget? trailing}) => ListTile(
-      leading: Icon(icon),
-      title: Text(name),
-      trailing: trailing ?? const Icon(Icons.chevron_right),
-      onTap: () => go(context, page),
-    );
-    return Screen(
-      title: t('nav.more'),
-      children: [
-        if (me != null)
-          Section(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(me.user.name, style: context.styles.titleMedium),
-                Text(
-                  '${me.company.name}, ${t('role.${me.company.role}')}',
-                  style: TextStyle(color: context.tones.soft),
-                ),
-              ],
-            ),
-          ),
-        Section(
-          child: Sheet(
-            children: [
-              row(
-                Icons.notifications_outlined,
-                t('nav.notifications'),
-                const NewsScreen(),
-                trailing: news == 0 ? null : Tag(t('nav.unread', {'n': news}), tone: Tone.gap),
-              ),
-              row(Icons.apartment, t('nav.projects'), const ProjectsScreen()),
-              row(Icons.inventory_2_outlined, t('nav.materials'), const MaterialsScreen()),
-              row(Icons.summarize_outlined, t('nav.summaries'), const SummariesScreen()),
-              row(Icons.settings_outlined, t('nav.settings'), const SettingsScreen()),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
 
 /// Something that only the server knows. It is loaded when the page opens, and again when [of] changes.
 class Loaded<T> extends StatefulWidget {
@@ -390,20 +338,20 @@ class _SummaryFormState extends State<_SummaryForm> {
       send: t('summaries.make'),
       values: {'project_id': projects.first.$1, 'type': 'weekly', 'to': dayOf(clock.now()), 'language': t.locale},
       fields: [
-        Field('project_id', t('field.project'), kind: Kind.choice, options: projects),
+        Field('project_id', t('field.project'), kind: Input.choice, options: projects),
         Field(
           'type',
           t('summaries.type'),
-          kind: Kind.choice,
+          kind: Input.choice,
           options: [
             for (final type in const ['weekly', 'monthly']) (type, t('summaries.$type')),
           ],
         ),
-        Field('to', t('summaries.last_day'), kind: Kind.date),
+        Field('to', t('summaries.last_day'), kind: Input.date),
         Field(
           'language',
           t('report.language'),
-          kind: Kind.choice,
+          kind: Input.choice,
           options: [
             for (final one in const ['bn', 'en']) (one, t('report.$one')),
           ],
@@ -594,13 +542,17 @@ class SettingsScreen extends StatelessWidget {
 Future<void> signOut(BuildContext context) async {
   final site = Site.read(context), t = site.texts;
   final left = site.store.unsent;
-  final waiting = left.logs + left.open;
+  final waiting = left.logs + left.open + left.papers;
   final sure = await ask(
     context,
     title: t('app.sign_out_sure'),
     text: waiting == 0
         ? t('app.sign_out_text')
-        : t('app.sign_out_unsent', {'n': waiting, 'voices': left.voices, 'photos': left.photos}),
+        : [
+            if (left.logs + left.open > 0)
+              t('app.sign_out_unsent', {'n': left.logs + left.open, 'voices': left.voices, 'photos': left.photos}),
+            if (left.papers > 0) t('app.sign_out_papers', {'n': left.papers}),
+          ].join('\n\n'),
     yes: t(waiting == 0 ? 'nav.logout' : 'app.sign_out_lose'),
     danger: waiting > 0,
   );

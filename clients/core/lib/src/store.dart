@@ -43,6 +43,32 @@ class Media {
   final bool ready;
 }
 
+/// A new record that the server does not have yet: an expense or the attendance of a day, written without a network.
+class Paper {
+  Paper(Row row)
+    : id = row['id'] as String,
+      title = row['title'] as String,
+      body = jsonDecode(row['body'] as String) as Json,
+      files = (jsonDecode(row['files'] as String) as List).cast(),
+      record = row['record'] as String?,
+      error = row['error'] == null ? null : ApiError.fromJson(jsonDecode(row['error'] as String) as Json),
+      at = row['at'] as String;
+
+  final String id;
+  final String title;
+
+  /// What POST /records gets.
+  final Json body;
+
+  /// Each with its key, its name and its path inside the folder of the owner.
+  final List<Json> files;
+
+  /// The server has the record itself, and only files are missing.
+  final String? record;
+  final ApiError? error;
+  final String at;
+}
+
 /// The copy on this device, of one person in one company: what the server said, what is not sent yet, and what is
 /// being captured. The background worker opens the same file, so nothing is kept only in memory.
 class Store extends ChangeNotifier {
@@ -67,6 +93,9 @@ class Store extends ChangeNotifier {
   final Directory folder;
   final Database _db;
 
+  /// Goes up when a record changed on the server through this device, so open lists ask again.
+  final ValueNotifier<int> round = ValueNotifier(0);
+
   /// Each step is applied once and never changed afterwards.
   static const _steps = [
     '''
@@ -84,6 +113,11 @@ class Store extends ChangeNotifier {
       CREATE TABLE changes (seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, log TEXT NOT NULL, kind TEXT NOT NULL, target TEXT,
         body TEXT NOT NULL, base TEXT NOT NULL, version INTEGER, error TEXT, at TEXT NOT NULL);
       CREATE INDEX changes_log ON changes (log, seq);
+    ''',
+    '''
+      CREATE TABLE answers (name TEXT PRIMARY KEY, json TEXT NOT NULL, at TEXT NOT NULL);
+      CREATE INDEX answers_at ON answers (at);
+      CREATE TABLE papers (id TEXT PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, files TEXT NOT NULL, record TEXT, error TEXT, at TEXT NOT NULL);
     ''',
   ];
 
@@ -459,6 +493,83 @@ class Store extends ChangeNotifier {
     files.forEach(_remove);
   }
 
+  // ---- what the server said last, and new records
+
+  static const _answers = 400;
+
+  (String, String)? answer(String name) {
+    final row = _db.select('SELECT json, at FROM answers WHERE name = ?', [name]).firstOrNull;
+    return row == null ? null : (row['json'] as String, row['at'] as String);
+  }
+
+  /// Nobody waits for this, so nobody is told.
+  void putAnswer(String name, String json) => _write(() {
+    _db.execute(
+      'INSERT INTO answers VALUES (?, ?, ?) ON CONFLICT DO UPDATE SET json = excluded.json, at = excluded.at',
+      [name, json, DateTime.now().toUtc().toIso8601String()],
+    );
+    _db.execute('DELETE FROM answers WHERE at < (SELECT at FROM answers ORDER BY at DESC LIMIT 1 OFFSET $_answers)');
+  });
+
+  List<Paper> papers() => [for (final row in _db.select('SELECT * FROM papers ORDER BY at')) Paper(row)];
+
+  Paper? paper(String id) {
+    final row = _db.select('SELECT * FROM papers WHERE id = ?', [id]).firstOrNull;
+    return row == null ? null : Paper(row);
+  }
+
+  void keepPaper(String id, Json body, {required String title, List<Attachment> files = const []}) {
+    final kept = <Json>[];
+    for (final one in files) {
+      final key = newId(), path = 'media/$key';
+      file(path).writeAsBytesSync(one.bytes, flush: true);
+      kept.add({'key': key, 'name': one.name, 'path': path});
+    }
+    dropPaper(id);
+    together(
+      () => _db.execute('INSERT INTO papers (id, title, body, files, at) VALUES (?, ?, ?, ?, ?)', [
+        id,
+        title,
+        jsonEncode(body),
+        jsonEncode(kept),
+        DateTime.now().toUtc().toIso8601String(),
+      ]),
+    );
+  }
+
+  void paperArrived(String id, String record) =>
+      together(() => _db.execute('UPDATE papers SET record = ?, error = NULL WHERE id = ?', [record, id]));
+
+  void paperFileArrived(Paper paper, Json sent) {
+    together(
+      () => _db.execute('UPDATE papers SET files = ? WHERE id = ?', [
+        jsonEncode([
+          for (final one in paper.files)
+            if (one['key'] != sent['key']) one,
+        ]),
+        paper.id,
+      ]),
+    );
+    _remove(file(sent['path'] as String));
+  }
+
+  void stopPaper(String id, ApiError? error) => together(
+    () => _db.execute('UPDATE papers SET error = ? WHERE id = ?', [
+      error == null ? null : jsonEncode(error.toJson()),
+      id,
+    ]),
+  );
+
+  void dropPaper(String id) {
+    final old = paper(id);
+    if (old != null) {
+      together(() => _db.execute('DELETE FROM papers WHERE id = ?', [id]));
+      for (final one in old.files) {
+        _remove(file(one['path'] as String));
+      }
+    }
+  }
+
   // ---- capturing
 
   List<Json> captures() => [
@@ -541,13 +652,14 @@ class Store extends ChangeNotifier {
   }
 
   /// How much on this device is not on the server yet.
-  ({int logs, int voices, int photos, int open}) get unsent {
+  ({int logs, int voices, int photos, int open, int papers}) get unsent {
     int count(String sql) => _db.select(sql).first.values.first! as int;
     return (
       logs: count('SELECT count(DISTINCT log) FROM changes'),
       voices: count("SELECT count(*) FROM media WHERE kind = 'voice'"),
       photos: count("SELECT count(*) FROM media WHERE kind = 'photo'"),
       open: count('SELECT count(*) FROM captures'),
+      papers: count('SELECT count(*) FROM papers'),
     );
   }
 }

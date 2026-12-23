@@ -71,11 +71,8 @@ String quote(String text) =>
 
 // ---- API
 
-/// Money, people, store, contracts and papers (docs/WORKS.md) are on the web. The apps have no pages for them.
-final _webOnly = RegExp(
-  '^/(kinds|records|choices|prefill|record-files|figures|records-file|books|templates|boq|papers|options|portals|keys|webhooks|push-key|push-devices|timeline|weather)'
-  r'\b|^/projects/\{project\}/(handover|template|boq)$|^/photos/\{photo\}/marke?[ds]$',
-);
+/// What only the owner needs, at a desk: rates, the pages for clients, keys for programs and alerts of a browser.
+final _webOnly = RegExp(r'^/(options|portals|keys|webhooks|push-key|push-devices)\b');
 
 String client(YamlMap whole) {
   final paths = {
@@ -121,12 +118,16 @@ String client(YamlMap whole) {
     final fields = StringBuffer();
     for (final MapEntry(:key, :value) in (schema['properties'] as YamlMap).entries) {
       final (dart, read) = type(value, '$name${upper((key as String).replaceAll('.', '_'))}');
-      fields.writeln("  $dart get ${lower(key.replaceAll('.', '_'))} => ${read("json['$key']")};");
+      final said = lower(key.replaceAll('.', '_'));
+      fields.writeln("  $dart get ${said == 'new' ? 'fresh' : said} => ${read("json['$key']")};");
     }
     types.writeln('\nextension type const $name(Json json) {\n$fields}');
   }
 
   type = (raw, name) {
+    if (raw == true) {
+      return ('Object?', (at) => at);
+    }
     final schema = raw! as YamlMap;
     if (schema[r'$ref'] case final String ref) {
       final to = ref.split('/').last;
@@ -149,6 +150,9 @@ String client(YamlMap whole) {
     final given = schema['type'];
     final kinds = given is YamlList ? given.toList() : [given];
     final maybe = kinds.contains('null') || ((schema['enum'] as YamlList?)?.contains(null) ?? false) ? '?' : '';
+    if (kinds.where((one) => one != 'null').length > 1) {
+      return ('Object?', (at) => at);
+    }
     final kind = kinds.firstWhere((one) => one != 'null', orElse: () => null);
     switch (kind) {
       case 'string' || null:
@@ -189,7 +193,7 @@ String client(YamlMap whole) {
 
   out.writeln('\n/// Every address of the API. A refusal is thrown as [ApiError].');
   out.writeln(
-    'mixin Api {\n  Future<T> call<T>(String method, String path, T Function(Object? data) read, {Json? body, Map<String, Object?> query, String? key, bool open, bool signed});',
+    'mixin Api {\n  Future<T> call<T>(String method, String path, T Function(Object? data) read, {Json? body, Attachment? upload, Map<String, String> form, Map<String, Object?> query, String? key, bool open, bool signed});',
   );
   out.writeln(
     '  Future<Uint8List> file(String path, {Map<String, Object?> query});\n  Future<Upload> part(String path, Uint8List bytes);',
@@ -236,11 +240,19 @@ String client(YamlMap whole) {
       final before = [for (final name in inPath) name == 'number' ? 'int $name' : 'String $name'];
       if (!content.containsKey('application/json')) {
         out.writeln(
-          "$said\n  Future<Uint8List> $id(${[...before, if (ask.isNotEmpty) '{${ask.join(', ')}}'].join(', ')}) => file($address$query);",
+          "$said\n  Future<Uint8List> $id(${[...before, if (ask.isNotEmpty) '{${ask.join(', ')}}'].join(', ')}) => this.file($address$query);",
         );
         continue;
       }
-      final body = operation['requestBody'] != null;
+      final sent = (operation['requestBody'] as YamlMap?)?['content'] as YamlMap?;
+      final body = sent?.containsKey('application/json') ?? false;
+      // A file, and the words that go with it.
+      final parts = ((sent?['multipart/form-data'] as YamlMap?)?['schema'] as YamlMap?)?['properties'] as YamlMap?;
+      final words = [
+        for (final name in parts?.keys ?? const <Object?>[])
+          if (name != 'file') name as String,
+      ];
+      ask.insertAll(0, [for (final name in words) 'required String $name']);
       final signed = parameters.any((one) => one['name'] == 'X-App-Signature');
       final open = operation['security'] is YamlList && (operation['security'] as YamlList).isEmpty;
       if (parameters.any((one) => one['name'] == 'Idempotency-Key')) {
@@ -253,9 +265,10 @@ String client(YamlMap whole) {
           ? ('void', (String at) => 'null')
           : type(data, upper(id.replaceFirstMapped(RegExp('^.'), (first) => first[0]!.toUpperCase())));
       out.writeln(
-        '$said\n  Future<$dart> $id(${[...before, if (body) 'Json body', if (ask.isNotEmpty) '{${ask.join(', ')}}'].join(', ')}) => '
+        '$said\n  Future<$dart> $id(${[...before, if (body) 'Json body', if (parts != null) 'Attachment upload', if (ask.isNotEmpty) '{${ask.join(', ')}}'].join(', ')}) => '
         "call('${method.toUpperCase()}', $address, (data) => ${read('data')}"
-        "${body ? ', body: body' : ''}$query${ask.contains('required String key') ? ', key: key' : ''}${open ? ', open: true' : ''}${signed ? ', signed: true' : ''});",
+        "${body ? ', body: body' : ''}${parts == null ? '' : ', upload: upload'}"
+        "${words.isEmpty ? '' : ', form: {${words.map((name) => "'$name': $name").join(', ')}}'}$query${ask.contains('required String key') ? ', key: key' : ''}${open ? ', open: true' : ''}${signed ? ', signed: true' : ''});",
       );
     }
   }

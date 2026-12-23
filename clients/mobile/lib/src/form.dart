@@ -2,24 +2,26 @@ import 'package:flutter/services.dart';
 
 import 'base.dart';
 
-enum Kind { text, area, number, date, choice, check }
+enum Input { text, area, number, date, choice, check }
 
 class Field {
   const Field(
     this.name,
     this.label, {
-    this.kind = Kind.text,
+    this.kind = Input.text,
     this.optional = false,
     this.max = 200,
     this.options = const [],
     this.suggestions = const [],
     this.hint,
     this.when,
+    this.find,
+    this.onFind,
   });
 
   final String name;
   final String label;
-  final Kind kind;
+  final Input kind;
   final bool optional;
   final int max;
 
@@ -28,6 +30,10 @@ class Field {
   final List<String> suggestions;
   final String? hint;
   final bool Function(Json values)? when;
+
+  /// A button below that fills the box in, such as with the place of the phone.
+  final String? find;
+  final Future<String?> Function()? onFind;
 }
 
 /// A form on a page of its own. It closes when [onSend] worked, and asks before it throws typed text away.
@@ -72,14 +78,14 @@ class _FormPageState extends State<FormPage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     for (final field in widget.fields) {
-      if (const {Kind.text, Kind.area, Kind.number}.contains(field.kind)) {
+      if (const {Input.text, Input.area, Input.number}.contains(field.kind)) {
         final value = _values[field.name];
         _typed.putIfAbsent(
           field.name,
           () => TextEditingController(
             text: value == null
                 ? ''
-                : field.kind == Kind.number
+                : field.kind == Input.number
                 ? _t.num_(value is double && value == value.truncate() ? value.toInt() : value as Object)
                 : '$value',
           ),
@@ -98,10 +104,10 @@ class _FormPageState extends State<FormPage> {
 
   String? _wrong(Field field) {
     final text = _typed[field.name]?.text.trim();
-    if (field.kind == Kind.number && !readNumber(text!).good) {
+    if (field.kind == Input.number && !readNumber(text!).good) {
       return _t('form.number');
     }
-    final empty = text != null ? text.isEmpty : field.kind != Kind.check && _values[field.name] == null;
+    final empty = text != null ? text.isEmpty : field.kind != Input.check && _values[field.name] == null;
     return empty && !field.optional ? _t('form.required') : null;
   }
 
@@ -117,8 +123,8 @@ class _FormPageState extends State<FormPage> {
     for (final field in widget.fields.where((field) => field.when?.call(_values) ?? true)) {
       final text = _typed[field.name]?.text.trim();
       values[field.name] = switch (field.kind) {
-        Kind.number => readNumber(text!).value,
-        Kind.text || Kind.area => text!.isEmpty ? null : text,
+        Input.number => readNumber(text!).value,
+        Input.text || Input.area => text!.isEmpty ? null : text,
         _ => _values[field.name],
       };
     }
@@ -196,11 +202,11 @@ class _FormPageState extends State<FormPage> {
   );
 
   Widget _field(BuildContext context, Field field) {
-    final label = field.optional && field.kind != Kind.check
+    final label = field.optional && field.kind != Input.check
         ? '${field.label} (${context.t('common.optional')})'
         : field.label;
     final look = InputDecoration(helperText: field.hint, helperMaxLines: 6);
-    if (field.kind == Kind.check) {
+    if (field.kind == Input.check) {
       return CheckboxListTile(
         contentPadding: EdgeInsets.zero,
         controlAffinity: ListTileControlAffinity.leading,
@@ -211,7 +217,7 @@ class _FormPageState extends State<FormPage> {
     }
     final Widget input;
     switch (field.kind) {
-      case Kind.choice:
+      case Input.choice:
         input = Pick(
           key: ValueKey(field.name),
           value: _values[field.name] as String?,
@@ -221,7 +227,7 @@ class _FormPageState extends State<FormPage> {
           validator: (_) => _wrong(field),
           onChanged: (value) => _set(field.name, value),
         );
-      case Kind.date:
+      case Input.date:
         input = DateField(
           value: _values[field.name] as String?,
           onChanged: (value) => _set(field.name, value),
@@ -229,7 +235,7 @@ class _FormPageState extends State<FormPage> {
           clear: field.optional,
         );
       default:
-        final number = field.kind == Kind.number;
+        final number = field.kind == Input.number;
         input = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -239,16 +245,37 @@ class _FormPageState extends State<FormPage> {
               decoration: look,
               keyboardType: number
                   ? const TextInputType.numberWithOptions(decimal: true)
-                  : field.kind == Kind.area
+                  : field.kind == Input.area
                   ? TextInputType.multiline
                   : null,
               textCapitalization: TextCapitalization.sentences,
-              minLines: field.kind == Kind.area ? 3 : 1,
-              maxLines: field.kind == Kind.area ? 8 : 1,
+              minLines: field.kind == Input.area ? 3 : 1,
+              maxLines: field.kind == Input.area ? 8 : 1,
               inputFormatters: number ? null : [LengthLimitingTextInputFormatter(field.max)],
               validator: (_) => _wrong(field),
               onChanged: (_) => _changed ? null : setState(() => _changed = true),
             ),
+            if (field.onFind != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Doing(
+                  label: field.find!,
+                  icon: Icons.my_location,
+                  look: Look.quiet,
+                  work: () async {
+                    final found = await field.onFind!();
+                    if (!mounted) {
+                      return;
+                    }
+                    if (found == null) {
+                      say(this.context, _t('app.place_failed'));
+                    } else {
+                      _typed[field.name]!.text = found;
+                      setState(() => _changed = true);
+                    }
+                  },
+                ),
+              ),
             if (field.suggestions.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -373,12 +400,24 @@ class Labelled extends StatelessWidget {
 }
 
 class DateField extends StatelessWidget {
-  const DateField({required this.value, required this.onChanged, this.validator, this.clear = false, super.key});
+  const DateField({
+    required this.value,
+    required this.onChanged,
+    this.validator,
+    this.clear = false,
+    this.month = false,
+    this.wrong,
+    super.key,
+  });
 
   final String? value;
   final ValueChanged<String?> onChanged;
   final String? Function(String?)? validator;
   final bool clear;
+
+  /// Only the month counts.
+  final bool month;
+  final String? wrong;
 
   @override
   Widget build(BuildContext context) => FormField<String>(
@@ -401,7 +440,7 @@ class DateField extends StatelessWidget {
         button: true,
         child: InputDecorator(
           decoration: InputDecoration(
-            errorText: state.errorText,
+            errorText: wrong ?? state.errorText,
             suffixIcon: clear && value != null
                 ? IconButton(
                     icon: const Icon(Icons.close),
@@ -410,7 +449,13 @@ class DateField extends StatelessWidget {
                   )
                 : const Icon(Icons.calendar_today_outlined, size: 20),
           ),
-          child: Text(value == null ? context.t('common.choose') : context.t.date(value!)),
+          child: Text(
+            value == null
+                ? context.t('common.choose')
+                : month
+                ? context.t.month(value!)
+                : context.t.date(value!),
+          ),
         ),
       ),
     ),

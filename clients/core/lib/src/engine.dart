@@ -188,6 +188,9 @@ class Engine extends ChangeNotifier {
       for (final change in store.changes().where((one) => _planCodes.contains(one.error?.code))) {
         store.stop(change, null);
       }
+      for (final paper in store.papers().where((one) => _planCodes.contains(one.error?.code))) {
+        store.stopPaper(paper.id, null);
+      }
       _again = true;
     }
   }
@@ -199,6 +202,7 @@ class Engine extends ChangeNotifier {
   // ---- sending
 
   Future<void> _send() async {
+    await _sendPapers();
     if (store.changes().isEmpty) {
       return;
     }
@@ -219,6 +223,62 @@ class Engine extends ChangeNotifier {
     if (waitsForWifi != waits) {
       _tell(() => waitsForWifi = waits);
     }
+  }
+
+  Future<void> _sendPapers() async {
+    for (final paper in store.papers().where((one) => one.error == null)) {
+      if (_closed) {
+        return;
+      }
+      if (paper.files.isNotEmpty && store.fact('wifi_only') == '1' && await net() != Net.free) {
+        continue;
+      }
+      store.take('send', _me, _lease);
+      try {
+        await sendPaper(paper.id);
+      } on ApiError catch (error) {
+        if (error.passing || error.signedOut) {
+          rethrow;
+        }
+        store.stopPaper(paper.id, error);
+      }
+    }
+  }
+
+  final Map<String, Future<Record?>> _papers = {};
+
+  /// Sends one new record and its files. Asked twice, it is sent once. Null when somebody else sent it already.
+  Future<Record?> sendPaper(String id) => _papers[id] ??= _sendPaper(id).whenComplete(() => _papers.remove(id));
+
+  Future<Record?> _sendPaper(String id) async {
+    var paper = store.paper(id);
+    if (paper == null) {
+      return null;
+    }
+    Record? answer;
+    if (paper.record == null) {
+      answer = await client.createRecord(paper.body, key: paper.id);
+      if (_closed) {
+        return answer;
+      }
+      store.paperArrived(id, answer.id);
+      paper = store.paper(id);
+    }
+    for (final one in paper?.files ?? const <Json>[]) {
+      final bytes = await store.file(one['path'] as String).readAsBytes();
+      answer = await client.addRecordFile(
+        paper!.record!,
+        Attachment(one['name'] as String, bytes),
+        key: one['key'] as String,
+      );
+      if (_closed) {
+        return answer;
+      }
+      store.paperFileArrived(store.paper(id) ?? paper, one);
+    }
+    store.dropPaper(id);
+    store.round.value++;
+    return answer;
   }
 
   Future<void> _sendLog(String log) async {
@@ -532,6 +592,11 @@ class Engine extends ChangeNotifier {
   void retry([String? log]) {
     for (final change in store.changes(log).where((one) => one.error != null && one.error!.code != 'CONFLICT')) {
       store.stop(change, null);
+    }
+    if (log == null) {
+      for (final paper in store.papers().where((one) => one.error != null)) {
+        store.stopPaper(paper.id, null);
+      }
     }
     _tries = 0;
     run();

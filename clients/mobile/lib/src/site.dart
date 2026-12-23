@@ -40,6 +40,10 @@ class Site extends ChangeNotifier with WidgetsBindingObserver {
   Engine get engine => _engine!;
   Recorder get recorder => _recorder!;
   Work get work => Work(store, engine);
+  Works? _works;
+
+  /// Money, people, store, contracts and papers.
+  Works get works => _works!;
 
   /// What the AI may do for this company: "full", "text" (only read a typed note) or "none".
   String get ai => me?.access.ai ?? 'none';
@@ -112,6 +116,7 @@ class Site extends ChangeNotifier with WidgetsBindingObserver {
     final store = _store = Store.open(folder);
     mendRecordings(store);
     final engine = _engine = Engine(_client = _newClient(), store, net: phone.net);
+    _works = Works(_client!, store, engine, () => texts.locale);
     final upload = store.config?.upload;
     _recorder = Recorder(
       phone.mic,
@@ -130,6 +135,7 @@ class Site extends ChangeNotifier with WidgetsBindingObserver {
     _engine?.dispose();
     _recorder?.dispose();
     _engine = null;
+    _works = null;
     _recorder = null;
     _client = null;
     _store = null;
@@ -151,7 +157,7 @@ class Site extends ChangeNotifier with WidgetsBindingObserver {
       // Somebody else. What the first person did not send stays for them, the rest goes.
       final left = before.unsent;
       _close();
-      if (left.logs + left.open == 0) {
+      if (left.logs + left.open + left.papers == 0) {
         before.erase();
       } else {
         before.close();
@@ -204,6 +210,9 @@ class Site extends ChangeNotifier with WidgetsBindingObserver {
   bool get writes => running && !tooOld && (rights?.logsWrite ?? false);
   bool get approves => running && !tooOld && (rights?.logsApprove ?? false);
 
+  /// May this person add a record of a kind? The server decides; this only hides a button that would be refused.
+  bool adds(Kind kind) => running && !tooOld && kind.write && works.has(kind.name);
+
   Future<void> checkRelease() async {
     final store = _store, client = _client;
     try {
@@ -234,7 +243,7 @@ class Site extends ChangeNotifier with WidgetsBindingObserver {
       }
     } else if (state == AppLifecycleState.paused) {
       _left = clock.now();
-      if (store.changes().any((change) => change.error == null)) {
+      if (store.changes().any((change) => change.error == null) || store.papers().any((one) => one.error == null)) {
         unawaited(phone.sendLater(wifiOnly: store.fact('wifi_only') == '1'));
       }
     }

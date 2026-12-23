@@ -3562,7 +3562,7 @@ components:
             {
                 type: object,
                 additionalProperties: false,
-                required: [name, label, many, note, area, plan, scope, fields, lines, files, pdf, signature, date, due, statuses],
+                required: [name, label, many, note, area, plan, scope, see, write, fields, lines, files, pdf, signature, date, due, statuses],
                 properties:
                     {
                         name: { type: string },
@@ -3572,6 +3572,8 @@ components:
                         area: { type: string },
                         plan: { type: string, enum: [starter, pro, business] },
                         scope: { type: string, enum: [project, company, either] },
+                        see: { type: boolean, description: This person may open the list. The package is in access.parts. },
+                        write: { type: boolean, description: This person may add one. },
                         fields: { type: array, items: { $ref: '#/components/schemas/KindField' } },
                         lines:
                             {

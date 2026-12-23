@@ -9,6 +9,8 @@ mixin Api {
     String path,
     T Function(Object? data) read, {
     Json? body,
+    Attachment? upload,
+    Map<String, String> form,
     Map<String, Object?> query,
     String? key,
     bool open,
@@ -98,7 +100,7 @@ mixin Api {
   Future<void> releaseDevice(String device) => call('DELETE', '/company/devices/$device', (data) => null);
 
   /// Logo, seal or signature. image is logo, seal, signature-prepared, signature-checked or signature-approved.
-  Future<Uint8List> companyImage(String image) => file('/company/images/$image');
+  Future<Uint8List> companyImage(String image) => this.file('/company/images/$image');
 
   /// Remove a logo, seal or signature
   Future<Company> removeCompanyImage(String image) =>
@@ -123,7 +125,7 @@ mixin Api {
       call('POST', '/exports', (data) => Export(data as Json), key: key);
 
   /// One ZIP file, counted from 1
-  Future<Uint8List> exportFile(String export, int number) => file('/exports/$export/files/$number');
+  Future<Uint8List> exportFile(String export, int number) => this.file('/exports/$export/files/$number');
 
   /// Projects the person may see
   Future<Projects> projects({String? status, String? cursor}) =>
@@ -265,13 +267,13 @@ mixin Api {
       call('POST', '/uploads/$upload/complete', (data) => UploadedMedia(data as Json));
 
   /// The file itself
-  Future<Uint8List> voiceFile(String voice) => file('/voice-notes/$voice/file');
+  Future<Uint8List> voiceFile(String voice) => this.file('/voice-notes/$voice/file');
 
   /// A short address for a player
   Future<FileLink> voiceLink(String voice) => call('GET', '/voice-notes/$voice/link', (data) => FileLink(data as Json));
 
   /// The file itself
-  Future<Uint8List> photoFile(String photo, {String? size}) => file('/photos/$photo/file', query: {'size': size});
+  Future<Uint8List> photoFile(String photo, {String? size}) => this.file('/photos/$photo/file', query: {'size': size});
 
   /// A short address for a player
   Future<FileLink> photoLink(String photo, {String? size}) =>
@@ -296,7 +298,7 @@ mixin Api {
 
   /// The PDF
   Future<Uint8List> reportFile(String report, {int? download}) =>
-      file('/reports/$report/file', query: {'download': download});
+      this.file('/reports/$report/file', query: {'download': download});
 
   /// A short address for sharing the file
   Future<FileLink> reportLink(String report) => call('GET', '/reports/$report/link', (data) => FileLink(data as Json));
@@ -315,6 +317,428 @@ mixin Api {
   /// End a link
   Future<ShareLink> revokeShareLink(String share) =>
       call('DELETE', '/share-links/$share', (data) => ShareLink(data as Json));
+
+  /// Every kind of record with its fields, in the language of the reader
+  Future<Kinds> kinds() => call('GET', '/kinds', (data) => Kinds(data as Json));
+
+  /// Records of one kind, 50 at a time
+  Future<Records> records({
+    required String kind,
+    String? projectId,
+    String? status,
+    String? from,
+    String? to,
+    String? q,
+    String? partyId,
+    String? refId,
+    String? cursor,
+  }) => call(
+    'GET',
+    '/records',
+    (data) => Records(data as Json),
+    query: {
+      'kind': kind,
+      'project_id': projectId,
+      'status': status,
+      'from': from,
+      'to': to,
+      'q': q,
+      'party_id': partyId,
+      'ref_id': refId,
+      'cursor': cursor,
+    },
+  );
+
+  /// A new record. "data" and "lines" hold the fields of its kind.
+  Future<Record> createRecord(Json body, {required String key}) =>
+      call('POST', '/records', (data) => Record(data as Json), body: body, key: key);
+
+  /// Short names for choosing a record in a form
+  Future<Choices> choices({required String kinds, String? projectId, String? q, String? type}) => call(
+    'GET',
+    '/choices',
+    (data) => Choices(data as Json),
+    query: {'kinds': kinds, 'project_id': projectId, 'q': q, 'type': type},
+  );
+
+  /// A new form with what is known already. Nothing is saved.
+  Future<Prefill> prefill({
+    required String kind,
+    String? projectId,
+    String? fromId,
+    String? template,
+    String? language,
+  }) => call(
+    'GET',
+    '/prefill',
+    (data) => Prefill(data as Json),
+    query: {'kind': kind, 'project_id': projectId, 'from_id': fromId, 'template': template, 'language': language},
+  );
+
+  /// One record with its lines and files
+  Future<Record> record(String record) => call('GET', '/records/$record', (data) => Record(data as Json));
+
+  /// Change a record. Fields that are not sent stay as they are.
+  Future<Record> updateRecord(String record, Json body) =>
+      call('PATCH', '/records/$record', (data) => Record(data as Json), body: body);
+
+  /// Take a record away. Its history stays.
+  Future<void> deleteRecord(String record, Json body) => call('DELETE', '/records/$record', (data) => null, body: body);
+
+  /// Take a record to its next step, such as approved or paid
+  Future<Record> moveRecord(String record, Json body) =>
+      call('POST', '/records/$record/move', (data) => Record(data as Json), body: body);
+
+  /// Who changed what
+  Future<RecordHistory> recordHistory(String record) =>
+      call('GET', '/records/$record/history', (data) => RecordHistory(data as Json));
+
+  /// The bill, voucher or letter as a PDF
+  Future<Uint8List> recordPdf(String record, {String? language}) =>
+      this.file('/records/$record/pdf', query: {'language': language});
+
+  /// Add a photo or a PDF
+  Future<Record> addRecordFile(String record, Attachment upload, {required String key}) =>
+      call('POST', '/records/$record/files', (data) => Record(data as Json), upload: upload, key: key);
+
+  /// A photo or a PDF of a record
+  Future<Uint8List> recordFile(String file) => this.file('/record-files/$file');
+
+  /// Take a file away
+  Future<Record> deleteRecordFile(String file) => call('DELETE', '/record-files/$file', (data) => Record(data as Json));
+
+  /// Every dashboard and report this person may open
+  Future<Figures> figures() => call('GET', '/figures', (data) => Figures(data as Json));
+
+  /// A dashboard or report as cards, charts and tables
+  Future<Figure> figure(String name, {String? projectId, String? from, String? to, String? subjectId}) => call(
+    'GET',
+    '/figures/$name',
+    (data) => Figure(data as Json),
+    query: {'project_id': projectId, 'from': from, 'to': to, 'subject_id': subjectId},
+  );
+
+  /// The same as a PDF, Excel or CSV file
+  Future<Uint8List> figureFile(
+    String name, {
+    required String format,
+    String? language,
+    String? projectId,
+    String? from,
+    String? to,
+    String? subjectId,
+  }) => this.file(
+    '/figures/$name/file',
+    query: {
+      'format': format,
+      'language': language,
+      'project_id': projectId,
+      'from': from,
+      'to': to,
+      'subject_id': subjectId,
+    },
+  );
+
+  /// Records of one kind as an Excel file
+  Future<Uint8List> recordsFile({
+    required String kind,
+    String? projectId,
+    String? status,
+    String? from,
+    String? to,
+    String? q,
+    String? partyId,
+    String? refId,
+  }) => this.file(
+    '/records-file',
+    query: {
+      'kind': kind,
+      'project_id': projectId,
+      'status': status,
+      'from': from,
+      'to': to,
+      'q': q,
+      'party_id': partyId,
+      'ref_id': refId,
+    },
+  );
+
+  /// The books of a period as a file for Tally
+  Future<Uint8List> tally({required String from, required String to}) =>
+      this.file('/books/tally', query: {'from': from, 'to': to});
+
+  /// Everything of a finished project in ZIP files. The report "handover" says how many parts there are.
+  Future<Uint8List> handover(String project, {int? part, String? language}) =>
+      this.file('/projects/$project/handover', query: {'part': part, 'language': language});
+
+  /// Ready plans and ready checklists
+  Future<Templates> templates() => call('GET', '/templates', (data) => Templates(data as Json));
+
+  /// Fill an empty schedule with a ready plan
+  Future<ApplyTemplate> applyTemplate(String project, Json body, {required String key}) =>
+      call('POST', '/projects/$project/template', (data) => ApplyTemplate(data as Json), body: body, key: key);
+
+  /// What is in an Excel or CSV file with a BOQ. Nothing is saved.
+  Future<ReadBoq> readBoq(Attachment upload) =>
+      call('POST', '/boq/read', (data) => ReadBoq(data as Json), upload: upload);
+
+  /// Save rows of a BOQ, at most 500 at a time
+  Future<ImportBoq> importBoq(String project, Json body, {required String key}) =>
+      call('POST', '/projects/$project/boq', (data) => ImportBoq(data as Json), body: body, key: key);
+
+  /// Read the photo of a receipt or delivery note into a new form. Nothing is saved.
+  Future<ReadPaper> readPaper(Attachment upload, {required String kind}) =>
+      call('POST', '/papers/read', (data) => ReadPaper(data as Json), upload: upload, form: {'kind': kind});
+
+  /// Photos of a project by date, oldest first, 60 at a time
+  Future<Timeline> timeline({required String projectId, String? from, String? to, String? category, String? cursor}) =>
+      call(
+        'GET',
+        '/timeline',
+        (data) => Timeline(data as Json),
+        query: {'project_id': projectId, 'from': from, 'to': to, 'category': category, 'cursor': cursor},
+      );
+
+  /// What was drawn on a photo
+  Future<PhotoMarks> photoMarks(String photo) =>
+      call('GET', '/photos/$photo/marks', (data) => PhotoMarks(data as Json));
+
+  /// Keep a marked copy. The photo itself never changes.
+  Future<Photo> markPhoto(String photo, Attachment upload, {required String shapes}) =>
+      call('POST', '/photos/$photo/marks', (data) => Photo(data as Json), upload: upload, form: {'shapes': shapes});
+
+  /// Take the marked copy away
+  Future<Photo> unmarkPhoto(String photo) => call('DELETE', '/photos/$photo/marks', (data) => Photo(data as Json));
+
+  /// The marked copy
+  Future<Uint8List> markedPhoto(String photo) => this.file('/photos/$photo/marked');
+
+  /// The weather of a site by day, from a forecast model
+  Future<Weather> weather({required String projectId, required String from, required String to}) => call(
+    'GET',
+    '/weather',
+    (data) => Weather(data as Json),
+    query: {'project_id': projectId, 'from': from, 'to': to},
+  );
+}
+
+extension type const KindFieldOptionsItem(Json json) {
+  String get value => json['value'] as String;
+  String get label => json['label'] as String;
+}
+
+extension type const KindField(Json json) {
+  String get name => json['name'] as String;
+  String get type => json['type'] as String;
+  String get label => json['label'] as String;
+  bool get required => json['required'] as bool;
+  bool get computed => json['computed'] as bool;
+  List<KindFieldOptionsItem>? get options =>
+      json['options'] == null ? null : [for (final one in json['options'] as List) KindFieldOptionsItem(one as Json)];
+  List<String>? get kinds => json['kinds'] == null ? null : [for (final one in json['kinds'] as List) one as String];
+  String? get hint => json['hint'] as String?;
+}
+
+extension type const KindLinesItem(Json json) {
+  String get name => json['name'] as String;
+  String get label => json['label'] as String;
+  List<KindField> get fields => [for (final one in json['fields'] as List) KindField(one as Json)];
+}
+
+extension type const KindStatusesItem(Json json) {
+  String get value => json['value'] as String;
+  String get label => json['label'] as String;
+}
+
+extension type const Kind(Json json) {
+  String get name => json['name'] as String;
+  String get label => json['label'] as String;
+  String get many => json['many'] as String;
+  String? get note => json['note'] as String?;
+  String get area => json['area'] as String;
+  String get plan => json['plan'] as String;
+  String get scope => json['scope'] as String;
+  bool get see => json['see'] as bool;
+  bool get write => json['write'] as bool;
+  List<KindField> get fields => [for (final one in json['fields'] as List) KindField(one as Json)];
+  List<KindLinesItem> get lines => [for (final one in json['lines'] as List) KindLinesItem(one as Json)];
+  bool get files => json['files'] as bool;
+  bool get pdf => json['pdf'] as bool;
+  bool get signature => json['signature'] as bool;
+  String? get date => json['date'] as String?;
+  String? get due => json['due'] as String?;
+  List<KindStatusesItem> get statuses => [for (final one in json['statuses'] as List) KindStatusesItem(one as Json)];
+}
+
+extension type const RecordLineProject(Json json) {
+  String get id => json['id'] as String;
+  String get code => json['code'] as String;
+  String get name => json['name'] as String;
+}
+
+extension type const RecordLineCreatedBy(Json json) {
+  String get id => json['id'] as String;
+  String get name => json['name'] as String;
+}
+
+extension type const RecordLine(Json json) {
+  String get id => json['id'] as String;
+  String get kind => json['kind'] as String;
+  String get number => json['number'] as String;
+  String get title => json['title'] as String;
+  String get status => json['status'] as String;
+  String get statusLabel => json['status_label'] as String;
+  RecordLineProject? get project => json['project'] == null ? null : RecordLineProject(json['project'] as Json);
+  String? get date => json['date'] as String?;
+  String? get due => json['due'] as String?;
+  num? get amount => json['amount'] as num?;
+  Json get data => json['data'] as Json;
+  Json get refs => json['refs'] as Json;
+  int get lockVersion => (json['lock_version'] as num).toInt();
+  RecordLineCreatedBy? get createdBy =>
+      json['created_by'] == null ? null : RecordLineCreatedBy(json['created_by'] as Json);
+  String get createdAt => json['created_at'] as String;
+  String get updatedAt => json['updated_at'] as String;
+}
+
+extension type const RecordFile(Json json) {
+  String get id => json['id'] as String;
+  String get name => json['name'] as String;
+  String get mime => json['mime'] as String;
+  int get bytes => (json['bytes'] as num).toInt();
+  String get createdAt => json['created_at'] as String;
+}
+
+extension type const RecordProject(Json json) {
+  String get id => json['id'] as String;
+  String get code => json['code'] as String;
+  String get name => json['name'] as String;
+}
+
+extension type const RecordCreatedBy(Json json) {
+  String get id => json['id'] as String;
+  String get name => json['name'] as String;
+}
+
+extension type const RecordDecidedBy(Json json) {
+  String get id => json['id'] as String;
+  String get name => json['name'] as String;
+}
+
+extension type const RecordCanStepsItem(Json json) {
+  String get value => json['value'] as String;
+  String get label => json['label'] as String;
+  bool get decides => json['decides'] as bool;
+}
+
+extension type const RecordCan(Json json) {
+  bool get change => json['change'] as bool;
+  bool get files => json['files'] as bool;
+  List<RecordCanStepsItem> get steps => [for (final one in json['steps'] as List) RecordCanStepsItem(one as Json)];
+}
+
+extension type const Record(Json json) {
+  String get id => json['id'] as String;
+  String get kind => json['kind'] as String;
+  String get number => json['number'] as String;
+  String get title => json['title'] as String;
+  String get status => json['status'] as String;
+  String get statusLabel => json['status_label'] as String;
+  RecordProject? get project => json['project'] == null ? null : RecordProject(json['project'] as Json);
+  String? get date => json['date'] as String?;
+  String? get due => json['due'] as String?;
+  num? get amount => json['amount'] as num?;
+  Json get data => json['data'] as Json;
+  Json get refs => json['refs'] as Json;
+  int get lockVersion => (json['lock_version'] as num).toInt();
+  RecordCreatedBy? get createdBy => json['created_by'] == null ? null : RecordCreatedBy(json['created_by'] as Json);
+  String get createdAt => json['created_at'] as String;
+  String get updatedAt => json['updated_at'] as String;
+  Json get lines => json['lines'] as Json;
+  List<RecordFile> get files => [for (final one in json['files'] as List) RecordFile(one as Json)];
+  RecordDecidedBy? get decidedBy => json['decided_by'] == null ? null : RecordDecidedBy(json['decided_by'] as Json);
+  String? get decidedAt => json['decided_at'] as String?;
+  String? get checkedBy => json['checked_by'] as String?;
+  RecordCan get can => RecordCan(json['can'] as Json);
+}
+
+extension type const RecordEventChangesItem(Json json) {
+  String get field => json['field'] as String;
+  String get type => json['type'] as String;
+  Object? get old => json['old'];
+  Object? get fresh => json['new'];
+}
+
+extension type const RecordEvent(Json json) {
+  String get id => json['id'] as String;
+  String get recordId => json['record_id'] as String;
+  String get kind => json['kind'] as String;
+  String get label => json['label'] as String;
+  String get action => json['action'] as String;
+  String? get by => json['by'] as String?;
+  String? get note => json['note'] as String?;
+  List<RecordEventChangesItem> get changes => [
+    for (final one in json['changes'] as List) RecordEventChangesItem(one as Json),
+  ];
+  String get createdAt => json['created_at'] as String;
+}
+
+extension type const FigureWords(Json json) {
+  Json get pick => json['pick'] as Json;
+  Json get status => json['status'] as Json;
+}
+
+extension type const FigureCardsItem(Json json) {
+  String get label => json['label'] as String;
+  Object? get value => json['value'];
+  String get type => json['type'] as String;
+  String? get tone => json['tone'] as String?;
+  String? get href => json['href'] as String?;
+}
+
+extension type const FigureChartsItemSeriesItem(Json json) {
+  String get label => json['label'] as String;
+  List<num?> get values => [for (final one in json['values'] as List) one as num?];
+}
+
+extension type const FigureChartsItem(Json json) {
+  String get title => json['title'] as String;
+  String get type => json['type'] as String;
+  List<String> get labels => [for (final one in json['labels'] as List) one as String];
+  String? get unit => json['unit'] as String?;
+  List<FigureChartsItemSeriesItem> get series => [
+    for (final one in json['series'] as List) FigureChartsItemSeriesItem(one as Json),
+  ];
+}
+
+extension type const FigureTablesItemColumnsItem(Json json) {
+  String get key => json['key'] as String;
+  String get label => json['label'] as String;
+  String get type => json['type'] as String;
+}
+
+extension type const FigureTablesItem(Json json) {
+  String? get title => json['title'] as String?;
+  List<FigureTablesItemColumnsItem> get columns => [
+    for (final one in json['columns'] as List) FigureTablesItemColumnsItem(one as Json),
+  ];
+  List<Json> get rows => [for (final one in json['rows'] as List) one as Json];
+  Json? get total => json['total'] as Json?;
+}
+
+extension type const Figure(Json json) {
+  FigureWords get words => FigureWords(json['words'] as Json);
+  String get name => json['name'] as String;
+  String get title => json['title'] as String;
+  String? get projectId => json['project_id'] as String?;
+  bool get wide => json['wide'] as bool;
+  String? get subtitle => json['subtitle'] as String?;
+  String? get note => json['note'] as String?;
+  String get from => json['from'] as String;
+  String get to => json['to'] as String;
+  List<FigureCardsItem> get cards => [for (final one in json['cards'] as List) FigureCardsItem(one as Json)];
+  List<FigureChartsItem> get charts => [for (final one in json['charts'] as List) FigureChartsItem(one as Json)];
+  List<FigureTablesItem> get tables => [for (final one in json['tables'] as List) FigureTablesItem(one as Json)];
 }
 
 extension type const WorkDone(Json json) {
@@ -1026,4 +1450,135 @@ extension type const LogReports(Json json) {
 
 extension type const ShareLinks(Json json) {
   List<ShareLink> get shareLinks => [for (final one in json['share_links'] as List) ShareLink(one as Json)];
+}
+
+extension type const Kinds(Json json) {
+  List<Kind> get kinds => [for (final one in json['kinds'] as List) Kind(one as Json)];
+}
+
+extension type const Records(Json json) {
+  List<RecordLine> get items => [for (final one in json['items'] as List) RecordLine(one as Json)];
+  String? get nextCursor => json['next_cursor'] as String?;
+}
+
+extension type const ChoicesItemsItem(Json json) {
+  String get id => json['id'] as String;
+  String get kind => json['kind'] as String;
+  String get title => json['title'] as String;
+  String get number => json['number'] as String;
+  String? get unit => json['unit'] as String?;
+  num? get rate => json['rate'] as num?;
+  String? get type => json['type'] as String?;
+  String get status => json['status'] as String;
+}
+
+extension type const Choices(Json json) {
+  List<ChoicesItemsItem> get items => [for (final one in json['items'] as List) ChoicesItemsItem(one as Json)];
+}
+
+extension type const Prefill(Json json) {
+  Json get data => json['data'] as Json;
+  Json get lines => json['lines'] as Json;
+  Json get refs => json['refs'] as Json;
+}
+
+extension type const RecordHistory(Json json) {
+  List<RecordEvent> get events => [for (final one in json['events'] as List) RecordEvent(one as Json)];
+}
+
+extension type const FiguresFiguresItem(Json json) {
+  String get name => json['name'] as String;
+  String get title => json['title'] as String;
+  String get about => json['about'] as String;
+  String get group => json['group'] as String;
+  String get plan => json['plan'] as String;
+  bool get open => json['open'] as bool;
+  List<String> get subjects => [for (final one in json['subjects'] as List) one as String];
+}
+
+extension type const Figures(Json json) {
+  List<FiguresFiguresItem> get figures => [for (final one in json['figures'] as List) FiguresFiguresItem(one as Json)];
+}
+
+extension type const TemplatesProjectsItem(Json json) {
+  String get value => json['value'] as String;
+  String get label => json['label'] as String;
+}
+
+extension type const TemplatesChecklistsItem(Json json) {
+  String get value => json['value'] as String;
+  String get label => json['label'] as String;
+}
+
+extension type const Templates(Json json) {
+  List<TemplatesProjectsItem> get projects => [
+    for (final one in json['projects'] as List) TemplatesProjectsItem(one as Json),
+  ];
+  List<TemplatesChecklistsItem> get checklists => [
+    for (final one in json['checklists'] as List) TemplatesChecklistsItem(one as Json),
+  ];
+}
+
+extension type const ApplyTemplate(Json json) {
+  int get made => (json['made'] as num).toInt();
+}
+
+extension type const ReadBoq(Json json) {
+  List<List<Object?>> get rows => [
+    for (final one in json['rows'] as List) [for (final one in one as List) one],
+  ];
+  Json get columns => json['columns'] as Json;
+  int? get head => (json['head'] as num?)?.toInt();
+}
+
+extension type const ImportBoq(Json json) {
+  int get made => (json['made'] as num).toInt();
+}
+
+extension type const ReadPaperSeenItemsItem(Json json) {
+  String get name => json['name'] as String;
+  num? get qty => json['qty'] as num?;
+  String? get unit => json['unit'] as String?;
+  bool get known => json['known'] as bool;
+}
+
+extension type const ReadPaperSeen(Json json) {
+  String? get supplier => json['supplier'] as String?;
+  String? get number => json['number'] as String?;
+  List<ReadPaperSeenItemsItem> get items => [
+    for (final one in json['items'] as List) ReadPaperSeenItemsItem(one as Json),
+  ];
+}
+
+extension type const ReadPaper(Json json) {
+  Json get data => json['data'] as Json;
+  Json get lines => json['lines'] as Json;
+  Json get refs => json['refs'] as Json;
+  List<String> get check => [for (final one in json['check'] as List) one as String];
+  ReadPaperSeen get seen => ReadPaperSeen(json['seen'] as Json);
+}
+
+extension type const Timeline(Json json) {
+  List<Json> get items => [for (final one in json['items'] as List) one as Json];
+  String? get nextCursor => json['next_cursor'] as String?;
+}
+
+extension type const PhotoMarks(Json json) {
+  List<Json> get shapes => [for (final one in json['shapes'] as List) one as Json];
+}
+
+extension type const WeatherDaysItem(Json json) {
+  String get date => json['date'] as String;
+  String? get condition => json['condition'] as String?;
+  num? get rain => json['rain'] as num?;
+  int get wetHours => (json['wet_hours'] as num).toInt();
+  num? get high => json['high'] as num?;
+  num? get low => json['low'] as num?;
+  num? get wind => json['wind'] as num?;
+}
+
+extension type const Weather(Json json) {
+  bool get place => json['place'] as bool;
+  String get source => json['source'] as String;
+  List<WeatherDaysItem> get days => [for (final one in json['days'] as List) WeatherDaysItem(one as Json)];
 }

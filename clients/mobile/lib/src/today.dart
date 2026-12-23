@@ -2,8 +2,13 @@ import 'base.dart';
 import 'capture.dart';
 import 'form.dart';
 import 'log.dart';
+import 'more.dart';
 import 'projects.dart';
 import 'update.dart';
+import 'works/book.dart';
+import 'works/menu.dart';
+import 'works/project.dart';
+import 'works/today.dart';
 
 /// GHB-007. A log that never reached the server has no number yet.
 String numberOf(LogLine log) =>
@@ -28,10 +33,22 @@ class TodayScreen extends StatelessWidget {
         if (log.date != today) log,
     ];
     final mayAdd = site.rights?.projectsWrite ?? false;
+    final news = site.me?.unreadNotificationsCount ?? 0;
     return Screen(
       title: t('nav.today'),
       note: t.date(today),
-      onRefresh: site.engine.run,
+      actions: [
+        IconButton(
+          icon: Badge(
+            isLabelVisible: news > 0,
+            label: Text(t.num_(news)),
+            child: const Icon(Icons.notifications_outlined),
+          ),
+          tooltip: news == 0 ? t('nav.notifications') : t('nav.unread', {'n': news}),
+          onPressed: () => go(context, const NewsScreen()),
+        ),
+      ],
+      onRefresh: () => refresh(site),
       children: [
         const AccessNotices(),
         if (site.writes && projects.isNotEmpty)
@@ -52,7 +69,10 @@ class TodayScreen extends StatelessWidget {
               ],
             ),
           ),
+        Section(title: t('app.menu_main'), child: Tiles(mainItems(site, t))),
         const Outbox(),
+        const WaitingPapers(),
+        const Todo(),
         if (pending.isNotEmpty) Section(title: t('today.pending', {'n': pending.length}), child: LogList(pending)),
         Section(
           title: t('today.projects'),
@@ -77,6 +97,7 @@ class TodayScreen extends StatelessWidget {
                 ),
         ),
         if (open.isNotEmpty) Section(title: t('today.open'), note: t('today.open_note'), child: LogList(open)),
+        const CheckIn(),
       ],
     );
   }
@@ -97,8 +118,29 @@ class _Project extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(name, style: context.styles.titleSmall),
-          Text(project.code, style: context.styles.bodySmall),
+          InkWell(
+            onTap: () => go(context, ProjectScreen(project.id)),
+            child: Semantics(
+              button: true,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(name, style: context.styles.titleSmall),
+                          Text(project.code, style: context.styles.bodySmall),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right),
+                  ],
+                ),
+              ),
+            ),
+          ),
           if (logs.isEmpty)
             Wrap(
               alignment: WrapAlignment.spaceBetween,
@@ -344,16 +386,16 @@ class NoWorkForm extends StatelessWidget {
       above: Text(t('no_work.free'), style: TextStyle(color: context.tones.soft)),
       values: {'project_id': likelyProject(store).id, 'date': dayOf(clock.now()), 'shift': 'full_day'},
       fields: [
-        Field('project_id', t('field.project'), kind: Kind.choice, options: projectChoices(t, store)),
-        Field('date', t('field.date'), kind: Kind.date),
+        Field('project_id', t('field.project'), kind: Input.choice, options: projectChoices(t, store)),
+        Field('date', t('field.date'), kind: Input.date),
         Field(
           'no_work_reason',
           t('no_work.reason'),
-          kind: Kind.choice,
+          kind: Input.choice,
           options: choices(t, 'no_work_reasons', config.noWorkReasons),
         ),
-        Field('shift', t('field.shift'), kind: Kind.choice, options: choices(t, 'shifts', config.shifts)),
-        Field('note', t('no_work.note'), kind: Kind.area, optional: true, max: 5000),
+        Field('shift', t('field.shift'), kind: Input.choice, options: choices(t, 'shifts', config.shifts)),
+        Field('note', t('no_work.note'), kind: Input.area, optional: true, max: 5000),
       ],
       onSend: (values) async {
         final log = site.work.createByHand(

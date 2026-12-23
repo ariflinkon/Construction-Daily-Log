@@ -1,10 +1,12 @@
 import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:image_picker/image_picker.dart' hide XFile;
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
@@ -14,6 +16,20 @@ import 'package:sitelog_device/sitelog_device.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'background.dart';
+
+typedef Place = ({double latitude, double longitude, int accuracy});
+
+String mimeOf(String name) => switch (name.split('.').last.toLowerCase()) {
+  'pdf' => 'application/pdf',
+  'jpg' || 'jpeg' => 'image/jpeg',
+  'png' => 'image/png',
+  'webp' => 'image/webp',
+  'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'csv' => 'text/csv',
+  'xml' => 'application/xml',
+  'zip' => 'application/zip',
+  _ => 'application/octet-stream',
+};
 
 /// Everything the app wants from the phone, in one place, so the tests can put a pretend phone here.
 abstract class Phone {
@@ -36,6 +52,12 @@ abstract class Phone {
 
   /// Android may end the app while the camera is open. The photo is handed over at the next start.
   Future<List<File>> lostPhotos();
+
+  /// PDFs and pictures, or with [sheets] an Excel or CSV file, out of the files of the phone.
+  Future<List<Attachment>> chooseFiles({bool sheets = false});
+
+  /// Where the phone is now. Null when the person says no or the phone does not know.
+  Future<Place?> place();
 
   Future<void> shareText(String text, Rect? from);
   Future<void> shareFile(File file, String name, Rect? from);
@@ -155,6 +177,51 @@ class RealPhone implements Phone {
   }
 
   @override
+  Future<List<Attachment>> chooseFiles({bool sheets = false}) async {
+    const papers = XTypeGroup(
+      extensions: ['pdf', 'jpg', 'jpeg', 'png', 'webp'],
+      mimeTypes: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'],
+      uniformTypeIdentifiers: ['com.adobe.pdf', 'public.image'],
+    );
+    const tables = XTypeGroup(
+      extensions: ['xlsx', 'csv'],
+      mimeTypes: [
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'text/csv',
+        'text/comma-separated-values',
+      ],
+      uniformTypeIdentifiers: ['org.openxmlformats.spreadsheetml.sheet', 'public.comma-separated-values-text'],
+    );
+    final files = sheets
+        ? [
+            ?await openFile(acceptedTypeGroups: [tables]),
+          ]
+        : await openFiles(acceptedTypeGroups: [papers]);
+    return [for (final one in files) Attachment(one.name, await one.readAsBytes())];
+  }
+
+  @override
+  Future<Place?> place() async {
+    try {
+      var allowed = await Geolocator.checkPermission();
+      if (allowed == LocationPermission.denied) {
+        allowed = await Geolocator.requestPermission();
+      }
+      if (allowed != LocationPermission.whileInUse && allowed != LocationPermission.always) {
+        return null;
+      }
+      final at = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(timeLimit: Duration(seconds: 15)),
+      );
+      double short(double value) => double.parse(value.toStringAsFixed(6));
+      return (latitude: short(at.latitude), longitude: short(at.longitude), accuracy: at.accuracy.round());
+    } on Exception {
+      // Location is switched off, or there is no signal in the building.
+      return null;
+    }
+  }
+
+  @override
   Future<void> shareText(String text, Rect? from) =>
       SharePlus.instance.share(ShareParams(text: text, sharePositionOrigin: from));
 
@@ -169,7 +236,7 @@ class RealPhone implements Phone {
     final copy = await file.copy('${folder.path}/$name');
     await SharePlus.instance.share(
       ShareParams(
-        files: [XFile(copy.path, mimeType: 'application/pdf')],
+        files: [XFile(copy.path, mimeType: mimeOf(name))],
         // Without a title the share sheet of the iPhone has an empty heading.
         title: name,
         sharePositionOrigin: from,
@@ -178,7 +245,7 @@ class RealPhone implements Phone {
   }
 
   @override
-  Future<bool> save(File file, String name) => _device.save(file.path, name, 'application/pdf');
+  Future<bool> save(File file, String name) => _device.save(file.path, name, mimeOf(name));
 
   @override
   Future<bool> open(Uri address) async {
