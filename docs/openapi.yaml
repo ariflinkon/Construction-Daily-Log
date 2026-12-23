@@ -3562,7 +3562,8 @@ components:
             {
                 type: object,
                 additionalProperties: false,
-                required: [name, label, many, note, area, plan, scope, see, write, fields, lines, files, pdf, signature, date, due, statuses],
+                required:
+                    [name, label, many, note, area, plan, scope, see, write, fields, lines, files, pdf, signature, date, due, statuses],
                 properties:
                     {
                         name: { type: string },

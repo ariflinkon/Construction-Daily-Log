@@ -6,7 +6,7 @@
     "keywords": [],
     "license": "proprietary",
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
         "brick/math": "^0.14 || ^0.15 || ^0.16 || ^1.0",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/framework": "^13.17",
@@ -14,7 +14,7 @@
         "minishlink/web-push": "^11.0",
         "mpdf/mpdf": "^8.3.2",
         "mpdf/qrcode": "^1.2",
-        "openspout/openspout": "^5.3"
+        "openspout/openspout": "^5.16.1"
     },
     "require-dev": {
         "fakerphp/faker": "^1.24",

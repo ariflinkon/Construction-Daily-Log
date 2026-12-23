@@ -50,7 +50,7 @@ void main() {
     expect(phone.engine.offline, isTrue);
     expect(phone.log(id).status, 'draft');
     phone.restart();
-    expect(phone.store.unsent, (logs: 1, voices: 1, photos: 1, open: 0));
+    expect(phone.store.unsent, (logs: 1, voices: 1, photos: 1, papers: 0, open: 0));
 
     phone.air.off = false;
     await phone.until(() => phone.log(id).status == 'review');
@@ -58,7 +58,7 @@ void main() {
     expect(log.captureNotes, 'বৃষ্টি হয়নি।');
     expect(log.voiceNotes, hasLength(1));
     expect(log.photos, hasLength(1));
-    expect(phone.store.unsent, (logs: 0, voices: 0, photos: 0, open: 0));
+    expect(phone.store.unsent, (logs: 0, voices: 0, photos: 0, papers: 0, open: 0));
     // The photo stays here as the server's own.
     expect(phone.store.file('kept/${log.photos.first.id}.jpg').existsSync(), isTrue);
     expect(Directory('${phone.folder.path}/media').listSync(), isEmpty);
@@ -172,7 +172,7 @@ void main() {
     phone.air.off = true;
     final never = phone.work.finish(phone.capture(), project: phone.project, date: today, language: 'bn');
     phone.work.delete(never);
-    expect(phone.store.unsent, (logs: 0, voices: 0, photos: 0, open: 0));
+    expect(phone.store.unsent, (logs: 0, voices: 0, photos: 0, papers: 0, open: 0));
     phone.air.off = false;
     await phone.sync();
     expect([for (final line in phone.store.lines()) (line.json)], isEmpty);

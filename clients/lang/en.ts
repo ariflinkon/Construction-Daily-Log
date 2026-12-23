@@ -64,7 +64,8 @@ export default {
     'app.papers_wait': 'Entries on this phone',
     'app.photo_gone': 'This photo is gone.',
     'app.place_failed': 'The place was not found. Allow location in the settings of your phone, or write it yourself.',
-    'app.place_text': 'Your place is taken once, now, for what you are doing here. Your company can see it. It is never taken at other times.',
+    'app.place_text':
+        'Your place is taken once, now, for what you are doing here. Your company can see it. It is never taken at other times.',
     'app.place_title': 'Where are you now?',
     'app.place_without': 'Go on without the place',
     'app.place_yes': 'Go on',

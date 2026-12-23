@@ -100,6 +100,10 @@ All made on 22 December 2026 while building phase 1, by the builder unless it sa
 - TDS, VDS and VAT rates are not filled in, because they change with the budget and nobody has confirmed them. Each company writes its own.
 - A won tender in Tender Match Engine opens the form of a new project here, with the facts of the notice. The contract price is not in a notice, so it is left empty.
 
+## PHP 8.4
+
+- From 23 December 2026 the server part needs PHP 8.4 instead of 8.3. The Excel library had a security notice (GHSA-84qc-g7hh-cwgg: a crafted file can use up the memory), and the corrected version asks for PHP 8.4. The server already runs 8.4, so nothing changes there except `composer install`. Site Log reads such files when a bill of quantities is uploaded.
+
 ## Repository
 
 - The owner said the repository will be made private later. Until then it is public, and holds no secret.
