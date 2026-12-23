@@ -70,7 +70,7 @@ appId: ${APP_ID}
 - tapOn: 'Cash and bank book'
 - extendedWaitUntil: { visible: '.*2,500.*', timeout: 30000 }
 - takeScreenshot: 25-cash-book
-- launchApp
+- launchApp: { permissions: { location: unset } }
 - extendedWaitUntil: { visible: 'Main menu', timeout: 60000 }
 - tapOn: 'Projects'
 - extendedWaitUntil: { visible: 'Green House Building.*', timeout: 15000 }
@@ -85,6 +85,11 @@ appId: ${APP_ID}
 - tapOn: 'Go on'
 - extendedWaitUntil: { visible: '(While using the app|Allow While Using App)', timeout: 15000 }
 - tapOn: '(While using the app|Allow While Using App)'
+# Android asks once more when its location is not set to the best.
+- runFlow:
+      when: { platform: Android }
+      commands:
+          - tapOn: { text: 'Turn on', optional: true }
 - extendedWaitUntil: { visible: '.*23\.[78][0-9]*, 90\.[34][0-9]*.*', timeout: 30000 }
 - takeScreenshot: 28-place
 - scrollUntilVisible: { element: 'Save' }

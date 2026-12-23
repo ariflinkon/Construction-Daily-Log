@@ -211,7 +211,8 @@ class RealPhone implements Phone {
         return null;
       }
       final at = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(timeLimit: Duration(seconds: 15)),
+        // Android may first ask to switch its location on, and the time for reading that counts too.
+        locationSettings: const LocationSettings(timeLimit: Duration(seconds: 45)),
       );
       double short(double value) => double.parse(value.toStringAsFixed(6));
       return (latitude: short(at.latitude), longitude: short(at.longitude), accuracy: at.accuracy.round());
