@@ -1,6 +1,6 @@
 # Build state
 
-**Phase 1 is live at geckox.net and on sale. Voice and photo AI is off for every package; see `docs/DECISIONS.md`, "The owner's choices". Phase 2 (phone apps) is built and tested, pull request 2, together with pull request 32 of geckox.net. Not merged, not live. The work waits at STOP B.**
+**Phase 1 is live at geckox.net and on sale. Voice and photo AI is off for every package; see `docs/DECISIONS.md`, "The owner's choices". The server part of phase 2 (phone apps) is live since 24 December 2026 (pull request 2 here, pull request 32 of geckox.net). The apps are not in a store. The work waits at STOP B: only the owner's yes in chat starts phase 3.**
 
 | Milestone | State |
 |---|---|
@@ -31,5 +31,6 @@
 - The place of a real phone. The emulator is told where it is.
 - Push messages on a real iPhone.
 - Real e-mail, and a real phone with a real microphone. The emulator records silence.
-- The app with the live geckox.net. The server part of pull request 2 has to be live first.
+- The app signed in to the live geckox.net. The server part is live and its public answers were checked, but nobody has signed in with the app there.
+- On the iPhone simulator: expense, cash book, search in the menu and place. GitHub's Macs were too slow or missing. The other flows passed.
 - The app in the stores, and signed for them. There is no key and no developer account.
