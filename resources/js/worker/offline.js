@@ -38,11 +38,22 @@ const isVisit = (request) =>
     !request.headers.has('X-Inertia-Partial-Component') &&
     request.headers.get('Purpose') !== 'prefetch';
 
+/** A phone that moves from Wi-Fi to mobile data loses the request it had open. Asked once more, the page opens after all. */
+const ask = (request) =>
+    fetch(request).catch(async (error) => {
+        if (!navigator.onLine) {
+            throw error;
+        }
+        await new Promise((done) => setTimeout(done, 500));
+
+        return fetch(request);
+    });
+
 async function page(request, url) {
     const kept = KEPT.includes(url.pathname);
     const cache = await caches.open(PAGES);
     try {
-        const answer = await fetch(request);
+        const answer = await ask(request);
         // A redirect to the sign-in is not the page.
         if (kept && answer.ok && !answer.redirected) {
             await cache.put(keyOf(request, url), answer.clone());

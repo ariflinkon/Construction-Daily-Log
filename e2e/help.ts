@@ -7,10 +7,15 @@ export const port = Number(process.env.E2E_PORT ?? 8123);
 /** Faults in the console, and calls that failed without the page expecting it. */
 export function watch(page: Page): string[] {
     const problems: string[] = [];
+    // Behind a service worker the page only sees "503". This is what the browser itself says about the lost request.
+    const lost: string[] = [];
+    page.context().on('requestfailed', (request) => lost.push(`${request.url()} ${request.failure()?.errorText}`));
     page.on('console', (message) => {
         // 409 is how Inertia sends the browser to another site, and an offline test loses its network on purpose.
         if (message.type() === 'error' && !/ 409 |ERR_INTERNET_DISCONNECTED|ERR_FAILED/.test(message.text())) {
-            problems.push(`${message.text()} ${message.location().url}`);
+            problems.push(
+                `${message.text()} ${message.location().url} ${lost.filter((one) => one.startsWith(`${message.location().url} `)).join(', ')}`,
+            );
         }
     });
     page.on('pageerror', (error) => problems.push(error.stack ?? error.message));
