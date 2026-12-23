@@ -35,6 +35,10 @@ jobs:
       fail-fast: false
       matrix:
         database: ['sqlite', 'mariadb:10.11', 'mariadb:11']
+        php: ['8.3']
+        include:
+          - database: sqlite
+            php: '8.4'
     services:
       # Runs beside the SQLite job too, where nothing uses it.
       mariadb:
@@ -50,6 +54,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
         with:
+          php: ${{ matrix.php }}
           node: 'false'
       - run: sudo apt-get update -q && sudo apt-get install -yq poppler-utils
       - run: sh tools/verify.sh ${{ matrix.database == 'sqlite' && 'php' || 'maria' }}
