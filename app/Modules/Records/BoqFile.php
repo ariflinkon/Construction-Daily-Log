@@ -37,6 +37,9 @@ final class BoqFile
         if (! $zip && ! in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), ['csv', 'txt'], true)) {
             throw new ApiException('WRONG_FILE_TYPE');
         }
+        if ($zip && ! SafeWorkbook::check($path)) {
+            throw new ApiException('WRONG_FILE_TYPE');
+        }
         $reader = $zip ? new Xlsx : new Csv;
         $rows = [];
         try {

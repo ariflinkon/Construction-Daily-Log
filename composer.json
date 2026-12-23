@@ -85,6 +85,11 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "audit": {
+            "ignore": {
+                "PKSA-fzw3-cjhk-3239": "The fix needs PHP 8.4 and the live host answers with 8.3. App\\Modules\\Records\\SafeWorkbook refuses such files before the reader opens them. Remove this with PHP 8.4."
+            }
         }
     },
     "minimum-stability": "stable",
