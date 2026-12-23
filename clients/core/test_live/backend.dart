@@ -84,6 +84,15 @@ http.Client _own() {
   );
 }
 
+/// The path and the questions in order, such as /records?kind=expense.
+String asked(Uri address) {
+  final about = address.queryParameters.entries.toList()..sort((a, b) => a.key.compareTo(b.key));
+  return [
+    address.path.split('/api/v1').last,
+    [for (final MapEntry(:key, :value) in about) '$key=$value'].join('&'),
+  ].where((one) => one.isNotEmpty).join('?');
+}
+
 /// A network that can be gone, or lose answers after the server did its work.
 class Air extends http.BaseClient {
   final _inner = _own();
@@ -91,6 +100,9 @@ class Air extends http.BaseClient {
 
   /// Which part of the answers gets lost.
   double loses = 0;
+
+  /// What was asked and answered, for somebody who wants to keep it.
+  Map<String, Object?>? heard;
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
@@ -101,6 +113,13 @@ class Air extends http.BaseClient {
     if (Random().nextDouble() < loses) {
       await answer.stream.drain<void>();
       throw const SocketException('Lost');
+    }
+    if (heard != null && request.method == 'GET' && answer.statusCode == 200) {
+      final bytes = await answer.stream.toBytes();
+      if (answer.headers['content-type']?.startsWith('application/json') ?? false) {
+        heard![asked(request.url)] = (jsonDecode(utf8.decode(bytes)) as Json)['data'];
+      }
+      return http.StreamedResponse(Stream.value(bytes), answer.statusCode, headers: answer.headers);
     }
     return answer;
   }
@@ -323,3 +342,13 @@ class Phone {
 }
 
 final picture = File('test/picture.jpg').readAsBytesSync();
+
+/// One record of every kind for the company of this phone, through the API with its own token. Gives the ids by kind.
+Future<Json> fillWorks(Phone phone, Project project) async {
+  await phone.client.me();
+  final access = (jsonDecode(phone.vault.values['tokens']!) as Json)['access'] as String;
+  final me = (await phone.client.members()).members.first.id;
+  final made = await Process.run('node', ['../tool/fill.mjs', '$port', access, project.id, me]);
+  expect(made.exitCode, 0, reason: '${made.stderr}');
+  return jsonDecode('${made.stdout}'.trim().split('\n').last) as Json;
+}

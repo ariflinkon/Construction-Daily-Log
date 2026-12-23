@@ -54,3 +54,10 @@ it('points only to kinds and fields that exist', function (): void {
         expect(['starter', 'pro', 'business'])->toContain($kind['plan'])->and(Kinds::FLOWS)->toHaveKey($kind['flow'])->and(strlen($name))->toBeLessThanOrEqual(24);
     }
 });
+
+it('does not call the sum of a line the sum of the paper', function (): void {
+    app()->setLocale('en');
+    expect(Kinds::label('bill', 'amount'))->toBe('Net payable')
+        ->and(Kinds::label('bill', 'amount', true))->toBe('Amount')
+        ->and(Kinds::label('grn', 'qty', true))->toBe('Received in good order');
+});

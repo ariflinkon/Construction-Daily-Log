@@ -190,6 +190,12 @@ class _MarksScreenState extends State<MarksScreen> {
                     ])
                       IconButton.outlined(
                         isSelected: _tool == tool,
+                        style: _tool == tool
+                            ? IconButton.styleFrom(
+                                backgroundColor: context.tones.teal,
+                                foregroundColor: context.tones.onTeal,
+                              )
+                            : null,
                         icon: Icon(icon),
                         tooltip: t('marks.$tool'),
                         onPressed: () => setState(() => _tool = tool),

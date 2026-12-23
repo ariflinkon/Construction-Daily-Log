@@ -38,5 +38,6 @@ appId: ${APP_ID}
 - takeScreenshot: 2-allow
 - tapOn: 'Yes, sign in'
 - extendedWaitUntil: { visible: "Make today's log", timeout: 60000 }
-- extendedWaitUntil: { visible: 'Green House Building.*', timeout: 30000 }
+- scrollUntilVisible: { element: 'Green House Building.*', timeout: 30000 }
+- scrollUntilVisible: { element: "Make today's log", direction: UP }
 - takeScreenshot: 3-today

@@ -58,7 +58,7 @@ class _BookScreenState extends State<BookScreen> {
   Widget build(BuildContext context) {
     final site = Site.of(context), t = context.t;
     return WithKinds(
-      waiting: Screen(title: '', children: [Waiting(t('common.loading'))]),
+      whole: true,
       builder: (context, kinds) {
         final kind = kinds[widget.kind];
         if (kind == null) {
@@ -300,7 +300,7 @@ class LetterScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t, store = Site.of(context).store;
     return WithKinds(
-      waiting: Screen(title: '', children: [Waiting(t('common.loading'))]),
+      whole: true,
       builder: (context, kinds) {
         final kind = kinds['letter']!;
         final templates = kind.fields.where((field) => field.name == 'template').firstOrNull?.options ?? const [];

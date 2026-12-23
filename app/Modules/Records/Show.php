@@ -65,7 +65,7 @@ final class Show
                 continue;
             }
             $say = fn (mixed $value): mixed => $found?->type === 'pick' ? Kinds::option($value) : (is_array($value) ? count($value) : $value);
-            $changes[] = ['field' => $found === null ? Kinds::label($event->kind, 'status') : Kinds::label($event->kind, $found->name).($n === null ? '' : " ($n)"), 'type' => $found->type ?? 'text', 'old' => $say($old), 'new' => $say($new)];
+            $changes[] = ['field' => $found === null ? Kinds::label($event->kind, 'status') : Kinds::label($event->kind, $found->name, $n !== null).($n === null ? '' : " ($n)"), 'type' => $found->type ?? 'text', 'old' => $say($old), 'new' => $say($new)];
         }
 
         return ['id' => $event->id, 'record_id' => $event->record_id, 'kind' => $event->kind, 'label' => Records::shown($event->label), 'action' => $event->action, 'by' => $event->by_name, 'note' => $event->note, 'changes' => $changes, 'created_at' => Resources::time($event->created_at)];

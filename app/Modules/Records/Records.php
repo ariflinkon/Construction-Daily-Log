@@ -372,7 +372,7 @@ final class Records
             $names["lines.$part"] = (string) __("records.parts.$kind.$part");
             foreach ($open($fields) as $field) {
                 $rules["lines.$part.*.{$field->name}"] = $field->rules();
-                $names["lines.$part.*.{$field->name}"] = Kinds::label($kind, $field->name);
+                $names["lines.$part.*.{$field->name}"] = Kinds::label($kind, $field->name, true);
             }
         }
         $data = array_map(fn (mixed $value): mixed => is_string($value) ? $this->digits($value) : $value, $data);

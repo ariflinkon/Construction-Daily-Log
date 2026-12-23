@@ -28,7 +28,7 @@ class _DrawingScreenState extends State<DrawingScreen> {
 
   @override
   Widget build(BuildContext context) => WithKinds(
-    waiting: Screen(title: '', children: [Waiting(context.t('common.loading'))]),
+    whole: true,
     builder: (context, kinds) => Screen(
       title: kinds['drawing']?.label ?? context.t('drawing.sheet'),
       onRefresh: () => refresh(Site.read(context)),
@@ -378,6 +378,7 @@ class _Pin extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     label: one.title,
+    onTap: () => go(context, RecordScreen(one.id)),
     excludeSemantics: true,
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,

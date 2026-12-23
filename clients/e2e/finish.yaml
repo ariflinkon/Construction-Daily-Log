@@ -6,7 +6,7 @@ appId: ${APP_ID}
       commands:
           - setAirplaneMode: disabled
 - launchApp: { stopApp: false }
-- extendedWaitUntil: { visible: '.*To be checked.*', timeout: 120000 }
+- scrollUntilVisible: { element: '.*To be checked.*', timeout: 120000, centerElement: true }
 - tapOn: '.*To be checked.*'
 - extendedWaitUntil: { visible: '.*Summary.*', timeout: 15000 }
 - takeScreenshot: 7-draft

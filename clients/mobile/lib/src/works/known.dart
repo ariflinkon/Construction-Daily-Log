@@ -2,7 +2,15 @@ import '../base.dart';
 
 /// Shows the last answer at once and asks the server behind it. Without a network the last answer stays, with its time.
 class Known<T> extends StatefulWidget {
-  const Known({required this.ask, required this.builder, this.waiting, this.quiet = false, super.key});
+  const Known({
+    required this.ask,
+    required this.builder,
+    this.waiting,
+    this.quiet = false,
+    this.whole = false,
+    this.page,
+    super.key,
+  });
 
   final Ask<T> Function(Works works) ask;
   final Widget Function(BuildContext context, T value) builder;
@@ -12,6 +20,12 @@ class Known<T> extends StatefulWidget {
 
   /// For what is only nice to have: [waiting] also stays when it cannot be loaded.
   final bool quiet;
+
+  /// [builder] gives a whole [Screen], and its parts say for themselves how old they are.
+  final bool whole;
+
+  /// The screen around all of it, the waiting too.
+  final Widget Function(BuildContext context, T? value, Widget body)? page;
 
   @override
   State<Known<T>> createState() => _KnownState<T>();
@@ -104,6 +118,14 @@ class _KnownState<T> extends State<Known<T>> {
 
   @override
   Widget build(BuildContext context) {
+    final value = _value;
+    if (widget.whole) {
+      return value == null ? Screen(title: '', children: [_body(context)]) : widget.builder(context, value);
+    }
+    return widget.page?.call(context, value, _body(context)) ?? _body(context);
+  }
+
+  Widget _body(BuildContext context) {
     final t = context.t, value = _value, problem = _problem;
     if (value == null) {
       return problem == null || widget.quiet
@@ -133,15 +155,17 @@ class _KnownState<T> extends State<Known<T>> {
 
 /// The kinds of record by name.
 class WithKinds extends StatelessWidget {
-  const WithKinds({required this.builder, this.waiting, super.key});
+  const WithKinds({required this.builder, this.waiting, this.whole = false, super.key});
 
   final Widget Function(BuildContext context, Map<String, Kind> kinds) builder;
   final Widget? waiting;
+  final bool whole;
 
   @override
   Widget build(BuildContext context) => Known(
     ask: (works) => works.kinds(),
     waiting: waiting,
+    whole: whole,
     builder: (context, kinds) => builder(context, {for (final one in kinds.kinds) one.name: one}),
   );
 }

@@ -10,10 +10,10 @@ import 'backend.dart';
 /// SITELOG_SAMPLE=write makes the file anew. Otherwise this checks that the server still answers in that shape.
 void main() {
   setUpAll(startBackend);
-  final file = File('../mobile/test/sample.json');
+  final file = File('../mobile/test/sample.json'), works = File('../mobile/test/works.json');
 
   test('the sample of the screens is what the server says', () async {
-    final phone = await Phone.signIn();
+    final phone = await Phone.signIn(person(access: {'plan': 'business', 'plan_name': 'Business'}));
     final work = phone.work, client = phone.client;
     String day(int ago) => dayOf(DateTime.now().subtract(Duration(days: ago)));
     Future<void> sent() => phone.until(() => phone.store.changes().isEmpty);
@@ -70,6 +70,19 @@ void main() {
     expect(report.status, 'ready');
     expect(second.code, 'MGS');
 
+    // Money, people, store and papers: one record of every kind, and what the pages of them ask.
+    final made = await fillWorks(phone, first);
+    await client.addRecordFile(made['drawing'] as String, Attachment('S-101.jpg', picture), key: newId());
+    final locales = <String, Json>{};
+    for (final locale in ['bn', 'en']) {
+      await client.updateMe({'locale': locale, 'digits': locale});
+      phone.air.heard = {};
+      await _askAll(Works(client, phone.store, phone.engine, () => locale), first.id, made, day(0));
+      locales[locale] = phone.air.heard!;
+      phone.air.heard = null;
+    }
+    await client.updateMe({'locale': 'bn', 'digits': 'bn'});
+
     final sample = {
       'at': DateTime.now().toUtc().toIso8601String(),
       'review': review,
@@ -85,16 +98,74 @@ void main() {
     };
     if (Platform.environment['SITELOG_SAMPLE'] == 'write') {
       file.writeAsStringSync('${const JsonEncoder.withIndent(' ').convert(sample)}\n');
+      works.writeAsStringSync('${jsonEncode({'made': made, ...locales})}\n');
     }
     final kept = jsonDecode(file.readAsStringSync()) as Json;
     expect(kept.keys, sample.keys);
     for (final name in ['me', 'config', 'notifications', 'ledger', 'report', 'whatsapp']) {
       expect((kept[name] as Json).keys.toSet(), (sample[name]! as Json).keys.toSet(), reason: name);
     }
+    final keptWorks = jsonDecode(works.readAsStringSync()) as Json;
+    expect((keptWorks['made'] as Json).keys.toSet(), made.keys.toSet());
+    expect((keptWorks['bn'] as Json).length, locales['bn']!.length);
     Set<String> fields(Json sample) => {
       for (final one in (sample['changes'] as Json)['changes'] as List)
         for (final key in ((one as Json)['data'] as Json?)?.keys ?? const <String>[]) '${one['entity']}.$key',
     };
     expect(fields(kept), fields(sample.cast()));
-  }, timeout: const Timeout(Duration(minutes: 2)));
+  }, timeout: const Timeout(Duration(minutes: 5)));
+}
+
+/// Everything that the pages of the app ask, in the language of the person.
+Future<void> _askAll(Works works, String project, Json made, String today) async {
+  // More in one minute than a person ever asks.
+  Future<T> ask<T>(Ask<T> what) async {
+    try {
+      return await works.fresh(what);
+    } on ApiError catch (error) {
+      if (error.code != 'RATE_LIMITED') {
+        rethrow;
+      }
+      await Future<void>.delayed(error.retryAfter ?? const Duration(seconds: 10));
+      return ask(what);
+    }
+  }
+
+  final kinds = {for (final one in (await ask(works.kinds())).kinds) one.name: one};
+  await ask(works.figures());
+  await ask(works.templates());
+  await ask(works.people());
+  for (final name in ['overview', 'todo']) {
+    await ask(works.figure(name));
+  }
+  for (final name in ['project', 'profit', 's_curve', 'phase_grid', 'compare', 'stock', 'handover', 'lookahead']) {
+    await ask(works.figure(name, project: project));
+  }
+  for (final kind in ['expense', 'bill', 'worker', 'letter', 'drawing']) {
+    await ask(works.records(Filter(kind)));
+    await ask(works.records(Filter(kind, project: project)));
+  }
+  await ask(works.records(Filter('checkin', from: today, to: today)));
+  await ask(works.records(Filter('attendance', project: project, from: today, to: today)));
+  for (final kind in ['attendance', 'expense', 'grn', 'letter']) {
+    await ask(works.prefill(kind, project: project));
+  }
+  for (final name in ['bill', 'grn', 'attendance', 'expense', 'drawing', 'snag', 'order', 'activity', 'letter']) {
+    final record = await ask(works.record(made[name] as String));
+    await ask(works.history(record.id, record.lockVersion));
+  }
+  for (final kind in ['activity', 'milestone', 'task']) {
+    await ask(works.every(kind, project));
+  }
+  await ask(works.every('snag', project, ref: made['drawing'] as String));
+  await ask(works.photos(project));
+  // Every list to choose from, as the forms and the reports ask for them.
+  final lists = {
+    for (final kind in kinds.values)
+      for (final field in [...kind.fields, for (final part in kind.lines) ...part.fields])
+        if (field.kinds?.isNotEmpty ?? false) field.kinds!.join(','),
+  };
+  for (final list in lists) {
+    await ask(works.choices(list.split(','), project));
+  }
 }

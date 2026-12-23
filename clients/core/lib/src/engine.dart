@@ -248,7 +248,10 @@ class Engine extends ChangeNotifier {
   final Map<String, Future<Record?>> _papers = {};
 
   /// Sends one new record and its files. Asked twice, it is sent once. Null when somebody else sent it already.
-  Future<Record?> sendPaper(String id) => _papers[id] ??= _sendPaper(id).whenComplete(() => _papers.remove(id));
+  Future<Record?> sendPaper(String id) => _papers[id] ??= _sendPaper(id).whenComplete(() {
+    // Not given back, or it would wait for itself.
+    _papers.remove(id);
+  });
 
   Future<Record?> _sendPaper(String id) async {
     var paper = store.paper(id);

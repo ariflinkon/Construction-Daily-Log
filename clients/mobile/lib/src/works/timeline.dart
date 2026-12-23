@@ -173,6 +173,7 @@ class _DaysState extends State<_Days> {
       button: true,
       selected: on,
       label: words,
+      onTap: () => widget.onPick(one),
       excludeSemantics: true,
       child: Material(
         color: context.tones.sheet,

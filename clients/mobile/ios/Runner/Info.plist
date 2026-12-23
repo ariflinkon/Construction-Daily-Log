@@ -39,6 +39,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>আজকের কাজের ছবি তুলতে ক্যামেরা লাগে। The camera takes the photos of today's work.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>সাইটে আসা-যাওয়ার সময় বা প্রজেক্টের জায়গা দিতে আপনি চাপলে একবার লোকেশন লাগে। Your place is taken once, when you press for arriving, leaving or the place of a project.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>আপনি যা বলেন তা রেকর্ড করতে মাইক্রোফোন লাগে। The microphone records what you say about the day.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

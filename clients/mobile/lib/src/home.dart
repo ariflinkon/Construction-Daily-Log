@@ -120,13 +120,17 @@ class _HomeState extends State<Home> {
             )
           : Scaffold(
               body: page,
-              bottomNavigationBar: NavigationBar(
-                selectedIndex: at,
-                onDestinationSelected: choose,
-                destinations: [
-                  for (final (_, name, icon, selected, _) in places)
-                    NavigationDestination(icon: icon, selectedIcon: selected, label: name),
-                ],
+              // Five names beside each other have no room for larger letters. The page itself has them.
+              bottomNavigationBar: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.1,
+                child: NavigationBar(
+                  selectedIndex: at,
+                  onDestinationSelected: choose,
+                  destinations: [
+                    for (final (_, name, icon, selected, _) in places)
+                      NavigationDestination(icon: icon, selectedIcon: selected, label: name),
+                  ],
+                ),
               ),
             ),
     );

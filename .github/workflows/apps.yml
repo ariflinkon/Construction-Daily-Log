@@ -182,7 +182,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/flutter
-      - run: flutter build ios --release --no-codesign
+      - run: BYPASS_PERMISSION_LOCATION_ALWAYS=1 flutter build ios --release --no-codesign
         working-directory: clients/mobile
 
   simulator:

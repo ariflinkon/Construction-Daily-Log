@@ -28,6 +28,7 @@ flow sign-in
 go capture
 rm -f "storage/apps-$port.offline"
 go finish
+go works
 stage same suspended
 go suspended
 stage same update

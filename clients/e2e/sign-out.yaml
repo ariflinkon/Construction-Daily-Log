@@ -2,7 +2,8 @@
 appId: ${APP_ID}
 ---
 - launchApp
-- tapOn: 'More.*'
+- tapOn: 'All menus.*'
+- scrollUntilVisible: { element: 'Settings', centerElement: true }
 - tapOn: 'Settings'
 - scrollUntilVisible: { element: 'Sign out', centerElement: true }
 - tapOn: 'Sign out'

@@ -45,7 +45,7 @@ class ApiError implements Exception {
   Json toJson() => {'code': code, 'bn': bn, 'en': en, 'details': details};
 
   @override
-  String toString() => 'ApiError($code)';
+  String toString() => 'ApiError($code) $details';
 }
 
 /// A file that goes along with a form.

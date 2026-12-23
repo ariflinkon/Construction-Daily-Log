@@ -35,22 +35,24 @@ class Todo extends StatelessWidget {
                 child: Sheet(
                   children: [
                     for (final row in rows.take(_most))
-                      InkWell(
-                        onTap: row['href'] == null ? null : () => follow(context, row['href'] as String),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: 4,
-                            children: [
-                              Tag('${row['what']}', tone: row['tone'] == 'bad' ? Tone.stop : Tone.plain),
-                              Text('${row['about']}'),
-                              if (row['project'] != null || row['date'] != null)
-                                Text(
-                                  [?row['project'], if (row['date'] != null) t.day('${row['date']}')].join(' · '),
-                                  style: context.styles.bodySmall,
-                                ),
-                            ],
+                      MergeSemantics(
+                        child: InkWell(
+                          onTap: row['href'] == null ? null : () => follow(context, row['href'] as String),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 4,
+                              children: [
+                                Tag('${row['what']}', tone: row['tone'] == 'bad' ? Tone.stop : Tone.plain),
+                                Text('${row['about']}'),
+                                if (row['project'] != null || row['date'] != null)
+                                  Text(
+                                    [?row['project'], if (row['date'] != null) t.day('${row['date']}')].join(' · '),
+                                    style: context.styles.bodySmall,
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
                       ),

@@ -69,10 +69,11 @@ class TodayScreen extends StatelessWidget {
               ],
             ),
           ),
-        Section(title: t('app.menu_main'), child: Tiles(mainItems(site, t))),
         const Outbox(),
         const WaitingPapers(),
+        Section(title: t('app.menu_main'), child: Tiles(mainItems(site, t))),
         const Todo(),
+        const CheckIn(),
         if (pending.isNotEmpty) Section(title: t('today.pending', {'n': pending.length}), child: LogList(pending)),
         Section(
           title: t('today.projects'),
@@ -97,7 +98,6 @@ class TodayScreen extends StatelessWidget {
                 ),
         ),
         if (open.isNotEmpty) Section(title: t('today.open'), note: t('today.open_note'), child: LogList(open)),
-        const CheckIn(),
       ],
     );
   }

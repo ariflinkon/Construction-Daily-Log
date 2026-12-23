@@ -1,20 +1,20 @@
 {
- "at": "2026-12-23T00:40:30.739369Z",
- "review": "01a2a057-a168-74c6-8c20-8047f852d308",
- "approved": "01a2a057-86d9-7911-9f16-740c07b03e1c",
- "waiting": "01a2a057-9558-7e8b-9113-6327398eb765",
+ "at": "2026-12-23T13:36:14.111771Z",
+ "review": "01a2a31d-1e2c-7f2c-9940-cc03321f10d9",
+ "approved": "01a2a31d-0043-706f-af5b-0a38cab33081",
+ "waiting": "01a2a31d-1046-7958-9263-361c893de703",
  "me": {
   "user": {
-   "id": "01a2a057-73aa-71ba-a533-b3b75d330ce1",
+   "id": "01a2a31c-ec02-7a5a-93a9-ba5bcc4728c7",
    "name": "রাকিব হাসান",
-   "email": "person648081351@example.com",
+   "email": "person148341761@example.com",
    "locale": "bn",
    "digits": "bn",
    "ai_consent": true,
    "delete_requested_at": null
   },
   "company": {
-   "id": "01a2a057-7434-7e76-a892-d7df848adbc3",
+   "id": "01a2a31c-ecc7-7093-982a-8f81e335d69c",
    "name": "মেসার্স নির্মাণ ট্রেডার্স",
    "role": "owner",
    "rights": {
@@ -37,17 +37,17 @@
   },
   "companies": [
    {
-    "id": "01a2a057-7434-7e76-a892-d7df848adbc3",
+    "id": "01a2a31c-ecc7-7093-982a-8f81e335d69c",
     "name": "মেসার্স নির্মাণ ট্রেডার্স",
     "role": "owner"
    }
   ],
   "access": {
    "state": "active",
-   "plan": "pro",
-   "plan_name": "Pro",
+   "plan": "business",
+   "plan_name": "Business",
    "trial": false,
-   "ends_at": "2027-01-12T00:40:15Z",
+   "ends_at": "2027-01-12T13:35:11Z",
    "grace_until": null,
    "platforms": [
     "web",
@@ -114,49 +114,49 @@
     "collection": true,
     "payment": true,
     "cheque": true,
-    "budget": false,
-    "invoice": false,
-    "tax_paper": false,
-    "partner_entry": false,
+    "budget": true,
+    "invoice": true,
+    "tax_paper": true,
+    "partner_entry": true,
     "worker": true,
     "attendance": true,
     "advance": true,
-    "staff": false,
-    "checkin": false,
-    "leave": false,
-    "payroll": false,
+    "staff": true,
+    "checkin": true,
+    "leave": true,
+    "payroll": true,
     "item": true,
-    "requisition": false,
-    "quote": false,
-    "order": false,
+    "requisition": true,
+    "quote": true,
+    "order": true,
     "grn": true,
     "stock_move": true,
-    "norm": false,
-    "subcontract": false,
-    "subbill": false,
-    "score": false,
+    "norm": true,
+    "subcontract": true,
+    "subbill": true,
+    "score": true,
     "equipment": true,
     "equipment_use": true,
     "fuel": true,
     "service": true,
     "contract": true,
     "security": true,
-    "variation": false,
-    "eot": false,
-    "boq": false,
-    "rate_analysis": false,
-    "measurement": false,
+    "variation": true,
+    "eot": true,
+    "boq": true,
+    "rate_analysis": true,
+    "measurement": true,
     "rebar": true,
     "quotation": true,
-    "bill": false,
-    "price_adjustment": false,
+    "bill": true,
+    "price_adjustment": true,
     "phase": true,
     "activity": true,
     "milestone": true,
     "task": true,
-    "progress": false,
-    "checklist_form": false,
-    "checklist": false,
+    "progress": true,
+    "checklist_form": true,
+    "checklist": true,
     "lab_test": true,
     "snag": true,
     "defect": true,
@@ -166,10 +166,10 @@
     "rfi": true,
     "letter": true,
     "document": true,
-    "client_request": false,
-    "unit": false,
-    "sale": false,
-    "saved_report": false,
+    "client_request": true,
+    "unit": true,
+    "sale": true,
+    "saved_report": true,
     "dashboard": true,
     "wages": true,
     "cashbook": true,
@@ -188,23 +188,23 @@
     "checks": true,
     "handover": true,
     "pins": true,
-    "compare": false,
-    "bills": false,
-    "profit": false,
-    "forecast": false,
-    "buying": false,
-    "people": false,
-    "portal": false,
-    "mail": false,
-    "monthly": false,
-    "custom": false,
-    "final_account": false,
-    "limits": false,
-    "history": false,
-    "api": false,
-    "risk": false,
-    "tender": false,
-    "auto_progress": false
+    "compare": true,
+    "bills": true,
+    "profit": true,
+    "forecast": true,
+    "buying": true,
+    "people": true,
+    "portal": true,
+    "mail": true,
+    "monthly": true,
+    "custom": true,
+    "final_account": true,
+    "limits": true,
+    "history": true,
+    "api": true,
+    "risk": true,
+    "tender": true,
+    "auto_progress": true
    }
   },
   "unread_notifications_count": 0
@@ -556,10 +556,10 @@
   "changes": [
    {
     "entity": "project",
-    "id": "01a2a057-743a-73f3-9f4b-7c3e3efbd951",
+    "id": "01a2a31c-ecc9-7f70-8622-0f2e5b949750",
     "change": "upsert",
     "data": {
-     "id": "01a2a057-743a-73f3-9f4b-7c3e3efbd951",
+     "id": "01a2a31c-ecc9-7f70-8622-0f2e5b949750",
      "code": "P01",
      "name_bn": "গ্রিন হাউজ ভবন",
      "name_en": "Green House Building",
@@ -574,15 +574,15 @@
      "glossary_terms": [],
      "member_ids": [],
      "lock_version": 2,
-     "updated_at": "2026-12-23T00:40:27Z"
+     "updated_at": "2026-12-23T13:35:24Z"
     }
    },
    {
     "entity": "project",
-    "id": "01a2a057-7d7f-7c7a-8217-4c2c8ece35f7",
+    "id": "01a2a31c-f6a9-7c3d-8ce4-3d0e072066c9",
     "change": "upsert",
     "data": {
-     "id": "01a2a057-7d7f-7c7a-8217-4c2c8ece35f7",
+     "id": "01a2a31c-f6a9-7c3d-8ce4-3d0e072066c9",
      "code": "MGS",
      "name_bn": "মিরপুর গার্মেন্টস শেড",
      "name_en": "Mirpur garment shed",
@@ -597,17 +597,17 @@
      "glossary_terms": [],
      "member_ids": [],
      "lock_version": 1,
-     "updated_at": "2026-12-23T00:40:18Z"
+     "updated_at": "2026-12-23T13:35:14Z"
     }
    },
    {
     "entity": "log",
-    "id": "01a2a057-86d9-7911-9f16-740c07b03e1c",
+    "id": "01a2a31d-0043-706f-af5b-0a38cab33081",
     "change": "upsert",
     "data": {
-     "id": "01a2a057-86d9-7911-9f16-740c07b03e1c",
+     "id": "01a2a31d-0043-706f-af5b-0a38cab33081",
      "project": {
-      "id": "01a2a057-743a-73f3-9f4b-7c3e3efbd951",
+      "id": "01a2a31c-ecc9-7f70-8622-0f2e5b949750",
       "code": "P01",
       "name_bn": "গ্রিন হাউজ ভবন",
       "name_en": "Green House Building"
@@ -625,11 +625,11 @@
      "problem": null,
      "lock_version": 8,
      "author": {
-      "id": "01a2a057-73aa-71ba-a533-b3b75d330ce1",
+      "id": "01a2a31c-ec02-7a5a-93a9-ba5bcc4728c7",
       "name": "রাকিব হাসান"
      },
-     "approved_at": "2026-12-23T00:40:23Z",
-     "updated_at": "2026-12-23T00:40:23Z",
+     "approved_at": "2026-12-23T13:35:20Z",
+     "updated_at": "2026-12-23T13:35:20Z",
      "weather": "rain",
      "weather_note": "দুপুরে বৃষ্টি",
      "hours_lost": 2.0,
@@ -643,13 +643,13 @@
      "submitted_by": null,
      "submitted_at": null,
      "approved_by": {
-      "id": "01a2a057-73aa-71ba-a533-b3b75d330ce1",
+      "id": "01a2a31c-ec02-7a5a-93a9-ba5bcc4728c7",
       "name": "রাকিব হাসান"
      },
      "items": {
       "work_done": [
        {
-        "id": "01a2a057-89d9-766e-9c86-258ab49a9087",
+        "id": "01a2a31d-03db-72d4-a6a9-79d5c32c62a7",
         "section": "work_done",
         "position": 1,
         "data": {
@@ -662,7 +662,7 @@
         },
         "source": {
          "type": "voice",
-         "id": "01a2a057-8787-73e3-b995-7363d251a5be",
+         "id": "01a2a31d-0142-73ca-be5d-29b1f5d3fd25",
          "start_ms": 0,
          "end_ms": 6000
         },
@@ -674,7 +674,7 @@
       ],
       "manpower": [
        {
-        "id": "01a2a057-89d9-7ca3-9c86-258ab49fae5b",
+        "id": "01a2a31d-03db-7edd-a6a9-79d5c349853f",
         "section": "manpower",
         "position": 1,
         "data": {
@@ -685,7 +685,7 @@
         },
         "source": {
          "type": "voice",
-         "id": "01a2a057-8787-73e3-b995-7363d251a5be",
+         "id": "01a2a31d-0142-73ca-be5d-29b1f5d3fd25",
          "start_ms": null,
          "end_ms": null
         },
@@ -695,7 +695,7 @@
         "lock_version": 1
        },
        {
-        "id": "01a2a057-89da-70c8-b8b0-6c7210e53811",
+        "id": "01a2a31d-03dc-74ac-9e19-4f4e42d73e97",
         "section": "manpower",
         "position": 2,
         "data": {
@@ -706,7 +706,7 @@
         },
         "source": {
          "type": "voice",
-         "id": "01a2a057-8787-73e3-b995-7363d251a5be",
+         "id": "01a2a31d-0142-73ca-be5d-29b1f5d3fd25",
          "start_ms": null,
          "end_ms": null
         },
@@ -719,7 +719,7 @@
       "equipment": [],
       "materials": [
        {
-        "id": "01a2a057-89da-75eb-b8b0-6c72116f1a2c",
+        "id": "01a2a31d-03dc-7deb-9e19-4f4e42fadcea",
         "section": "materials",
         "position": 1,
         "data": {
@@ -732,7 +732,7 @@
         },
         "source": {
          "type": "voice",
-         "id": "01a2a057-8787-73e3-b995-7363d251a5be",
+         "id": "01a2a31d-0142-73ca-be5d-29b1f5d3fd25",
          "start_ms": null,
          "end_ms": null
         },
@@ -744,7 +744,7 @@
       ],
       "issues": [
        {
-        "id": "01a2a057-89da-7a20-b8b0-6c72119add8f",
+        "id": "01a2a31d-03dd-757c-b3e0-c7b2b8e901f2",
         "section": "issues",
         "position": 1,
         "data": {
@@ -757,7 +757,7 @@
         },
         "source": {
          "type": "voice",
-         "id": "01a2a057-8787-73e3-b995-7363d251a5be",
+         "id": "01a2a31d-0142-73ca-be5d-29b1f5d3fd25",
          "start_ms": null,
          "end_ms": null
         },
@@ -771,7 +771,7 @@
       "visitors": [],
       "next_day": [
        {
-        "id": "01a2a057-89da-7edd-b8b0-6c721208c6f6",
+        "id": "01a2a31d-03dd-7ef9-b3e0-c7b2b9d2ec84",
         "section": "next_day",
         "position": 1,
         "data": {
@@ -780,7 +780,7 @@
         },
         "source": {
          "type": "voice",
-         "id": "01a2a057-8787-73e3-b995-7363d251a5be",
+         "id": "01a2a31d-0142-73ca-be5d-29b1f5d3fd25",
          "start_ms": null,
          "end_ms": null
         },
@@ -793,8 +793,8 @@
      },
      "photos": [
       {
-       "id": "01a2a057-8802-7bae-b507-ba019d0f9611",
-       "log_id": "01a2a057-86d9-7911-9f16-740c07b03e1c",
+       "id": "01a2a31d-0209-7e20-b19a-79ba9eb427a3",
+       "log_id": "01a2a31d-0043-706f-af5b-0a38cab33081",
        "position": 1,
        "caption_bn": "ছাদের রডের কাজ দেখা যাচ্ছে",
        "caption_en": "Rebar work on the slab",
@@ -803,7 +803,7 @@
        "include_in_report": true,
        "needs_check": false,
        "confidence": 0.88,
-       "taken_at": "2026-12-23T00:40:20Z",
+       "taken_at": "2026-12-23T13:35:16Z",
        "taken_from": "phone",
        "width": 1200,
        "height": 900,
@@ -812,8 +812,8 @@
        "lock_version": 2
       },
       {
-       "id": "01a2a057-887e-7239-8bc7-acef1ac467bd",
-       "log_id": "01a2a057-86d9-7911-9f16-740c07b03e1c",
+       "id": "01a2a31d-02e8-7fa5-96e1-bd1c65f335e5",
+       "log_id": "01a2a31d-0043-706f-af5b-0a38cab33081",
        "position": 2,
        "caption_bn": "ছাদের রডের কাজ দেখা যাচ্ছে",
        "caption_en": "Rebar work on the slab",
@@ -822,7 +822,7 @@
        "include_in_report": true,
        "needs_check": false,
        "confidence": 0.88,
-       "taken_at": "2026-12-23T00:40:20Z",
+       "taken_at": "2026-12-23T13:35:16Z",
        "taken_from": "phone",
        "width": 1200,
        "height": 900,
@@ -833,8 +833,8 @@
      ],
      "voice_notes": [
       {
-       "id": "01a2a057-8787-73e3-b995-7363d251a5be",
-       "log_id": "01a2a057-86d9-7911-9f16-740c07b03e1c",
+       "id": "01a2a31d-0142-73ca-be5d-29b1f5d3fd25",
+       "log_id": "01a2a31d-0043-706f-af5b-0a38cab33081",
        "position": 1,
        "duration_ms": 5120,
        "bytes": 21042,
@@ -869,7 +869,7 @@
         }
        ],
        "transcript_edited": false,
-       "recorded_at": "2026-12-23T00:40:20Z",
+       "recorded_at": "2026-12-23T13:35:16Z",
        "lock_version": 2
       }
      ],
@@ -878,12 +878,12 @@
    },
    {
     "entity": "log",
-    "id": "01a2a057-9558-7e8b-9113-6327398eb765",
+    "id": "01a2a31d-1046-7958-9263-361c893de703",
     "change": "upsert",
     "data": {
-     "id": "01a2a057-9558-7e8b-9113-6327398eb765",
+     "id": "01a2a31d-1046-7958-9263-361c893de703",
      "project": {
-      "id": "01a2a057-743a-73f3-9f4b-7c3e3efbd951",
+      "id": "01a2a31c-ecc9-7f70-8622-0f2e5b949750",
       "code": "P01",
       "name_bn": "গ্রিন হাউজ ভবন",
       "name_en": "Green House Building"
@@ -901,11 +901,11 @@
      "problem": null,
      "lock_version": 8,
      "author": {
-      "id": "01a2a057-73aa-71ba-a533-b3b75d330ce1",
+      "id": "01a2a31c-ec02-7a5a-93a9-ba5bcc4728c7",
       "name": "রাকিব হাসান"
      },
      "approved_at": null,
-     "updated_at": "2026-12-23T00:40:27Z",
+     "updated_at": "2026-12-23T13:35:24Z",
      "weather": "rain",
      "weather_note": "দুপুরে বৃষ্টি",
      "hours_lost": 2.0,
@@ -917,15 +917,15 @@
      ],
      "carried_from": null,
      "submitted_by": {
-      "id": "01a2a057-73aa-71ba-a533-b3b75d330ce1",
+      "id": "01a2a31c-ec02-7a5a-93a9-ba5bcc4728c7",
       "name": "রাকিব হাসান"
      },
-     "submitted_at": "2026-12-23T00:40:27Z",
+     "submitted_at": "2026-12-23T13:35:24Z",
      "approved_by": null,
      "items": {
       "work_done": [
        {
-        "id": "01a2a057-96df-7c49-8581-daca56022c1e",
+        "id": "01a2a31d-1364-7b3b-9081-069e2ada11b7",
         "section": "work_done",
         "position": 1,
         "data": {
@@ -938,7 +938,7 @@
         },
         "source": {
          "type": "voice",
-         "id": "01a2a057-95af-7c28-8e4d-c71025e3714e",
+         "id": "01a2a31d-10e5-7753-bd2a-515ae9d3fb83",
          "start_ms": 0,
          "end_ms": 6000
         },
@@ -950,7 +950,7 @@
       ],
       "manpower": [
        {
-        "id": "01a2a057-96e0-71f7-9100-0ab01cd8a865",
+        "id": "01a2a31d-1365-761c-b604-b73ec711662c",
         "section": "manpower",
         "position": 1,
         "data": {
@@ -961,7 +961,7 @@
         },
         "source": {
          "type": "voice",
-         "id": "01a2a057-95af-7c28-8e4d-c71025e3714e",
+         "id": "01a2a31d-10e5-7753-bd2a-515ae9d3fb83",
          "start_ms": null,
          "end_ms": null
         },
@@ -971,7 +971,7 @@
         "lock_version": 1
        },
        {
-        "id": "01a2a057-96e0-74b0-9100-0ab01cf4cbec",
+        "id": "01a2a31d-1365-7e28-b604-b73ec7383925",
         "section": "manpower",
         "position": 2,
         "data": {
@@ -982,7 +982,7 @@
         },
         "source": {
          "type": "voice",
-         "id": "01a2a057-95af-7c28-8e4d-c71025e3714e",
+         "id": "01a2a31d-10e5-7753-bd2a-515ae9d3fb83",
          "start_ms": null,
          "end_ms": null
         },
@@ -995,7 +995,7 @@
       "equipment": [],
       "materials": [
        {
-        "id": "01a2a057-96e0-787a-9100-0ab01d179533",
+        "id": "01a2a31d-1366-7978-8e64-935109085985",
         "section": "materials",
         "position": 1,
         "data": {
@@ -1008,7 +1008,7 @@
         },
         "source": {
          "type": "voice",
-         "id": "01a2a057-95af-7c28-8e4d-c71025e3714e",
+         "id": "01a2a31d-10e5-7753-bd2a-515ae9d3fb83",
          "start_ms": null,
          "end_ms": null
         },
@@ -1020,7 +1020,7 @@
       ],
       "issues": [
        {
-        "id": "01a2a057-96e0-7c41-9100-0ab01da4bd50",
+        "id": "01a2a31d-1367-7360-9bea-76b1e5db21c8",
         "section": "issues",
         "position": 1,
         "data": {
@@ -1033,7 +1033,7 @@
         },
         "source": {
          "type": "voice",
-         "id": "01a2a057-95af-7c28-8e4d-c71025e3714e",
+         "id": "01a2a31d-10e5-7753-bd2a-515ae9d3fb83",
          "start_ms": null,
          "end_ms": null
         },
@@ -1047,7 +1047,7 @@
       "visitors": [],
       "next_day": [
        {
-        "id": "01a2a057-96e1-70ac-84f0-82ebdce9192d",
+        "id": "01a2a31d-1367-7c04-9bea-76b1e631a604",
         "section": "next_day",
         "position": 1,
         "data": {
@@ -1056,7 +1056,7 @@
         },
         "source": {
          "type": "voice",
-         "id": "01a2a057-95af-7c28-8e4d-c71025e3714e",
+         "id": "01a2a31d-10e5-7753-bd2a-515ae9d3fb83",
          "start_ms": null,
          "end_ms": null
         },
@@ -1069,8 +1069,8 @@
      },
      "photos": [
       {
-       "id": "01a2a057-961e-7302-81a6-979e19058831",
-       "log_id": "01a2a057-9558-7e8b-9113-6327398eb765",
+       "id": "01a2a31d-11c5-728b-9a5a-6184d5c924c0",
+       "log_id": "01a2a31d-1046-7958-9263-361c893de703",
        "position": 1,
        "caption_bn": "ছাদের রডের কাজ দেখা যাচ্ছে",
        "caption_en": "Rebar work on the slab",
@@ -1079,7 +1079,7 @@
        "include_in_report": true,
        "needs_check": false,
        "confidence": 0.88,
-       "taken_at": "2026-12-23T00:40:24Z",
+       "taken_at": "2026-12-23T13:35:20Z",
        "taken_from": "phone",
        "width": 1200,
        "height": 900,
@@ -1088,8 +1088,8 @@
        "lock_version": 2
       },
       {
-       "id": "01a2a057-9698-7ec8-aeb9-82c13baaad96",
-       "log_id": "01a2a057-9558-7e8b-9113-6327398eb765",
+       "id": "01a2a31d-12aa-7c0c-aff7-9b54bcda6e11",
+       "log_id": "01a2a31d-1046-7958-9263-361c893de703",
        "position": 2,
        "caption_bn": "ছাদের রডের কাজ দেখা যাচ্ছে",
        "caption_en": "Rebar work on the slab",
@@ -1098,7 +1098,7 @@
        "include_in_report": true,
        "needs_check": false,
        "confidence": 0.88,
-       "taken_at": "2026-12-23T00:40:24Z",
+       "taken_at": "2026-12-23T13:35:20Z",
        "taken_from": "phone",
        "width": 1200,
        "height": 900,
@@ -1109,8 +1109,8 @@
      ],
      "voice_notes": [
       {
-       "id": "01a2a057-95af-7c28-8e4d-c71025e3714e",
-       "log_id": "01a2a057-9558-7e8b-9113-6327398eb765",
+       "id": "01a2a31d-10e5-7753-bd2a-515ae9d3fb83",
+       "log_id": "01a2a31d-1046-7958-9263-361c893de703",
        "position": 1,
        "duration_ms": 5120,
        "bytes": 21042,
@@ -1145,7 +1145,7 @@
         }
        ],
        "transcript_edited": false,
-       "recorded_at": "2026-12-23T00:40:24Z",
+       "recorded_at": "2026-12-23T13:35:20Z",
        "lock_version": 2
       }
      ],
@@ -1154,12 +1154,12 @@
    },
    {
     "entity": "log",
-    "id": "01a2a057-a167-7964-9bbe-abc97af29a63",
+    "id": "01a2a31d-1e2b-7ffb-99cc-8ce5631f4dcd",
     "change": "upsert",
     "data": {
-     "id": "01a2a057-a167-7964-9bbe-abc97af29a63",
+     "id": "01a2a31d-1e2b-7ffb-99cc-8ce5631f4dcd",
      "project": {
-      "id": "01a2a057-743a-73f3-9f4b-7c3e3efbd951",
+      "id": "01a2a31c-ecc9-7f70-8622-0f2e5b949750",
       "code": "P01",
       "name_bn": "গ্রিন হাউজ ভবন",
       "name_en": "Green House Building"
@@ -1177,11 +1177,11 @@
      "problem": null,
      "lock_version": 1,
      "author": {
-      "id": "01a2a057-73aa-71ba-a533-b3b75d330ce1",
+      "id": "01a2a31c-ec02-7a5a-93a9-ba5bcc4728c7",
       "name": "রাকিব হাসান"
      },
      "approved_at": null,
-     "updated_at": "2026-12-23T00:40:27Z",
+     "updated_at": "2026-12-23T13:35:24Z",
      "weather": null,
      "weather_note": null,
      "hours_lost": 8.0,
@@ -1210,12 +1210,12 @@
    },
    {
     "entity": "log",
-    "id": "01a2a057-a168-74c6-8c20-8047f852d308",
+    "id": "01a2a31d-1e2c-7f2c-9940-cc03321f10d9",
     "change": "upsert",
     "data": {
-     "id": "01a2a057-a168-74c6-8c20-8047f852d308",
+     "id": "01a2a31d-1e2c-7f2c-9940-cc03321f10d9",
      "project": {
-      "id": "01a2a057-743a-73f3-9f4b-7c3e3efbd951",
+      "id": "01a2a31c-ecc9-7f70-8622-0f2e5b949750",
       "code": "P01",
       "name_bn": "গ্রিন হাউজ ভবন",
       "name_en": "Green House Building"
@@ -1233,11 +1233,11 @@
      "problem": null,
      "lock_version": 6,
      "author": {
-      "id": "01a2a057-73aa-71ba-a533-b3b75d330ce1",
+      "id": "01a2a31c-ec02-7a5a-93a9-ba5bcc4728c7",
       "name": "রাকিব হাসান"
      },
      "approved_at": null,
-     "updated_at": "2026-12-23T00:40:27Z",
+     "updated_at": "2026-12-23T13:35:25Z",
      "weather": "rain",
      "weather_note": "দুপুরে বৃষ্টি",
      "hours_lost": 2.0,
@@ -1254,7 +1254,7 @@
      "items": {
       "work_done": [
        {
-        "id": "01a2a057-a3e6-73b6-9193-dca2a790e0ec",
+        "id": "01a2a31d-21bc-7e93-91c0-f24a4f05d8d1",
         "section": "work_done",
         "position": 1,
         "data": {
@@ -1267,7 +1267,7 @@
         },
         "source": {
          "type": "voice",
-         "id": "01a2a057-a1e8-770a-bfcc-f2b3c720476d",
+         "id": "01a2a31d-1f2e-7199-9ff0-380bfc40d90d",
          "start_ms": 0,
          "end_ms": 6000
         },
@@ -1279,7 +1279,7 @@
       ],
       "manpower": [
        {
-        "id": "01a2a057-a3e6-793b-9193-dca2a843086b",
+        "id": "01a2a31d-21bd-7831-8502-063a030cd828",
         "section": "manpower",
         "position": 1,
         "data": {
@@ -1290,7 +1290,7 @@
         },
         "source": {
          "type": "voice",
-         "id": "01a2a057-a1e8-770a-bfcc-f2b3c720476d",
+         "id": "01a2a31d-1f2e-7199-9ff0-380bfc40d90d",
          "start_ms": null,
          "end_ms": null
         },
@@ -1300,7 +1300,7 @@
         "lock_version": 1
        },
        {
-        "id": "01a2a057-a3e6-7bdf-9193-dca2a8de69f9",
+        "id": "01a2a31d-21bd-7f91-8502-063a03ce2492",
         "section": "manpower",
         "position": 2,
         "data": {
@@ -1311,7 +1311,7 @@
         },
         "source": {
          "type": "voice",
-         "id": "01a2a057-a1e8-770a-bfcc-f2b3c720476d",
+         "id": "01a2a31d-1f2e-7199-9ff0-380bfc40d90d",
          "start_ms": null,
          "end_ms": null
         },
@@ -1324,7 +1324,7 @@
       "equipment": [],
       "materials": [
        {
-        "id": "01a2a057-a3e7-706a-ae21-2d9ec9398be3",
+        "id": "01a2a31d-21be-780c-9285-e89eb1e1083b",
         "section": "materials",
         "position": 1,
         "data": {
@@ -1337,7 +1337,7 @@
         },
         "source": {
          "type": "voice",
-         "id": "01a2a057-a1e8-770a-bfcc-f2b3c720476d",
+         "id": "01a2a31d-1f2e-7199-9ff0-380bfc40d90d",
          "start_ms": null,
          "end_ms": null
         },
@@ -1349,7 +1349,7 @@
       ],
       "issues": [
        {
-        "id": "01a2a057-a3e7-7487-ae21-2d9ec9761487",
+        "id": "01a2a31d-21bf-70f9-8b6d-e89dc4b770dc",
         "section": "issues",
         "position": 1,
         "data": {
@@ -1362,7 +1362,7 @@
         },
         "source": {
          "type": "voice",
-         "id": "01a2a057-a1e8-770a-bfcc-f2b3c720476d",
+         "id": "01a2a31d-1f2e-7199-9ff0-380bfc40d90d",
          "start_ms": null,
          "end_ms": null
         },
@@ -1376,7 +1376,7 @@
       "visitors": [],
       "next_day": [
        {
-        "id": "01a2a057-a3e7-7960-ae21-2d9eca5b4290",
+        "id": "01a2a31d-21bf-77ef-8b6d-e89dc5306346",
         "section": "next_day",
         "position": 1,
         "data": {
@@ -1385,7 +1385,7 @@
         },
         "source": {
          "type": "voice",
-         "id": "01a2a057-a1e8-770a-bfcc-f2b3c720476d",
+         "id": "01a2a31d-1f2e-7199-9ff0-380bfc40d90d",
          "start_ms": null,
          "end_ms": null
         },
@@ -1398,8 +1398,8 @@
      },
      "photos": [
       {
-       "id": "01a2a057-a24b-7522-a2e7-77d1ce175e2b",
-       "log_id": "01a2a057-a168-74c6-8c20-8047f852d308",
+       "id": "01a2a31d-201b-7220-8cd7-76b7abf77338",
+       "log_id": "01a2a31d-1e2c-7f2c-9940-cc03321f10d9",
        "position": 1,
        "caption_bn": "ছাদের রডের কাজ দেখা যাচ্ছে",
        "caption_en": "Rebar work on the slab",
@@ -1408,7 +1408,7 @@
        "include_in_report": true,
        "needs_check": false,
        "confidence": 0.88,
-       "taken_at": "2026-12-23T00:40:27Z",
+       "taken_at": "2026-12-23T13:35:24Z",
        "taken_from": "phone",
        "width": 1200,
        "height": 900,
@@ -1417,8 +1417,8 @@
        "lock_version": 2
       },
       {
-       "id": "01a2a057-a2ae-75ce-be6d-29ce892e1a4e",
-       "log_id": "01a2a057-a168-74c6-8c20-8047f852d308",
+       "id": "01a2a31d-20ee-7e18-b551-2eaffa2b8253",
+       "log_id": "01a2a31d-1e2c-7f2c-9940-cc03321f10d9",
        "position": 2,
        "caption_bn": "ছাদের রডের কাজ দেখা যাচ্ছে",
        "caption_en": "Rebar work on the slab",
@@ -1427,7 +1427,7 @@
        "include_in_report": true,
        "needs_check": false,
        "confidence": 0.88,
-       "taken_at": "2026-12-23T00:40:27Z",
+       "taken_at": "2026-12-23T13:35:24Z",
        "taken_from": "phone",
        "width": 1200,
        "height": 900,
@@ -1438,8 +1438,8 @@
      ],
      "voice_notes": [
       {
-       "id": "01a2a057-a1e8-770a-bfcc-f2b3c720476d",
-       "log_id": "01a2a057-a168-74c6-8c20-8047f852d308",
+       "id": "01a2a31d-1f2e-7199-9ff0-380bfc40d90d",
+       "log_id": "01a2a31d-1e2c-7f2c-9940-cc03321f10d9",
        "position": 1,
        "duration_ms": 5120,
        "bytes": 21042,
@@ -1474,15 +1474,40 @@
         }
        ],
        "transcript_edited": false,
-       "recorded_at": "2026-12-23T00:40:27Z",
+       "recorded_at": "2026-12-23T13:35:24Z",
        "lock_version": 2
       }
      ],
      "progress": null
     }
+   },
+   {
+    "entity": "report",
+    "id": "01a2a31d-2b27-7947-97ff-89edeff4c171",
+    "change": "upsert",
+    "data": {
+     "id": "01a2a31d-2b27-7947-97ff-89edeff4c171",
+     "project_id": "01a2a31c-ecc9-7f70-8622-0f2e5b949750",
+     "log_id": "01a2a31d-0043-706f-af5b-0a38cab33081",
+     "type": "daily",
+     "language": "bn",
+     "revision": 1,
+     "from": "2026-12-22",
+     "to": "2026-12-22",
+     "draft": false,
+     "status": "ready",
+     "problem": null,
+     "translated": true,
+     "file_name": "P01_2026-12-22_R1_bn.pdf",
+     "bytes": 91435,
+     "pages": 2,
+     "verify_url": "http://127.0.0.1:8323/sitelog/verify/y5hMFSmxt3A1IQVyHQNwrBtUcm3XZyhQ4iD7omVWeAS",
+     "revoked_at": null,
+     "created_at": "2026-12-23T13:35:27Z"
+    }
    }
   ],
-  "cursor": "YzE6Mzk",
+  "cursor": "YzE6MjAx",
   "has_more": false
  },
  "notifications": {
@@ -1507,9 +1532,9 @@
   ]
  },
  "report": {
-  "id": "01a2a057-ad09-7b22-af11-36c6129008de",
-  "project_id": "01a2a057-743a-73f3-9f4b-7c3e3efbd951",
-  "log_id": "01a2a057-86d9-7911-9f16-740c07b03e1c",
+  "id": "01a2a31d-2b27-7947-97ff-89edeff4c171",
+  "project_id": "01a2a31c-ecc9-7f70-8622-0f2e5b949750",
+  "log_id": "01a2a31d-0043-706f-af5b-0a38cab33081",
   "type": "daily",
   "language": "bn",
   "revision": 1,
@@ -1520,11 +1545,11 @@
   "problem": null,
   "translated": true,
   "file_name": "P01_2026-12-22_R1_bn.pdf",
-  "bytes": 91399,
+  "bytes": 91435,
   "pages": 2,
-  "verify_url": "http://127.0.0.1:8323/sitelog/verify/Jh9RmQiVpxUelLp5vkUn11XNb4PA69M5F7lFFC4xbu7",
+  "verify_url": "http://127.0.0.1:8323/sitelog/verify/y5hMFSmxt3A1IQVyHQNwrBtUcm3XZyhQ4iD7omVWeAS",
   "revoked_at": null,
-  "created_at": "2026-12-23T00:40:30Z"
+  "created_at": "2026-12-23T13:35:27Z"
  },
  "whatsapp": {
   "text": "*দৈনিক সাইট রিপোর্ট*\nপ্রজেক্ট: গ্রিন হাউজ ভবন\nতারিখ: ২২ ডিসেম্বর ২০২৬\nআবহাওয়া: বৃষ্টি (২ ঘণ্টা কাজ বন্ধ)\nমোট জনবল: ২০\n\n*সম্পন্ন কাজ*\n• ছাদ ঢালাই, দ্বিতীয় তলা, ৩৫০ ঘনফুট\n\nখোলা সমস্যা: ১"

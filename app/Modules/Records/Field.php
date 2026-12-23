@@ -74,10 +74,10 @@ final readonly class Field
     }
 
     /** @return array<string, mixed> for the screens and the apps */
-    public function describe(string $kind): array
+    public function describe(string $kind, bool $line = false): array
     {
         return [
-            'name' => $this->name, 'type' => $this->type, 'label' => Kinds::label($kind, $this->name), 'required' => $this->required, 'computed' => $this->computed,
+            'name' => $this->name, 'type' => $this->type, 'label' => Kinds::label($kind, $this->name, $line), 'required' => $this->required, 'computed' => $this->computed,
             'options' => $this->type === 'pick' ? array_map(fn (string $value): array => ['value' => $value, 'label' => Kinds::option($value)], $this->options) : null,
             'kinds' => in_array($this->type, ['ref', 'refs'], true) ? $this->options : null,
             'hint' => ($hint = __("records.hints.$kind.{$this->name}")) !== "records.hints.$kind.{$this->name}" ? $hint : null,

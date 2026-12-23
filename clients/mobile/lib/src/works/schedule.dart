@@ -133,43 +133,35 @@ class _Tiles extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 side: BorderSide(color: row['tone'] == 'bad' ? context.tones.stop : context.tones.line),
               ),
-              child: InkWell(
-                onTap: row['href'] == null ? null : () => follow(context, row['href'] as String),
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: Align(
-                        alignment: Alignment.bottomCenter,
-                        child: FractionallySizedBox(
-                          heightFactor: (((row['done'] as num?) ?? 0) / 100).clamp(0, 1).toDouble(),
-                          widthFactor: 1,
-                          child: ColoredBox(color: color.withValues(alpha: 0.28)),
+              child: MergeSemantics(
+                child: InkWell(
+                  onTap: row['href'] == null ? null : () => follow(context, row['href'] as String),
+                  child: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 8,
+                      children: [
+                        Text('${row['phase'] ?? ''}', style: context.styles.titleSmall!.copyWith(fontSize: 14)),
+                        Text(
+                          [
+                            show(t, 'percent', row['done'] ?? 0),
+                            if (row['tone'] == 'bad') t('schedule.late'),
+                          ].join(' · '),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
-                      ),
-                    ),
-                    MergeSemantics(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 92),
-                        child: Padding(
-                          padding: const EdgeInsets.all(10),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text('${row['phase'] ?? ''}', style: context.styles.titleSmall!.copyWith(fontSize: 14)),
-                              Text(
-                                [
-                                  show(t, 'percent', row['done'] ?? 0),
-                                  if (row['tone'] == 'bad') t('schedule.late'),
-                                ].join(' · '),
-                                style: const TextStyle(fontWeight: FontWeight.w600),
-                              ),
-                            ],
+                        ExcludeSemantics(
+                          child: LinearProgressIndicator(
+                            value: (((row['done'] as num?) ?? 0) / 100).clamp(0, 1).toDouble(),
+                            minHeight: 8,
+                            borderRadius: BorderRadius.circular(4),
+                            color: color,
+                            backgroundColor: context.tones.sunk,
                           ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),

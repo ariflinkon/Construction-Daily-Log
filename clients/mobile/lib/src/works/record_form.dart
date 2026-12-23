@@ -58,10 +58,8 @@ class RecordFormScreen extends StatelessWidget {
   final bool now;
 
   @override
-  Widget build(BuildContext context) => WithKinds(
-    waiting: Screen(title: context.t('works.add_new'), children: [Waiting(context.t('common.loading'))]),
-    builder: (context, kinds) => _Form(this, kinds[kind]!, kinds),
-  );
+  Widget build(BuildContext context) =>
+      WithKinds(whole: true, builder: (context, kinds) => _Form(this, kinds[kind]!, kinds));
 }
 
 class _Form extends StatefulWidget {

@@ -50,7 +50,7 @@ class _FigureScreenState extends State<FigureScreen> {
   @override
   Widget build(BuildContext context) => Known(
     ask: (works) => works.figures(),
-    waiting: Screen(title: '', children: [Waiting(context.t('common.loading'))]),
+    whole: true,
     builder: (context, all) => _page(context, all.figures.where((one) => one.name == widget.name).firstOrNull),
   );
 
@@ -286,13 +286,15 @@ class FigureView extends StatelessWidget {
       );
       return href == null
           ? words
-          : InkWell(
-              onTap: () => follow(context, href),
-              child: Semantics(
-                button: true,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-                  child: Align(alignment: AlignmentDirectional.centerStart, widthFactor: 1, child: words),
+          : MergeSemantics(
+              child: InkWell(
+                onTap: () => follow(context, href),
+                child: Semantics(
+                  button: true,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+                    child: Align(alignment: AlignmentDirectional.centerStart, widthFactor: 1, child: words),
+                  ),
                 ),
               ),
             );
@@ -347,9 +349,9 @@ class _Cards extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               side: BorderSide(color: context.tones.line),
             ),
-            child: InkWell(
-              onTap: card.href == null ? null : () => follow(context, card.href!),
-              child: MergeSemantics(
+            child: MergeSemantics(
+              child: InkWell(
+                onTap: card.href == null ? null : () => follow(context, card.href!),
                 child: Semantics(
                   button: card.href != null,
                   child: Padding(

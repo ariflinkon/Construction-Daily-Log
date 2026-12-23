@@ -38,7 +38,7 @@ class StepTag extends StatelessWidget {
   Widget build(BuildContext context) => Tag(label, tone: _tones[status] ?? Tone.plain);
 }
 
-/// What the package does not have. The app never says what it costs or where to buy it.
+/// What the package does not have. The app never says what it costs or where to get it.
 class NotInPlan extends StatelessWidget {
   const NotInPlan({super.key});
 

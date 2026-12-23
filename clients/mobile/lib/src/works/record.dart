@@ -18,10 +18,7 @@ class RecordScreen extends StatelessWidget {
   final String id;
 
   @override
-  Widget build(BuildContext context) => WithKinds(
-    waiting: Screen(title: '', children: [Waiting(context.t('common.loading'))]),
-    builder: (context, kinds) => _Page(id, kinds),
-  );
+  Widget build(BuildContext context) => WithKinds(whole: true, builder: (context, kinds) => _Page(id, kinds));
 }
 
 class _Page extends StatelessWidget {
@@ -33,27 +30,25 @@ class _Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final site = Site.of(context), t = context.t;
-    final kept = site.works.kept(site.works.record(id))?.$1;
-    return Screen(
-      title: kept == null ? '' : kinds[kept.kind]?.label ?? kept.title,
-      onRefresh: () => refresh(site),
-      actions: [
-        if (kept != null && (kinds[kept.kind]?.pdf ?? false))
-          Builder(
-            builder: (context) => IconButton(
-              icon: const Icon(Icons.picture_as_pdf_outlined),
-              tooltip: 'PDF',
-              onPressed: () => _pdf(context, kept),
+    return Known(
+      ask: (works) => works.record(id),
+      builder: (context, record) =>
+          kinds[record.kind] == null ? Notice(t('works.no_right')) : RecordBody(record, kinds),
+      page: (context, kept, body) => Screen(
+        title: kept == null ? '' : kinds[kept.kind]?.label ?? kept.title,
+        onRefresh: () => refresh(site),
+        actions: [
+          if (kept != null && (kinds[kept.kind]?.pdf ?? false))
+            Builder(
+              builder: (context) => IconButton(
+                icon: const Icon(Icons.picture_as_pdf_outlined),
+                tooltip: 'PDF',
+                onPressed: () => _pdf(context, kept),
+              ),
             ),
-          ),
-      ],
-      children: [
-        Known(
-          ask: (works) => works.record(id),
-          builder: (context, record) =>
-              kinds[record.kind] == null ? Notice(t('works.no_right')) : RecordBody(record, kinds),
-        ),
-      ],
+        ],
+        children: [body],
+      ),
     );
   }
 
@@ -254,15 +249,22 @@ class _Value extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (final id in ids)
-            InkWell(
-              onTap: () => go(context, RecordScreen(id)),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 11),
-                child: Semantics(
-                  button: true,
-                  child: Text(
-                    (record.refs[id] as Json?)?['title'] as String? ?? '—',
-                    style: TextStyle(color: context.tones.teal, fontWeight: FontWeight.w500),
+            MergeSemantics(
+              child: InkWell(
+                onTap: () => go(context, RecordScreen(id)),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+                  child: Semantics(
+                    button: true,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      widthFactor: 1,
+                      heightFactor: 1,
+                      child: Text(
+                        (record.refs[id] as Json?)?['title'] as String? ?? '—',
+                        style: TextStyle(color: context.tones.teal, fontWeight: FontWeight.w500),
+                      ),
+                    ),
                   ),
                 ),
               ),

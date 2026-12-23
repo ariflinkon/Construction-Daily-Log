@@ -11,7 +11,7 @@
 | M7 Admin pages on geckox.net | done |
 | M8 Hardening | done: test gate, three-app test, deploy rehearsal, documents |
 | Works upgrade: 94 features for the whole of a contractor's work | done, see `docs/WORKS.md` |
-| Phase 2, phone apps | built in `clients/`; the owner said yes on 22 December 2026 (STOP A) |
+| Phase 2, phone apps | built in `clients/`, with the works pages and the menu in front; the owner said yes on 22 December 2026 (STOP A) |
 | Phase 3, desktop | not started. Only the owner's own yes in chat starts it |
 
 ## Where to go on
@@ -28,6 +28,7 @@
 - Recording in Safari. WebKit has no pretend microphone, so there the tests cover everything except recording; recording is tested in Chromium.
 - Reading real receipts and challans. There is no paid key; the reader is tested against pretend answers.
 - The import into a real Tally. The file follows Tally's published format and its vouchers balance.
+- The place of a real phone. The emulator is told where it is.
 - Push messages on a real iPhone.
 - Real e-mail, and a real phone with a real microphone. The emulator records silence.
 - The app with the live geckox.net. The server part of pull request 2 has to be live first.

@@ -8,11 +8,12 @@ The owner puts the app in the stores. This page says what to prepare, what to an
 |---|---|
 | New Android version | Built for API 36, works from Android 7 (API 24). Google raises this every August; API 37 is expected by August 2027 |
 | App Bundle | GitHub builds an `.aab` beside the `.apk`, both with pages of 16 KB |
-| Account deletion | In the app: More → Settings. On the web: `https://geckox.net/sitelog/delete-account` |
+| Account deletion | In the app: All menus → Settings. On the web: `https://geckox.net/sitelog/delete-account` |
 | Privacy text | `https://geckox.net/sitelog/privacy`, also linked in the app |
 | No way to buy | No price, no buying button and no link to one, on both systems |
 | Photos | The system's own photo picker. No permission to read all photos |
-| Microphone and camera | Asked when first used, with the reason. No location permission |
+| Microphone and camera | Asked when first used, with the reason |
+| Location | Only while a button is pressed: arriving at a site, leaving it, or giving the place of a project. The app says why before the phone asks, works without it, and never asks for the place in the background |
 | Own updates | An app from Google Play only opens Google Play. A file from geckox.net opens geckox.net |
 | Tablets and large text | Every page also works wide, turned, and with letters twice as large |
 | Apple's privacy file | `ios/Runner/PrivacyInfo.xcprivacy` |
@@ -53,12 +54,15 @@ In Play Console choose **Play App Signing**. A lost upload key can then be repla
 | Audio | Voice recordings the person makes. For the app to work |
 | App activity, other content | Notes and daily logs. For the app to work |
 | Device or other ids | An id of the installation, for the number of devices in the plan |
-| Location, contacts, advertising id | Not collected |
+| Location | Precise and approximate, optional, only while the app is used: for the attendance of staff at a site and the place of a project. For the app to work |
+| Financial info | Other financial info: what the company writes about its own bills, payments and wages. For the app to work |
+| Files and docs | Drawings, bills and papers the person adds. For the app to work |
+| Contacts, advertising id | Not collected. Names of workers and suppliers are typed by the person, not read from the phone |
 | Shared with others? | Google (Gemini) processes voice and photos for GeckoX. That is a service provider in Google's words, so "not shared". Have your lawyer read this together with the privacy text |
 
 ### Foreground service
 
-The app keeps recording while the screen is off. Play Console asks why it needs a foreground service of the type **microphone**. Answer: "The person starts a voice note about the building site and puts the phone in the pocket. A notification shows that it records and lets them stop it." A short video of this is asked for.
+The app keeps recording while the screen is off. Play Console asks why it needs a foreground service of the type **microphone**. It has none for location: the one that a library brings is taken out in the manifest. Answer: "The person starts a voice note about the building site and puts the phone in the pocket. A notification shows that it records and lets them stop it." A short video of this is asked for.
 
 ### Other forms
 
@@ -67,7 +71,7 @@ No advertisements. Content rating: a tool, nothing to declare. Age: 18 and over,
 ## App Store
 
 1. Apple Developer account, 99 USD a year.
-2. The build here is made without signing, to prove that it builds. To send it you need a Mac with Xcode, or signing secrets that a workflow uses. That is a small later step.
+2. The build here is made without signing, to prove that it builds. To send it you need a Mac with Xcode, or signing secrets that a workflow uses. That is a small later step. Build with `BYPASS_PERMISSION_LOCATION_ALWAYS=1 flutter build ipa`, so that the app does not contain the question for the place in the background, which Apple would ask about.
 3. Privacy answers: the same list as above. All of it is linked to the person, and none of it is used for tracking.
 4. The reviewer needs the same test account.
 

@@ -282,6 +282,10 @@ List<num> chartScale(num low, num high) {
   }
   final step = [1, 2, 2.5, 5, 10].map((times) => times * power).firstWhere((size) => size >= rough * 0.999999);
   final (first, last) = (((low < 0 ? low : 0) / step).floor(), ((high > 0 ? high : 0) / step).ceil());
+  // Nothing but zeros still needs a height.
+  if (first == last) {
+    return [0, 1];
+  }
   return [for (var at = first; at <= last; at++) rounded(at * step, 6)];
 }
 

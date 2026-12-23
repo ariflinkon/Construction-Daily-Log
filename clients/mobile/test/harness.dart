@@ -19,6 +19,12 @@ import 'package:sitelog_device/sitelog_device.dart';
 /// Real answers of the server, made by clients/core/test_live/sample_test.dart. Every test gets its own copy.
 Json readSample() => jsonDecode(File('test/sample.json').readAsStringSync()) as Json;
 
+/// The same for the pages of money, people, store and papers, in both languages. Nobody changes these.
+final Json works = jsonDecode(File('test/works.json').readAsStringSync()) as Json;
+
+/// A record of the sample by its kind.
+String made(String kind) => (works['made'] as Json)[kind] as String;
+
 class FakeVault implements Vault {
   final Map<String, String> values = {};
 
@@ -166,6 +172,11 @@ class FakeServer extends http.BaseClient {
       'GET /app/release': (_) => {'newest': null, 'update': 'none'},
       'GET /sync': (_) => {'changes': <Json>[], 'cursor': (sample['changes'] as Json)['cursor'], 'has_more': false},
       'GET /notifications': (_) => sample['notifications'],
+      'GET /weather': (request) => {
+        'days': [
+          {'date': request.url.queryParameters['from'], 'condition': 'rain', 'rain': 12.4, 'high': 27.6, 'low': 19.0},
+        ],
+      },
       'POST /auth/logout': (_) => null,
       'GET /reports/${(sample['report'] as Json)['id']}/file': (_) => utf8.encode('%PDF-1.7'),
       'POST /logs/${sample['approved']}/reports': (_) => sample['report'],
@@ -181,6 +192,7 @@ class FakeServer extends http.BaseClient {
   final Json sample;
   final Map<String, Object? Function(http.Request request)> answers = {};
   final asked = <String>[];
+  final unknown = <String>[];
   bool off = false;
 
   @override
@@ -190,13 +202,33 @@ class FakeServer extends http.BaseClient {
     }
     final name = '${request.method} ${request.url.path.split('/api/v1').last}';
     asked.add(name);
-    final answer = answers[name];
+    final about = request.url.queryParameters.entries.toList()..sort((a, b) => a.key.compareTo(b.key));
+    final whole = [
+      name.split(' ').last,
+      [for (final MapEntry(:key, :value) in about) '$key=$value'].join('&'),
+    ].where((one) => one.isNotEmpty).join('?');
+    final locale = ((sample['me'] as Json)['user'] as Json)['locale'] as String;
+    final kept = request.method == 'GET' ? (works[locale] as Json)[whole] : null;
+    final answer =
+        answers[name] ??
+        (kept != null
+            ? (_) => kept
+            : RegExp(r'^GET /(photos|record-files)/').hasMatch(name)
+            ? (_) => File('../core/test/picture.jpg').readAsBytesSync()
+            : null);
     if (answer == null) {
+      unknown.add('${request.method} $whole');
       return _json(404, {'ok': false, 'error': _error('NOT_FOUND')});
     }
     final Object? data;
     try {
-      data = answer(request as http.Request);
+      data = answer(
+        request is http.Request
+            ? request
+            : (http.Request(request.method, request.url)
+                ..headers.addAll(request.headers)
+                ..bodyBytes = await request.finalize().toBytes()),
+      );
     } on ApiError catch (error) {
       return _json(422, {'ok': false, 'error': _error(error.code, error.details)});
     }

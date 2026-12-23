@@ -64,6 +64,15 @@ All made on 22 December 2026 while building phase 1, by the builder unless it sa
 - **The app follows `access.ai`.** `full`: record, photos, note. `text`: no recording, the note comes first and can become a draft. `none`: no AI wording, logs are typed and the note is the summary. The app sends with the permission which text the person read (`ai_consent_free`), because a phone may send it days later, when the service has changed.
 - **Sizes to touch** are 48 × 48, except the days of the calendar: seven columns on a 360 wide phone leave 44.
 
+- **The apps have the works pages too** (owner, 23 December 2026): all 63 kinds of records, the reports, attendance, schedule, drawings with pins, marks on photos, timeline, calculator and BOQ import. Forms, lists and reports are drawn from what the server says about them, so a new kind needs no new app.
+- **The menu is in front** (owner, the same day): five places at the bottom (Today, three that this person may use most, All menus) and all subjects as tiles on the first page. Same names and order as on the web.
+- What the package does not have is shown closed, without a price or a link. Team, rates, report design and devices are changed on the website, because the plans are beside them; the app says so in one sentence.
+- A new entry can be written without a network and is sent once. Changes of an old entry, approvals and reports need the network; what was seen before can still be read, with its time.
+- The place of the phone is taken only when somebody presses a button for it, after a sentence that says why, and everything works without it. The service for the background that the library brings is taken out.
+- Marks on photos are drawn on the phone and packed as JPEG with the Dart package `image`. `geolocator` gives the place and `file_selector` the files of the system.
+- The sum of a line is no longer called by the name of the sum of the paper: a line of a running bill said "Net payable" on screen and on the PDF.
+- The test that keeps prices out of the app now looks for a written price (৳ and a number, BDT, words for buying). The amounts of the company itself are shown with ৳.
+
 ## Hosting
 
 - Hostinger refuses shell commands and has no worker, so everything runs in the scheduler's process, jobs last 40 seconds at most, and queue, cache and sessions are in the database.

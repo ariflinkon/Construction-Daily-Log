@@ -9,12 +9,13 @@
         'আমরা কী রাখি' => [
             'আপনার নাম আর ইমেইল, geckox.net-এর অ্যাকাউন্ট থেকে।',
             'আপনি যা দেন: ভয়েস রেকর্ডিং, ছবি, লেখা, আর তা থেকে তৈরি লগ ও রিপোর্ট।',
-            'কোম্পানি ও প্রজেক্টের তথ্য, যা আপনি বা আপনার দল লেখেন।',
+            'কোম্পানি ও প্রজেক্টের তথ্য, যা আপনি বা আপনার দল লেখেন। যেমন টাকার হিসাব, শ্রমিকের নাম ও হাজিরা, মালামাল, চুক্তি আর কাগজ।',
+            'আপনার জায়গা (লোকেশন), শুধু যখন আপনি সাইটে আসা বা যাওয়ার বোতামে চাপেন, বা প্রজেক্টের জায়গা দেন। একবারই নেওয়া হয়, আর আপনি না-ও দিতে পারেন।',
             'ফোনের মডেল, অ্যাপের ভার্সন আর সাইন ইন করার সময়, যাতে আপনার ডিভাইসগুলো চেনা যায়।',
         ],
         'কী কাজে লাগে' => [
             'শুধু আপনার সাইট লগ তৈরি, দেখানো আর পাঠানোর জন্য। বিজ্ঞাপনের জন্য নয়।',
-            'আমরা আপনার তথ্য বিক্রি করি না। অ্যাপ আপনার লোকেশন নেয় না, আর অন্য কোনো কোম্পানির নজরদারির কোডও এতে নেই।',
+            'আমরা আপনার তথ্য বিক্রি করি না। আপনি কোথায় যান তা আমরা অনুসরণ করি না, আর অন্য কোনো কোম্পানির নজরদারির কোডও এতে নেই।',
         ],
         'AI' => [
             'আপনি রাজি হলে রেকর্ডিং, ছবি আর লেখা Google-এর Gemini-তে যায়, যাতে লগ লেখা যায়। Gemini কাজ না করলে রেকর্ডিং Soniox-এ যেতে পারে।',
@@ -35,12 +36,13 @@
         'What we keep' => [
             'Your name and email address, from your account at geckox.net.',
             'What you give: voice recordings, photos, text, and the logs and reports made from them.',
-            'What you or your team write about the company and its projects.',
+            'What you or your team write about the company and its projects, such as money, the names and attendance of workers, materials, contracts and papers.',
+            'Your place (location), only when you press the button for arriving at a site or leaving it, or give the place of a project. It is taken once, and you may leave it out.',
             'The model of the phone, the version of the app and the time of signing in, so your devices can be recognised.',
         ],
         'What it is used for' => [
             'Only to make, show and send your site logs. Not for advertising.',
-            'We do not sell your data. The app does not take your location and has no tracking code of other companies.',
+            'We do not sell your data. We do not follow where you go, and there is no tracking code of other companies.',
         ],
         'AI' => [
             'If you agree, recordings, photos and text go to Google Gemini, which helps to write the log. When Gemini does not work, recordings may go to Soniox.',

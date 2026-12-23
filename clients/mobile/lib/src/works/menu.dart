@@ -24,7 +24,7 @@ enum Area {
   schedule(Icons.calendar_month_outlined),
   quality(Icons.verified_outlined),
   papers(Icons.architecture_outlined),
-  client(Icons.apartment_outlined);
+  client(Icons.real_estate_agent_outlined);
 
   const Area(this.icon);
 
@@ -134,8 +134,7 @@ class Tiles extends StatelessWidget {
     gap: 10,
     children: [
       for (final item in items)
-        Semantics(
-          button: true,
+        MergeSemantics(
           child: Material(
             color: context.tones.sheet,
             clipBehavior: Clip.antiAlias,
@@ -143,23 +142,26 @@ class Tiles extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               side: BorderSide(color: context.tones.line),
             ),
-            child: InkWell(
-              onTap: () => go(context, item.page()),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 88),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    spacing: 6,
-                    children: [
-                      Icon(item.icon, size: 28, color: context.tones.teal),
-                      Text(
-                        item.name,
-                        textAlign: TextAlign.center,
-                        style: context.styles.labelLarge!.copyWith(fontSize: 14, height: 1.3),
-                      ),
-                    ],
+            child: Semantics(
+              button: true,
+              child: InkWell(
+                onTap: () => go(context, item.page()),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 88),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: 6,
+                      children: [
+                        Icon(item.icon, size: 28, color: context.tones.teal),
+                        Text(
+                          item.name,
+                          textAlign: TextAlign.center,
+                          style: context.styles.labelLarge!.copyWith(fontSize: 14, height: 1.3),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
