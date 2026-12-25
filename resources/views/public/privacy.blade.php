@@ -1,9 +1,9 @@
 @extends('public.layout')
 @section('title', $bn ? 'গোপনীয়তা' : 'Privacy')
-@section('foot')GeckoX Site Log · <a class="link" href="{{ route('privacy', ['lang' => $bn ? 'en' : 'bn']) }}">{{ $bn ? 'English' : 'বাংলা' }}</a>@endsection
+@section('foot'){{ App\Support\Brand::name() }} · <a class="link" href="{{ route('privacy', ['lang' => $bn ? 'en' : 'bn']) }}">{{ $bn ? 'English' : 'বাংলা' }}</a>@endsection
 @section('body')
     @php($digits = fn (int $number): string => $bn ? strtr((string) $number, ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯']) : (string) $number)
-    <h1 class="text-2xl">{{ $bn ? 'GeckoX Site Log: গোপনীয়তা' : 'GeckoX Site Log: privacy' }}</h1>
+    <h1 class="text-2xl">{{ $bn ? App\Support\Brand::name().': গোপনীয়তা' : App\Support\Brand::name().': privacy' }}</h1>
     <p class="mt-3">{{ $bn ? 'এই পাতা ওয়েবসাইট আর ফোনের অ্যাপ, দুটোর জন্যই।' : 'This page is for the website and for the phone app.' }}</p>
     @foreach ($bn ? [
         'আমরা কী রাখি' => [

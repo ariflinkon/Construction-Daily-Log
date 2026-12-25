@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-    title: GeckoX Site Log API
+    title: Site Log API
     version: '1'
     description: One API for the web app and the native apps. Times are UTC, days are in Asia/Dhaka. Every answer has ok, data or error, and request_id. A record of another company is NOT_FOUND. tests/Feature check every answer against this file.
 servers:

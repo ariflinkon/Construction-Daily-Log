@@ -6,6 +6,7 @@ use App\Models\Report;
 use App\Modules\Reports\Sharing;
 use App\Modules\Reports\Words;
 use App\Modules\System\Settings;
+use App\Support\Brand;
 use App\Support\Files;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -92,8 +93,8 @@ class PublicController extends Controller
 
     public function manifest(): JsonResponse
     {
-        return response()->json([
-            'name' => 'GeckoX Site Log', 'short_name' => 'Site Log', 'start_url' => route('dashboard', absolute: false), 'scope' => rtrim(route('home', absolute: false), '/').'/', 'display' => 'standalone', 'background_color' => '#F4F7F1', 'theme_color' => '#0A211F', 'lang' => 'bn',
+        return response()->json(Brand::manifest() + [
+            'start_url' => route('dashboard', absolute: false), 'scope' => rtrim(route('home', absolute: false), '/').'/', 'display' => 'standalone', 'lang' => 'bn',
             'icons' => [['src' => asset('icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png'], ['src' => asset('icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png']],
         ], 200, ['Content-Type' => 'application/manifest+json']);
     }
@@ -104,7 +105,7 @@ class PublicController extends Controller
         // Every file of the build, also the ones that only the recorder asks for: they are needed on the day there is no network.
         // Drawings need the server anyway, so their large reader is left out.
         $files = collect(glob(public_path('build/assets/*')) ?: [])->map(fn (string $path): string => 'assets/'.basename($path))->reject(fn (string $file): bool => str_contains($file, 'latin-ext') || str_contains($file, 'pdf'))->values();
-        $script = strtr((string) file_get_contents(resource_path('js/worker/offline.js')), ['__VERSION__' => substr(hash('sha256', $files->join(',')), 0, 12), '__FILES__' => $files->map(fn (string $file): string => asset("build/$file"))->toJson(JSON_UNESCAPED_SLASHES), '__BASE__' => rtrim(route('home', absolute: false), '/')]);
+        $script = strtr((string) file_get_contents(resource_path('js/worker/offline.js')), ['__NAME__' => str_replace(["'", '"', '`', '<', '$', '\\'], '', Brand::title('bn')), '__VERSION__' => substr(hash('sha256', $files->join(',')), 0, 12), '__FILES__' => $files->map(fn (string $file): string => asset("build/$file"))->toJson(JSON_UNESCAPED_SLASHES), '__BASE__' => rtrim(route('home', absolute: false), '/')]);
 
         return response($script, 200, ['Content-Type' => 'text/javascript', 'Cache-Control' => 'no-cache']);
     }

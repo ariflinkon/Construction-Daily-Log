@@ -11,6 +11,7 @@ use App\Modules\Devices\AppSessions;
 use App\Modules\Devices\ChangeFeed;
 use App\Modules\System\AuditLogger;
 use App\Support\ApiException;
+use App\Support\Brand;
 use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -38,7 +39,7 @@ final class Team
             return Invitation::query()->updateOrCreate(['email' => $email], ['role' => $role, 'token_hash' => hash('sha256', $token), 'expires_at' => now()->addDays(7)]);
         });
         $link = route('invitations.show', $token);
-        rescue(fn () => Mail::raw(__('app.invite_body', ['company' => $company->name, 'link' => $link]), fn (Message $message) => $message->to($email)->subject(__('app.invite_subject', ['company' => $company->name]))));
+        rescue(fn () => Mail::raw(__('app.invite_body', ['company' => $company->name, 'link' => $link]), fn (Message $message) => $message->to($email)->subject(__('app.invite_subject', ['company' => $company->name, 'name' => Brand::name()]))));
         $this->audit->record('team.invited', ['role' => $role]);
 
         return [$invitation, $link];

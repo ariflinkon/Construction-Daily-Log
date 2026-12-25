@@ -74,7 +74,7 @@ async function page(request, url) {
         }
 
         return new Response(
-            `<!DOCTYPE html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Site Log</title><body style="font:16px/1.75 system-ui,sans-serif;background:#f4f7f1;color:#0b0d0c;margin:0;padding:15vh 24px;text-align:center"><h1 style="font-size:22px">ইন্টারনেট সংযোগ নেই</h1><p>এই পাতাটি খুলতে সংযোগ লাগবে। নতুন লগ সংযোগ ছাড়াই রেকর্ড করা যায়।<br>You are offline. A new log can still be recorded.</p><p><a href="${BASE}/logs/new" style="color:#2a4e45;font-weight:600">নতুন লগ / New log</a></p>`,
+            `<!DOCTYPE html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>__NAME__</title><body style="font:16px/1.75 system-ui,sans-serif;background:#f4f7f1;color:#0b0d0c;margin:0;padding:15vh 24px;text-align:center"><h1 style="font-size:22px">ইন্টারনেট সংযোগ নেই</h1><p>এই পাতাটি খুলতে সংযোগ লাগবে। নতুন লগ সংযোগ ছাড়াই রেকর্ড করা যায়।<br>You are offline. A new log can still be recorded.</p><p><a href="${BASE}/logs/new" style="color:#2a4e45;font-weight:600">নতুন লগ / New log</a></p>`,
             { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } },
         );
     }
@@ -121,7 +121,7 @@ self.addEventListener('push', (event) => {
         // Something else than ours. Say at least that there is news, because every push must show one.
     }
     event.waitUntil(
-        self.registration.showNotification(news.title ?? 'Site Log', {
+        self.registration.showNotification(news.title ?? '__NAME__', {
             body: news.body ?? '',
             icon: `${BASE}/icon-192.png`,
             badge: `${BASE}/icon-192.png`,

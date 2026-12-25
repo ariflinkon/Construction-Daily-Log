@@ -31,6 +31,10 @@ DirectoryIndex index.php
 </IfModule>
 
 <IfModule mod_headers.c>
+    # The administrator's Branding page shows these typefaces before they are chosen.
+    <FilesMatch "^(anek|atkinson|baloo|inter|noto|outfit|source).*-wght-normal\.woff2$">
+        Header set Access-Control-Allow-Origin "*"
+    </FilesMatch>
     # Files whose names do not change with their content.
     <FilesMatch "\.(png|svg)$">
         Header set Cache-Control "public, max-age=604800"

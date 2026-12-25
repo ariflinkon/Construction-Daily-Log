@@ -4,6 +4,7 @@ namespace App\Modules\Reports;
 
 use App\Models\Company;
 use App\Modules\Records\Kinds;
+use App\Support\Brand;
 use App\Support\Files;
 use Closure;
 use Mpdf\HTMLParserMode;
@@ -30,7 +31,7 @@ final class Sheets
             $pdf = Pdf::engine($wide);
             $pdf->SetTitle($title);
             $pdf->SetAuthor($name);
-            $pdf->SetCreator('GeckoX Site Log');
+            $pdf->SetCreator(Brand::name('en'));
             if ($draft) {
                 $pdf->SetWatermarkText('খসড়া / DRAFT', 0.1);
                 $pdf->watermark_font = 'hindsiliguri';

@@ -64,8 +64,8 @@
 }
 
 @theme inline {
-    --font-sans: 'Outfit Variable', 'Noto Sans Bengali Variable', system-ui, sans-serif;
-    --font-display: 'Outfit Variable', 'Anek Bangla Variable', 'Noto Sans Bengali Variable', system-ui, sans-serif;
+    --font-sans: var(--letters, 'Outfit Variable', 'Noto Sans Bengali Variable'), system-ui, sans-serif;
+    --font-display: var(--letters-display, 'Outfit Variable', 'Anek Bangla Variable'), 'Noto Sans Bengali Variable', system-ui, sans-serif;
     --color-paper: var(--paper);
     --color-sheet: var(--sheet);
     --color-sunk: var(--sunk);

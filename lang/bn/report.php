@@ -5,7 +5,7 @@ return [
     'number' => 'রিপোর্ট নং', 'date' => 'তারিখ', 'period' => 'সময়কাল', 'shift' => 'শিফট', 'revision' => 'সংস্করণ', 'project' => 'প্রজেক্ট', 'code' => 'কোড', 'client' => 'ক্লায়েন্ট', 'consultant' => 'কনসালট্যান্ট', 'location' => 'ঠিকানা', 'weather' => 'আবহাওয়া', 'hours_lost' => 'কাজ বন্ধ ছিল', 'hours_lost_short' => ':hours ঘণ্টা কাজ বন্ধ', 'hours_n' => ':hours ঘণ্টা',
     'summary' => 'সারসংক্ষেপ', 'photos' => 'ছবি', 'photo_n' => 'ছবি :n', 'no_work' => 'এই দিন কাজ হয়নি', 'reason' => 'কারণ', 'total' => 'মোট', 'page' => 'পৃষ্ঠা :page / :pages',
     'people_total' => 'মোট জনবল', 'issues_count' => 'খোলা সমস্যা', 'and_more' => 'আরও :count টি কাজ রিপোর্টে আছে', 'full_report' => 'পুরো রিপোর্ট',
-    'verify_note' => 'রিপোর্টটি আসল কি না দেখতে QR কোড স্ক্যান করুন', 'made_with' => 'GeckoX Site Log দিয়ে তৈরি · geckox.net', 'approved_on' => 'অনুমোদন: :time',
+    'verify_note' => 'রিপোর্টটি আসল কি না দেখতে QR কোড স্ক্যান করুন', 'made_with' => ':name দিয়ে তৈরি · geckox.net', 'approved_on' => 'অনুমোদন: :time',
     'signers' => ['prepared' => 'প্রস্তুতকারী', 'checked' => 'যাচাইকারী', 'approved' => 'অনুমোদনকারী'],
     'shifts' => ['full_day' => 'পুরো দিন', 'day' => 'দিন', 'night' => 'রাত'],
     'weathers' => ['sunny' => 'রোদ', 'cloudy' => 'মেঘলা', 'rain' => 'বৃষ্টি', 'storm' => 'ঝড়', 'fog' => 'কুয়াশা'],
