@@ -480,7 +480,7 @@ class SettingsScreen extends StatelessWidget {
                 title: Text(t('app.version', {'version': site.info.version, 'build': site.info.build})),
                 onTap: () => showLicensePage(
                   context: context,
-                  applicationName: 'GeckoX Site Log',
+                  applicationName: 'Site Log',
                   applicationVersion: site.info.version,
                 ),
               ),

@@ -3,6 +3,7 @@
 namespace App\Modules\Reports;
 
 use App\Models\Report;
+use App\Support\Brand;
 use App\Support\Files;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\File;
@@ -51,7 +52,7 @@ final class Pdf
         try {
             $pdf->SetTitle($report->file_name);
             $pdf->SetAuthor($name);
-            $pdf->SetCreator('GeckoX Site Log');
+            $pdf->SetCreator(Brand::name('en'));
             if ($report->draft) {
                 $pdf->SetWatermarkText('খসড়া / DRAFT', 0.1);
                 $pdf->watermark_font = 'hindsiliguri';

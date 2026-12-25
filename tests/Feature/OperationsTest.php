@@ -105,7 +105,7 @@ it('deletes an account 30 days after the person asked, and an owner takes their 
 
 it('explains privacy and how to delete an account to anyone, in both languages', function (): void {
     foreach (['privacy' => ['গোপনীয়তা', 'What we keep'], 'delete-account' => ['অ্যাকাউন্ট মুছুন', 'What happens']] as $page => [$bn, $en]) {
-        $this->get(route($page))->assertOk()->assertSee('GeckoX Site Log')->assertSee($bn);
+        $this->get(route($page))->assertOk()->assertSee(config('brand.name'))->assertDontSee('GeckoX Site Log')->assertSee($bn);
         $this->get(route($page, ['lang' => 'en']))->assertOk()->assertSee($en)->assertDontSee($bn);
     }
 });

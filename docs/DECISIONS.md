@@ -105,3 +105,7 @@ All made on 22 December 2026 while building phase 1, by the builder unless it sa
 ## Repository
 
 - The owner said the repository will be made private later. Until then it is public, and holds no secret.
+
+## Look
+
+- The look (names, titles, colours, themes, typefaces, pictures) comes from the Branding page of geckox.net: `App\Support\Brand`, table `brand_looks`, starting values in `config/brand.php`. No name, colour or logo is written elsewhere; the title never holds the word GeckoX. The owner changes it without code (2026-12-25).

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BrandController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\PublicController;
@@ -55,6 +56,19 @@ Route::middleware('throttle:portal')->prefix('portal/{token}')->where(['token' =
     Route::get('reports/{log_id}.pdf', [PortalController::class, 'report'])->whereUuid('log_id')->name('.report');
     Route::get('photos/{photo_id}', [PortalController::class, 'photo'])->whereUuid('photo_id')->name('.photo');
     Route::get('bills/{bill}.pdf', [PortalController::class, 'bill'])->whereUuid('bill')->name('.bill');
+});
+
+// The sign and the pictures of the software, for everybody and without a session (App\Support\Brand).
+Route::withoutMiddleware('web')->group(function (): void {
+    Route::get('brand/{file}', [BrandController::class, 'picture'])->where('file', '[a-f0-9]{40}\.(png|svg)')->name('brand.picture');
+    Route::get('brand-mark/{main}-{accent}.svg', [BrandController::class, 'mark'])->where(['main' => '[a-fA-F0-9]{6}', 'accent' => '[a-fA-F0-9]{6}'])->name('brand.mark');
+});
+// What an administrator of geckox.net chooses on the Branding page. Each call is signed.
+Route::middleware('throttle:site')->controller(BrandController::class)->prefix('site')->group(function (): void {
+    Route::post('face', 'face')->name('site.face');
+    Route::post('admin/branding', 'show')->name('site.branding');
+    Route::post('admin/branding/save', 'save')->name('site.branding.save');
+    Route::post('admin/branding/back', 'back')->name('site.branding.back');
 });
 
 // Signed calls from geckox.net.

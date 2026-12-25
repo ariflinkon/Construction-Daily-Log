@@ -40,7 +40,7 @@ return Application::configure(basePath: dirname(__DIR__))
         }
         // Limits count per person, so they come after the person is known.
         $middleware->prependToPriorityList(ThrottleRequests::class, ApiSession::class);
-        $middleware->validateCsrfTokens(except: ['*site/access-changed', '*site/setup', '*site/setup/save', '*site/admin/*']);
+        $middleware->validateCsrfTokens(except: ['*site/face', '*site/access-changed', '*site/setup', '*site/setup/save', '*site/admin/*']);
         $middleware->redirectGuestsTo(fn (): string => route('login'));
         $middleware->redirectUsersTo(fn (): string => route('dashboard'));
     })

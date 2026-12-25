@@ -1,8 +1,8 @@
 @extends('public.layout')
 @section('title', $bn ? 'অ্যাকাউন্ট মুছুন' : 'Delete your account')
-@section('foot')GeckoX Site Log · <a class="link" href="{{ route('delete-account', ['lang' => $bn ? 'en' : 'bn']) }}">{{ $bn ? 'English' : 'বাংলা' }}</a>@endsection
+@section('foot'){{ App\Support\Brand::name() }} · <a class="link" href="{{ route('delete-account', ['lang' => $bn ? 'en' : 'bn']) }}">{{ $bn ? 'English' : 'বাংলা' }}</a>@endsection
 @section('body')
-    <h1 class="text-2xl">{{ $bn ? 'GeckoX Site Log: অ্যাকাউন্ট মুছুন' : 'GeckoX Site Log: delete your account' }}</h1>
+    <h1 class="text-2xl">{{ $bn ? App\Support\Brand::name().': অ্যাকাউন্ট মুছুন' : App\Support\Brand::name().': delete your account' }}</h1>
     <h2 class="mt-6 text-lg">{{ $bn ? 'যেভাবে মুছবেন' : 'How to do it' }}</h2>
     <ol class="mt-2 list-decimal space-y-1 ps-5">
         @if ($bn)

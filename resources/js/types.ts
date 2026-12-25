@@ -49,6 +49,8 @@ export interface Access {
 }
 
 export interface Shared extends InertiaPageProps {
+    /** The look an administrator chose. A picture that is null is drawn. */
+    brand: { name: string; light: string | null; dark: string | null; icon: string | null };
     locale: Locale;
     digits: Locale;
     /** The main site, geckox.net. */

@@ -9,6 +9,7 @@ use App\Modules\Billing\Quota;
 use App\Modules\Companies\Tenant;
 use App\Modules\Records\Menu;
 use App\Modules\Site\MainSite;
+use App\Support\Brand;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -26,6 +27,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'locale' => fn () => app()->getLocale(),
             'digits' => $user->digits ?? $request->session()->get('digits', app()->getLocale()),
+            'brand' => Brand::shown(...),
             'site' => MainSite::url(),
             'supportEmail' => config('sitelog.support_email'),
             'flash' => fn () => ['success' => $request->session()->get('success'), 'error' => $request->session()->get('error')],
