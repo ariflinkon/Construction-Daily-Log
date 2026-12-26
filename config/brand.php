@@ -2,7 +2,7 @@
 
 // What the software looks like until an administrator chooses something else on geckox.net (App\Support\Brand).
 return [
-    'name' => 'সাইট লগ', 'name_en' => 'Site Log',
+    'name' => 'কনস্ট্রাকশন ম্যানেজমেন্ট', 'name_en' => 'Construction Management',
     'title' => 'কনস্ট্রাকশন সাইট ম্যানেজমেন্ট সিস্টেম', 'title_en' => 'Construction Site Management System',
 
     // The two colours in resources/css/app.css and public/favicon.svg, written the same way.

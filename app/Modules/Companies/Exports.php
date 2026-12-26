@@ -74,7 +74,7 @@ final class Exports
         }
         $files = $export->files;
         if ($count > 0) {
-            $name = 'site-log-'.now('Asia/Dhaka')->format('Y-m-d').'-'.(count($files) + 1)."-$kind.zip";
+            $name = 'construction-'.now('Asia/Dhaka')->format('Y-m-d').'-'.(count($files) + 1)."-$kind.zip";
             $path = 'companies/'.$export->company_id.'/exports/'.$export->id.'-'.(count($files) + 1).'.zip';
             $stream = fopen($temporary, 'rb');
             $this->files->disk()->put($path, $stream);

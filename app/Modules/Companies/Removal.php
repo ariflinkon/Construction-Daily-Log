@@ -33,8 +33,8 @@ final class Removal
         });
         $this->audit->record($delete ? 'account.delete_requested' : 'account.delete_cancelled');
         // The account at geckox.net has orders and invoices too, so a person removes that one.
-        $text = $delete ? "Asked to delete their account. Site Log removes its part after 30 days. Please delete the geckox.net account then:\n{$user->email}" : "Keeps their account after all. Please do not delete it:\n{$user->email}";
-        rescue(fn () => Mail::raw($text, fn (Message $message) => $message->to(config('sitelog.support_email'))->subject('Site Log: '.($delete ? 'delete an account' : 'keep an account'))));
+        $text = $delete ? "Asked to delete their account. Construction Management removes its part after 30 days. Please delete the geckox.net account then:\n{$user->email}" : "Keeps their account after all. Please do not delete it:\n{$user->email}";
+        rescue(fn () => Mail::raw($text, fn (Message $message) => $message->to(config('sitelog.support_email'))->subject('Construction Management: '.($delete ? 'delete an account' : 'keep an account'))));
     }
 
     public function audio(): int

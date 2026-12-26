@@ -56,7 +56,7 @@ All made on 22 December 2026 while building phase 1, by the builder unless it sa
 - Sound is AAC with ADTS headers, 16 kHz mono, about 32 kbit/s, cut every 5 minutes between two frames. Google documents AAC, so FLAC was not needed. `sitelog:smoke --live` asks with a real file once there is a key.
 - The phone gives each thing its id, so sending twice makes nothing double. When two people changed the same log, both versions stay and the person chooses.
 - Below the smallest supported version the app starts nothing new but still sends what waits.
-- Without the owner's key a build has its own id and the name "Site Log TEST". A key is never made on GitHub.
+- Without the owner's key a build has its own id and the name "Construction TEST". A key is never made on GitHub.
 - Deleting an account waits 30 days and takes the owner's company with it. The account at geckox.net itself is removed by support, who gets a mail.
 - Managing the team stays on the web. The app neither shows it nor links to it, because the plans are beside it.
 - The app is tested on an emulator with Maestro, which taps like a person, against the real backend with the pretend AI.
@@ -109,3 +109,9 @@ All made on 22 December 2026 while building phase 1, by the builder unless it sa
 ## Look
 
 - The look (names, titles, colours, themes, typefaces, pictures) comes from the Branding page of geckox.net: `App\Support\Brand`, table `brand_looks`, starting values in `config/brand.php`. No name, colour or logo is written elsewhere; the title never holds the word GeckoX. The owner changes it without code (2026-12-25).
+
+## Name and address (27 December 2026)
+
+- The owner asked for a professional name without a brand in it, in the address too. The app is "Construction Management" and stands at `geckox.net/construction-management`; the product page is `/construction-management-software`. The product keeps the name that the owner gave it, "Construction Site Management System".
+- The inner names stay as they were: product code `geckox-sitelog`, key prefix `GXSL`, app id `net.geckox.sitelog`, folder `sitelog-app`, the `SITELOG_` settings, the cookie, and the databases on phones and in browsers. Licences, orders and unsent logs hang on them.
+- `/sitelog` works on without an end (`App\Http\Middleware\OldAddress`): QR codes on printed reports lead there. Pages answer 301; the API and signed calls are answered in place, because installed apps follow no redirect.

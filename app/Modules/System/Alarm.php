@@ -17,6 +17,6 @@ final class Alarm
         }
         logger()->error("Alarm $name: $text");
         Cache::put('alarms', array_slice([['name' => $name, 'text' => $text, 'at' => now()->toIso8601ZuluString()], ...Cache::get('alarms', [])], 0, 20), now()->addWeek());
-        rescue(fn () => Mail::raw($text."\n\n".rtrim((string) config('sitelog.site.url'), '/').'/panel', fn (Message $message) => $message->to(config('sitelog.support_email'))->subject("Site Log: $name")));
+        rescue(fn () => Mail::raw($text."\n\n".rtrim((string) config('sitelog.site.url'), '/').'/panel', fn (Message $message) => $message->to(config('sitelog.support_email'))->subject("Construction Management: $name")));
     }
 }

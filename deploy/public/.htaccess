@@ -1,8 +1,8 @@
-# GeckoX Site Log. Installed by deploy/install.sh, so change it in the repository.
+# Construction Management. Installed by deploy/install.sh, so change it in the repository.
 <IfModule mod_rewrite.c>
     Options -MultiViews -Indexes
     RewriteEngine On
-    RewriteBase /sitelog/
+    RewriteBase /construction-management/
 
     RewriteCond %{HTTPS} !=on
     RewriteCond %{HTTP:X-Forwarded-Proto} !=https

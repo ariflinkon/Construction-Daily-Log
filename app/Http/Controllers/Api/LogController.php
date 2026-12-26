@@ -97,8 +97,8 @@ class LogController extends Controller
 
     public function whatsapp(Request $request, DailyLog $log, WhatsApp $message): JsonResponse
     {
-        // Only a share address of this app goes into the message.
-        $data = $request->validate(['lang' => 'required|in:bn,en', 'link' => ['nullable', 'string', 'max:300', 'starts_with:'.Str::beforeLast(route('share', 'x'), 'x')]]);
+        // Only a share address of this app goes into the message. An app may still hold one from before the move.
+        $data = $request->validate(['lang' => 'required|in:bn,en', 'link' => ['nullable', 'string', 'max:300', 'starts_with:'.Str::beforeLast(route('share', 'x'), 'x').','.url(config('sitelog.old_base_path').'/s').'/']]);
 
         return Api::ok(['text' => $message->text($log, $data['lang'], $data['link'] ?? null)]);
     }

@@ -6,7 +6,7 @@ Checked against OWASP ASVS level 2, by chapter. "Test" names are in `tests/Featu
 |---|---|---|
 | Design | Three apps, one shared secret, one direction word per call. The tool stores no password and no card | `docs/online-tools.md` in the website's repository |
 | Sign-in | Only at geckox.net. A one-time code (60 s) comes back with a random `state`. Apps use the system browser with PKCE S256 and exact redirect addresses | SiteTest, AppAuthTest |
-| Sessions | Database sessions; cookies Secure, HttpOnly, SameSite=Lax, only under `/sitelog`. App tokens are stored as hashes, last 60 minutes, and rotate; an old refresh token closes the whole session | AppAuthTest "closes the session when an old one comes back" |
+| Sessions | Database sessions; cookies Secure, HttpOnly, SameSite=Lax, only under `/construction-management`. App tokens are stored as hashes, last 60 minutes, and rotate; an old refresh token closes the whole session | AppAuthTest "closes the session when an old one comes back" |
 | Devices | Every app call is signed with a key that never leaves the device, with time and a one-time number | AppAuthTest "not signed, old, changed or sent twice" |
 | Access control | `company_id` and a global scope on every company table; a stranger's id gives 404, never 403. Roles as in Appendix B of the prompt | TenancyTest walks every route; LogsTest walks the table of roles |
 | Input | Every field is validated; ids of another company in a body are ignored; lists have limits | ContractTest checks every answer and field against `docs/openapi.yaml` |

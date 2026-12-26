@@ -1,8 +1,11 @@
 <?php
 
 return [
-    // The app lives under this path of the domain, such as "sitelog" for geckox.net/sitelog. Empty means the root.
+    // The app lives under this path of the domain, such as "construction-management" for geckox.net/construction-management. Empty means the root.
     'base_path' => trim((string) env('SITELOG_BASE_PATH', ''), '/'),
+
+    // Where it was until December 2026. Old links are sent on, and installed apps still work there (App\Http\Middleware\OldAddress).
+    'old_base_path' => 'sitelog',
 
     // geckox.net holds the account, the packages and the payments. The secret is SITELOG_TOOL_SECRET there.
     'site' => ['url' => env('GECKOX_URL', 'https://geckox.net'), 'tool' => 'geckox-sitelog', 'secret' => env('GECKOX_TOOL_SECRET')],

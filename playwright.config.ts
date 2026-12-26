@@ -2,18 +2,18 @@ import { defineConfig } from '@playwright/test';
 
 // Another port, with its own database, lets the phone and the desktop run side by side.
 const port = Number(process.env.E2E_PORT ?? 8123);
-// The app runs under /sitelog here, as it does on the live server.
+// The app runs under /construction-management here, as it does on the live server.
 const env = {
     APP_ENV: 'local',
     APP_DEBUG: 'false',
     APP_URL: `http://127.0.0.1:${port}`,
-    ASSET_URL: `http://127.0.0.1:${port}/sitelog`,
-    SITELOG_BASE_PATH: 'sitelog',
+    ASSET_URL: `http://127.0.0.1:${port}/construction-management`,
+    SITELOG_BASE_PATH: 'construction-management',
     DB_CONNECTION: 'sqlite',
     DB_DATABASE: `${import.meta.dirname}/storage/e2e-${port}.sqlite`,
     DB_TRANSACTION_MODE: 'IMMEDIATE',
     DB_JOURNAL_MODE: 'WAL',
-    SESSION_PATH: '/sitelog',
+    SESSION_PATH: '/construction-management',
     SESSION_COOKIE: `sitelog_e2e_${port}`,
     QUEUE_CONNECTION: 'database',
     CACHE_STORE: 'file',
@@ -34,7 +34,7 @@ export default defineConfig({
     workers: 1,
     timeout: 90_000,
     expect: { timeout: 10_000 },
-    use: { baseURL: `http://127.0.0.1:${port}/sitelog/`, locale: 'bn-BD', timezoneId: 'Asia/Dhaka', actionTimeout: 10_000 },
+    use: { baseURL: `http://127.0.0.1:${port}/construction-management/`, locale: 'bn-BD', timezoneId: 'Asia/Dhaka', actionTimeout: 10_000 },
     projects: [
         {
             name: 'phone',
@@ -65,7 +65,7 @@ export default defineConfig({
             // PHP's server directly: "artisan serve" leaves its workers running, and then the test run never ends.
             reuseExistingServer: !process.env.CI,
             command: `rm -f storage/e2e-${port}.sqlite* && touch storage/e2e-${port}.sqlite && php artisan migrate:fresh --force && { php artisan queue:work --sleep=0.3 --tries=1 & } && exec php -q -d opcache.jit=disable -d upload_max_filesize=16M -d post_max_size=20M -S 127.0.0.1:${port} e2e/router.php`,
-            url: `http://127.0.0.1:${port}/sitelog/up`,
+            url: `http://127.0.0.1:${port}/construction-management/up`,
             timeout: 60_000,
             env,
         },

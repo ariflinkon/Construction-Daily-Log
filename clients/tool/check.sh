@@ -15,7 +15,7 @@ for part in ${*:-code live}; do
             port=${SITELOG_PORT:-8323}
             node tool/backend.mjs "$port" & backend=$!
             trap 'kill $backend 2>/dev/null || true' EXIT
-            for _ in $(seq 60); do curl -sf "http://127.0.0.1:$port/sitelog/up" >/dev/null && break; sleep 1; done
+            for _ in $(seq 60); do curl -sf "http://127.0.0.1:$port/construction-management/up" >/dev/null && break; sleep 1; done
             (cd core && SITELOG_PORT=$port flutter test test_live) ;;
         *) echo "Unknown part: $part"; exit 1 ;;
     esac

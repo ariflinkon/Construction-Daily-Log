@@ -11,7 +11,7 @@ const { chromium } = createRequire(join(APP, 'package.json'))('@playwright/test'
 const port = Number(process.env.STACK_PORT ?? 8420);
 const panel = `http://127.0.0.1:${port}`;
 const hub = `http://127.0.0.1:${port + 1}`;
-const tool = `http://127.0.0.1:${port + 2}/sitelog`;
+const tool = `http://127.0.0.1:${port + 2}/construction-management`;
 const dir = mkdtempSync(join(tmpdir(), 'sitelog-stack-'));
 const hex = () => randomBytes(32).toString('hex');
 const secret = hex();
@@ -133,8 +133,8 @@ async function start() {
     const log = laravel('tool', APP, {
         APP_URL: `http://127.0.0.1:${port + 2}`,
         ASSET_URL: tool,
-        SITELOG_BASE_PATH: 'sitelog',
-        SESSION_PATH: '/sitelog',
+        SITELOG_BASE_PATH: 'construction-management',
+        SESSION_PATH: '/construction-management',
         QUEUE_CONNECTION: 'database',
         DB_TRANSACTION_MODE: 'IMMEDIATE',
         GECKOX_URL: hub,
@@ -401,7 +401,7 @@ try {
     must(visit.problems.length === 0, `Faults in the browser: ${visit.problems.join('; ')}`);
     for (const [name, file] of [
         ['Hub', apps.site.log],
-        ['Site Log', apps.log.log],
+        ['Construction Management', apps.log.log],
     ]) {
         const text = (() => {
             try {

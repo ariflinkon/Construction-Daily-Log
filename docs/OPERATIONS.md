@@ -1,10 +1,10 @@
 # Operations
 
-The app runs on Hostinger beside geckox.net: code in `~/domains/geckox.net/sitelog-app`, web files in `~/domains/geckox.net/public_html/sitelog`. Nothing private is in the web folder.
+The app runs on Hostinger beside geckox.net: code in `~/domains/geckox.net/sitelog-app`, web files in `~/domains/geckox.net/public_html/construction-management`. Nothing private is in the web folder.
 
 ## Every day
 
-Admin → Site Log at geckox.net shows customers, AI cost, failures, waiting work and the newest backup, and lists what needs attention. On the server, from the app folder:
+Admin → Construction Management at geckox.net shows customers, AI cost, failures, waiting work and the newest backup, and lists what needs attention. On the server, from the app folder:
 
 | Command | What it does |
 |---|---|
@@ -59,11 +59,11 @@ It checks the whole file first and asks before it replaces anything. People must
 |---|---|
 | "Cron has not run" | hPanel → Advanced → Cron Jobs: the line above must be there |
 | AI is OFF (key) | `GEMINI_API_KEY` is empty. With a free key only typed notes become drafts. Voice and photos need a key with billing on and then `GEMINI_PAID_TIER=true`; never write `true` for a free key, because Google may use and read what it gets there. After changing `.env`: `php artisan config:cache` |
-| Give a package the voice and photo AI | A paid key as above, then Admin → Site Log → Settings → "Packages with voice and photo AI". Write it in the package too: Admin → Catalog → Products |
-| AI is OFF (price) | Admin → Site Log → Settings → Model prices: the chosen model has no price |
-| Logs wait for the next day | Today's AI money is spent. It starts again at midnight, or raise the budget in Admin → Site Log → Settings. Nothing is lost |
-| A model was retired by Google | Admin → Site Log → Settings: write the new model name and its price, then "Test the connection" |
-| A log failed | Admin → Site Log → AI log → Try again. The customer is not charged twice |
+| Give a package the voice and photo AI | A paid key as above, then Admin → Construction Management → Settings → "Packages with voice and photo AI". Write it in the package too: Admin → Catalog → Products |
+| AI is OFF (price) | Admin → Construction Management → Settings → Model prices: the chosen model has no price |
+| Logs wait for the next day | Today's AI money is spent. It starts again at midnight, or raise the budget in Admin → Construction Management → Settings. Nothing is lost |
+| A model was retired by Google | Admin → Construction Management → Settings: write the new model name and its price, then "Test the connection" |
+| A log failed | Admin → Construction Management → AI log → Try again. The customer is not charged twice |
 | geckox.net does not answer | Customers go on with the last known licence until its end date |
 | A customer complains about a log | Ask them to allow support access (in their Settings). Without it nobody at GeckoX can read a log |
 | The storage is nearly full | Shorten "Keep recordings", or move files to S3: `SITELOG_DISK=s3` with the `AWS_` values |
@@ -81,4 +81,4 @@ Errors are in `storage/logs/laravel-DATE.log`. They hold no transcripts, tokens 
 
 ## Tests
 
-`sh tools/verify.sh` runs everything; its first lines say what each part needs. `tools/stack-test.sh` runs the real License Panel, website and Site Log together in a browser.
+`sh tools/verify.sh` runs everything; its first lines say what each part needs. `tools/stack-test.sh` runs the real License Panel, website and Construction Management together in a browser.

@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 const SECRET = 'e2e-secret';
 const port = Number(process.argv[2] ?? 8123);
 const host = process.argv[3] ?? '127.0.0.1';
-const TOOL = `http://${host}:${port}/sitelog`;
+const TOOL = `http://${host}:${port}/construction-management`;
 const accounts = new Map();
 let current = null;
 

@@ -1,6 +1,6 @@
-# GeckoX Site Log
+# Construction Management (called GeckoX Site Log before; the code still says `sitelog`)
 
-Daily construction site reports from voice and photos. Laravel 13, Inertia 3, React 19, Tailwind 4, mPDF. Served at geckox.net/sitelog. Accounts, payments and administration are in GeckoX-Business-Hub, licences in GeckoX-License-Panel.
+Daily construction site reports from voice and photos. Laravel 13, Inertia 3, React 19, Tailwind 4, mPDF. Served at geckox.net/construction-management; the old address /sitelog must keep working. Accounts, payments and administration are in GeckoX-Business-Hub, licences in GeckoX-License-Panel.
 
 Read `docs/BUILD_STATE.md` first, then `docs/DECISIONS.md`. The full rules are in `docs/MASTER_PROMPT.md`.
 
