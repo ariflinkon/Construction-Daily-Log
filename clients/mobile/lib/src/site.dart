@@ -12,7 +12,9 @@ import 'phone.dart';
 import 'recorder.dart';
 
 /// Only a test build goes anywhere else.
-final siteAddress = Uri.parse(const String.fromEnvironment('SITELOG_URL', defaultValue: 'https://geckox.net/construction-management'));
+final siteAddress = Uri.parse(
+  const String.fromEnvironment('SITELOG_URL', defaultValue: 'https://geckox.net/construction-management'),
+);
 
 Client _realClient(Uri base, Vault vault, DeviceKey key) => Client(base: base, vault: vault, key: key);
 
