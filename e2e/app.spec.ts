@@ -404,9 +404,11 @@ test('the address from before the move leads to the new one, also without a netw
             await new Promise((done) => setTimeout(done, 50));
         }
     });
+    // The new-log page is kept a moment after today.
+    const kept = `http://127.0.0.1:${port}/construction-management/logs/new`;
     await expect
-        .poll(() => page.evaluate(async () => (await (await caches.open('sitelog-pages')).keys()).length), { timeout: 20_000 })
-        .toBeGreaterThan(0);
+        .poll(() => page.evaluate(async (url) => !!(await (await caches.open('sitelog-pages')).match(url)), kept), { timeout: 20_000 })
+        .toBe(true);
     await context.setOffline(true);
     await page.goto(`${old}/logs/new`);
     await expect(page).toHaveURL(/\/construction-management\/logs\/new$/);
