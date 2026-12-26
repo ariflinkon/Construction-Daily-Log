@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "geckox/site-log",
     "type": "project",
-    "description": "GeckoX Site Log by GeckoX Technology",
+    "description": "Construction Management by GeckoX Technology",
     "keywords": [],
     "license": "proprietary",
     "require": {

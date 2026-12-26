@@ -11,7 +11,7 @@ use Symfony\Component\Yaml\Yaml;
 /** Holds every API answer of every test against docs/openapi.yaml, and the fields that the code accepts against the documented ones. */
 final class Contract
 {
-    private const ID = 'https://geckox.net/sitelog/openapi';
+    private const ID = 'https://geckox.net/construction-management/openapi';
 
     /** @var array<string, mixed>|null */
     private static ?array $document = null;

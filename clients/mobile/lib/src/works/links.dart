@@ -20,7 +20,8 @@ import 'timeline.dart';
 Widget? pageOf(String href) {
   final address = Uri.parse(href);
   final path = [...address.pathSegments.where((part) => part.isNotEmpty)];
-  if (path.firstOrNull == 'sitelog') {
+  // The second one is from before the move. What was kept on the phone then still has it.
+  if (const ['construction-management', 'sitelog'].contains(path.firstOrNull)) {
     path.removeAt(0);
   }
   final asked = address.queryParameters, project = asked['project_id'];

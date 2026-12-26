@@ -196,7 +196,7 @@ test('every page is readable in both languages and both themes', async ({ page }
         ['bn', 'light'],
         ['en', 'dark'],
     ]) {
-        await page.context().addCookies([{ name: 'appearance', value: theme, url: `http://127.0.0.1:${port}/sitelog/` }]);
+        await page.context().addCookies([{ name: 'appearance', value: theme, url: `http://127.0.0.1:${port}/construction-management/` }]);
         if (language === 'en') {
             await page.goto('settings');
             await page.getByLabel('ভাষা', { exact: true }).selectOption('en');
@@ -314,7 +314,7 @@ async function choose(settings: object) {
     const body = JSON.stringify({ admin: 1, reason: 'e2e', request: randomUUID(), settings });
     const time = String(now());
     const text = ['site-to-tool', path, time, createHash('sha256').update(body).digest('hex')].join('\n');
-    const answer = await fetch(`http://127.0.0.1:${port}/sitelog${path}`, {
+    const answer = await fetch(`http://127.0.0.1:${port}/construction-management${path}`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -386,4 +386,30 @@ test('a package without voice and photo AI', async ({ page }) => {
         await choose({ ai_text: true });
     }
     expect(problems).toEqual([]);
+});
+
+test('the address from before the move leads to the new one, also without a network', async ({ page, context }) => {
+    test.skip(test.info().project.name === 'webkit', 'WebKit has no service worker in tests');
+    const old = `http://127.0.0.1:${port}/sitelog`;
+    await signIn(page);
+    await begin(page);
+    await page.goto(`${old}/history?status=approved`);
+    await expect(page).toHaveURL(/\/construction-management\/history\?status=approved$/);
+
+    // A phone that kept the app before the move has a worker at the old address.
+    await page.goto('today');
+    await page.evaluate(async () => {
+        const worker = await navigator.serviceWorker.register('/sitelog/worker.js', { scope: '/sitelog/' });
+        while (worker.active?.state !== 'activated') {
+            await new Promise((done) => setTimeout(done, 50));
+        }
+    });
+    await expect
+        .poll(() => page.evaluate(async () => (await (await caches.open('sitelog-pages')).keys()).length), { timeout: 20_000 })
+        .toBeGreaterThan(0);
+    await context.setOffline(true);
+    await page.goto(`${old}/logs/new`);
+    await expect(page).toHaveURL(/\/construction-management\/logs\/new$/);
+    await expect(page.getByLabel(/লেখা নোট/)).toBeVisible();
+    await context.setOffline(false);
 });

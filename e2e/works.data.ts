@@ -8,7 +8,7 @@ export async function fill(page: Page, site: string, me: number): Promise<Record
         page.evaluate(
             async ([address, data]) => {
                 const token = decodeURIComponent(/(?:^|; )XSRF-TOKEN=([^;]*)/.exec(document.cookie)![1]);
-                const answer = await fetch(`/sitelog/api/v1/${address}`, {
+                const answer = await fetch(`/construction-management/api/v1/${address}`, {
                     method: 'POST',
                     headers: {
                         Accept: 'application/json',

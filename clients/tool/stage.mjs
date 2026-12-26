@@ -70,7 +70,7 @@ if (how.includes('update')) {
 if (who !== 'new') {
     const body = JSON.stringify({ user: id });
     const text = ['site-to-tool', '/site/access-changed', String(now), createHash('sha256').update(body).digest('hex')].join('\n');
-    await post(`http://127.0.0.1:${port}/sitelog/site/access-changed`, body, {
+    await post(`http://127.0.0.1:${port}/construction-management/site/access-changed`, body, {
         'X-GX-Timestamp': String(now),
         'X-GX-Signature': createHmac('sha256', 'e2e-secret').update(text).digest('hex'),
     });

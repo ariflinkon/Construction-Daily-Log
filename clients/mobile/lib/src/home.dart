@@ -17,7 +17,7 @@ class SiteLog extends StatelessWidget {
         return MaterialApp(
           // Another person, or nobody: every page of the one before is gone.
           key: ObjectKey(site.stage == Stage.ready ? site.store : site.stage),
-          title: 'Site Log',
+          title: 'Construction Management',
           debugShowCheckedModeBanner: false,
           theme: siteLogTheme(Brightness.light),
           darkTheme: siteLogTheme(Brightness.dark),

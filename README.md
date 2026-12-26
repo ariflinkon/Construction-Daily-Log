@@ -1,8 +1,8 @@
-# GeckoX Site Log
+# Construction Management
 
 Speak for a few minutes on the building site, add photos, check the draft, and send a daily report as a PDF in Bangla or English.
 
-An online tool of [geckox.net](https://geckox.net), served at `/sitelog`.
+An online tool of [geckox.net](https://geckox.net), served at `/construction-management`.
 
 - Start here: `CLAUDE.md` and `docs/BUILD_STATE.md`
 - Running it: `docs/OPERATIONS.md`, `docs/GO_LIVE.md`

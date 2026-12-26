@@ -15,7 +15,7 @@ Nothing here stopped the build. Each missing part has a pretend version that is 
 
 The works upgrade uses the same two inputs: the paid Gemini key (1) also reads receipts and challans, and the mailbox (4) also sends the daily, weekly and monthly reports. Your accountant should confirm the TDS, VDS and VAT rates that your own company writes under "Rates, e-mail and links". The lawyer (6) should also read these: workers' names and wages, the place of staff at check-in, the client's page, and the place of a site sent to MET Norway for the weather.
 
-Optional: a Soniox key (`SONIOX_API_KEY`) as a second speech provider, with its price in Admin → Site Log → Settings. An S3 bucket (`SITELOG_DISK=s3`, `AWS_…`) when photos outgrow the hosting.
+Optional: a Soniox key (`SONIOX_API_KEY`) as a second speech provider, with its price in Admin → Construction Management → Settings. An S3 bucket (`SITELOG_DISK=s3`, `AWS_…`) when photos outgrow the hosting.
 
 ## For the phone apps (phase 2)
 

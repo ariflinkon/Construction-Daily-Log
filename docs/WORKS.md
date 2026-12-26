@@ -1,6 +1,6 @@
 # The works part: everything beside the daily log
 
-Added on 23 December 2026: the owner's list of 94 features, which turns Site Log from a daily log into software for the whole of a contractor's work.
+Added on 23 December 2026: the owner's list of 94 features, which turns Construction Management from a daily log into software for the whole of a contractor's work.
 
 ## Two engines
 

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Looks at the live site from outside the app. Changes nothing.  Usage: sh deploy/check.sh
-U=${1:-https://geckox.net/sitelog}
-WEB=$(cd "$(dirname "$0")/../.." && pwd)/public_html/sitelog
+U=${1:-https://geckox.net/construction-management}
+WEB=$(cd "$(dirname "$0")/../.." && pwd)/public_html/construction-management
 bad=0
 expect() { # path, wanted status, wanted type
     got=$(curl -s -m 15 -o /dev/null -w '%{http_code} %{content_type}' "$U$1")
@@ -28,11 +28,19 @@ for file in $(cd "$WEB" && find build -type f \( -name 'mp3*' -o -name 'tap*' -o
 done
 echo '--- headers'
 curl -s -m 15 -D - -o /dev/null "$U/no-such-page" | grep -iE '^(HTTP|content-security|x-|strict|referrer|cache|set-cookie)' | sed -E 's/(sitelog_session|XSRF-TOKEN)=[^;]*/\1=.../' | cut -c1-330
+echo '--- the old address: people are sent on, installed apps are answered'
+S=$(echo "$U" | sed 's#/construction-management$##')
+to=$(curl -s -m 15 -o /dev/null -w '%{http_code} %{redirect_url}' "$S/sitelog/verify/x?a=1")
+[ "$to" = "301 $U/verify/x?a=1" ] && echo ok || { echo "WRONG $to"; bad=1; }
+code=$(curl -s -m 15 -o /dev/null -w '%{http_code}' "$S/sitelog/api/v1/app/config")
+[ "$code" = 200 ] && echo ok || { echo "WRONG $code"; bad=1; }
+code=$(curl -s -m 15 -X POST -d '{}' -o /dev/null -w '%{http_code}' "$S/sitelog/site/admin/overview")
+[ "$code" = 401 ] && echo ok || { echo "WRONG $code"; bad=1; }
 echo '--- parent site'
-curl -s -m 15 -o /dev/null -w '%{http_code}\n' "$(echo "$U" | sed 's#/sitelog$##')/"
+curl -s -m 15 -o /dev/null -w '%{http_code}\n' "$(echo "$U" | sed 's#/construction-management$##')/"
 echo '--- sign-in goes to the main site, which knows this tool'
 to=$(curl -s -m 15 -o /dev/null -w '%{redirect_url}' "$U/login")
-case "$to" in "$(echo "$U" | sed 's#/sitelog$##')"/tools/geckox-sitelog/open*) echo ok ;; *) echo "WRONG $to"; bad=1 ;; esac
+case "$to" in "$(echo "$U" | sed 's#/construction-management$##')"/tools/geckox-sitelog/open*) echo ok ;; *) echo "WRONG $to"; bad=1 ;; esac
 code=$(curl -s -m 15 -o /dev/null -w '%{http_code}' "$to")
 echo "$code"; [ "$code" = 302 ] || bad=1
 echo '--- the administration is closed to unsigned calls: wants 401'

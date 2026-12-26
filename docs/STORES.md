@@ -8,8 +8,8 @@ The owner puts the app in the stores. This page says what to prepare, what to an
 |---|---|
 | New Android version | Built for API 36, works from Android 7 (API 24). Google raises this every August; API 37 is expected by August 2027 |
 | App Bundle | GitHub builds an `.aab` beside the `.apk`, both with pages of 16 KB |
-| Account deletion | In the app: All menus → Settings. On the web: `https://geckox.net/sitelog/delete-account` |
-| Privacy text | `https://geckox.net/sitelog/privacy`, also linked in the app |
+| Account deletion | In the app: All menus → Settings. On the web: `https://geckox.net/construction-management/delete-account` |
+| Privacy text | `https://geckox.net/construction-management/privacy`, also linked in the app |
 | No way to buy | No price, no buying button and no link to one, on both systems |
 | Photos | The system's own photo picker. No permission to read all photos |
 | Microphone and camera | Asked when first used, with the reason |
@@ -31,14 +31,14 @@ Keep the file and its password in two safe places. In the repository on GitHub: 
 - `ANDROID_KEYSTORE`: the output of `base64 -w0 sitelog-upload.jks`
 - `ANDROID_KEY_PROPERTIES`: three lines, `storePassword=…`, `keyPassword=…`, `keyAlias=upload`
 
-The next build on `main` is then signed with it and is called "Site Log". Without the secrets the build is "Site Log TEST" with the id `net.geckox.sitelog.test`. It can stand beside the real app and must not go to a store.
+The next build on `main` is then signed with it and is called "Construction". Without the secrets the build is "Construction TEST" with the id `net.geckox.sitelog.test`. It can stand beside the real app and must not go to a store.
 
 In Play Console choose **Play App Signing**. A lost upload key can then be replaced. A copy from geckox.net is signed with your key and a copy from Google Play with Google's, unless you give Google the same key. Decide this before the first release: with two keys, a phone cannot change from one to the other without removing the app.
 
 ## Google Play, step by step
 
 1. Open a developer account (25 USD, once). An **organization** account needs a D-U-N-S number. A new **personal** account must first run a closed test with at least 12 people for 14 days.
-2. Create the app: "GeckoX Site Log", Bangla and English, free, app and not game.
+2. Create the app: "Construction Management", Bangla and English, free, app and not game.
 3. Fill in the forms with the answers below.
 4. Upload `app-release.aab` to internal testing, then closed testing, then production.
 5. Give the reviewer a sign-in under **App access**: a test account at geckox.net with a package. Without it the app is refused, because nothing works before sign-in.
@@ -91,7 +91,7 @@ On Google Play the same way of working is allowed as long as the app does not le
 
 ## Outside the stores
 
-The `.apk` can also be offered at geckox.net: Admin → Catalog → GeckoX Site Log → App releases. Google is introducing a check of developers for apps outside Google Play as well, so register the app's id and key in the Android developer console when it reaches your country.
+The `.apk` can also be offered at geckox.net: Admin → Catalog → Construction Management → App releases. Google is introducing a check of developers for apps outside Google Play as well, so register the app's id and key in the Android developer console when it reaches your country.
 
 ## Pictures and texts for the store page
 

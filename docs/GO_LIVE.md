@@ -12,7 +12,7 @@ Steps 1, 2, 3, 5 and 7 and the shared secret of step 4 were done on 22 December 
 ## 1. License Panel 2.4.0
 
 Back up its database (Admin → Backup). Update the code. Admin → Database updates → apply `2026_12_22_014`. It adds one empty column, one product and three plans.
-Check: Admin → Plans shows GeckoX Site Log with Starter, Pro and Business.
+Check: Admin → Plans shows Construction Management with Starter, Pro and Business.
 **Go back:** the earlier code. The column and the rows may stay; nothing old uses them.
 
 ## 2. geckox.net
@@ -22,7 +22,7 @@ Back up its database. Update the code, then:
 composer install --no-dev -o && php artisan migrate --force && php artisan optimize
 ```
 It adds two tables and the hidden product. Admin → Settings → License server must be connected, as it is for Tender Match Engine, or orders make no licence.
-Check: the site and `/tenders` work as before; Admin → Catalog → Products has "GeckoX Site Log", switched off; `geckox.net/construction-daily-log` gives 404.
+Check: the site and `/tenders` work as before; Admin → Catalog → Products has "Construction Management", switched off; `geckox.net/construction-management-software` gives 404.
 **Go back:** the earlier code. The tables may stay.
 
 ## 3. The tool
@@ -34,8 +34,8 @@ git clone <repository> sitelog-app && cd sitelog-app
 SITELOG_DB=<name> SITELOG_DB_USER=<user> SITELOG_DB_PASS=<password> /opt/alt/php84/usr/bin/php deploy/configure.php
 sh deploy/install.sh
 ```
-`configure.php` writes `.env` with new secrets and replaces the database password. `install.sh` refuses a `public_html/sitelog` that belongs to something else.
-**Go back:** delete `public_html/sitelog`. Nothing else on the site knows about it.
+`configure.php` writes `.env` with new secrets and replaces the database password. `install.sh` refuses a `public_html/construction-management` that belongs to something else.
+**Go back:** delete `public_html/construction-management`. Nothing else on the site knows about it.
 
 ## 4. Secrets
 
@@ -54,14 +54,14 @@ php artisan sitelog:smoke --live
 php artisan sitelog:evals --live
 sh deploy/check.sh
 ```
-The first asks Google one question, the second runs 42 example days; together a few taka to about 200 taka. All must pass. Then sign in at `geckox.net/sitelog` as administrator, record one real voice note on a phone, and open the PDF.
+The first asks Google one question, the second runs 42 example days; together a few taka to about 200 taka. All must pass. Then sign in at `geckox.net/construction-management` as administrator, record one real voice note on a phone, and open the PDF.
 **Go back:** nothing to undo.
 
 ## 7. Switch the product on
 
-Admin → Catalog → Products → GeckoX Site Log → Active. The page `geckox.net/construction-daily-log` and the Products menu (cloud software) show it at once. Order the free trial with a customer account and make one report.
+Admin → Catalog → Products → Construction Management → Active. The page `geckox.net/construction-management-software` and the Products menu (cloud software) show it at once. Order the free trial with a customer account and make one report.
 **Go back:** switch it off. Existing customers keep their access.
 
 ## The first week
 
-Look at Admin → Site Log every day. After about 50 real logs compare the real cost per log with the estimate, then correct the quotas in the License Panel.
+Look at Admin → Construction Management every day. After about 50 real logs compare the real cost per log with the estimate, then correct the quotas in the License Panel.

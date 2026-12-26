@@ -318,7 +318,7 @@ class App {
 
     final site = Site(
       phone,
-      address: Uri.parse('https://geckox.test/sitelog'),
+      address: Uri.parse('https://geckox.test/construction-management'),
       newClient: (base, vault, key) => Client(base: base, vault: vault, key: key, http: server),
     );
     await tester.pumpWidget(SiteLog(site));

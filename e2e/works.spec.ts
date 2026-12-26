@@ -4,7 +4,7 @@ import { fill } from './works.data';
 
 const place = async (page: Page) =>
     page.evaluate(async () => {
-        const read = async (path: string) => (await (await fetch(`/sitelog/api/v1/${path}`)).json()).data;
+        const read = async (path: string) => (await (await fetch(`/construction-management/api/v1/${path}`)).json()).data;
 
         return { site: (await read('projects')).items[0].id as string, me: (await read('company/members')).members[0].id as number };
     });

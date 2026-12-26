@@ -5,7 +5,7 @@ import { fill } from '../../e2e/works.data.ts';
 const [port, token, site, me] = process.argv.slice(2);
 const page = {
     evaluate: async (_, [path, body]) => {
-        const answer = await fetch(`http://127.0.0.1:${port}/sitelog/api/v1/${path}`, {
+        const answer = await fetch(`http://127.0.0.1:${port}/construction-management/api/v1/${path}`, {
             method: 'POST',
             headers: {
                 Accept: 'application/json',

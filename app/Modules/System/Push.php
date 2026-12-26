@@ -6,6 +6,7 @@ use App\Models\Notification;
 use App\Models\PushDevice;
 use App\Modules\Companies\Tenant;
 use App\Support\ApiException;
+use App\Support\Brand;
 use App\Support\Resources;
 use Illuminate\Support\Facades\Crypt;
 use Minishlink\WebPush\Subscription;
@@ -64,7 +65,7 @@ class Push
         foreach ($news as $one) {
             foreach ($devices[$one->user_id] ?? [] as $device) {
                 $text = Resources::notification($one)[$one->user->locale === 'en' ? 'text_en' : 'text_bn'];
-                $push->queueNotification(Subscription::create($device->subscription + ['contentEncoding' => 'aes128gcm']), json_encode(['title' => 'Site Log', 'body' => $text, 'url' => Resources::linkOf($one)], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), ['TTL' => 86400]);
+                $push->queueNotification(Subscription::create($device->subscription + ['contentEncoding' => 'aes128gcm']), json_encode(['title' => Brand::name(), 'body' => $text, 'url' => Resources::linkOf($one)], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), ['TTL' => 86400]);
                 $byEndpoint[$device->subscription['endpoint']] = $device;
             }
         }

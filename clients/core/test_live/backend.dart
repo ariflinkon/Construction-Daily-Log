@@ -11,7 +11,7 @@ import 'package:pointycastle/export.dart';
 import 'package:sitelog_core/sitelog_core.dart';
 
 final port = int.parse(Platform.environment['SITELOG_PORT'] ?? '8323');
-final base = Uri.parse('http://127.0.0.1:$port/sitelog');
+final base = Uri.parse('http://127.0.0.1:$port/construction-management');
 
 /// The backend is started once, before the tests: node clients/tool/backend.mjs
 Future<void> startBackend() async {
@@ -21,7 +21,7 @@ Future<void> startBackend() async {
 
 Future<bool> _up() async {
   try {
-    return (await http.get(base.replace(path: '/sitelog/up'))).statusCode == 200;
+    return (await http.get(base.replace(path: '/construction-management/up'))).statusCode == 200;
   } on Exception {
     return false;
   }
@@ -159,7 +159,7 @@ class WebBrowser {
   Future<Uri> open(Uri address, String scheme) async {
     await http.post(Uri.parse('http://127.0.0.1:${port + 1}/test/account'), body: jsonEncode(person));
     _cookies['test_person'] = '${(person['user'] as Json)['id']}';
-    await _go('GET', base.replace(path: '/sitelog/login'));
+    await _go('GET', base.replace(path: '/construction-management/login'));
     // The first questions are asked by geckox.net. Asked again, nothing happens.
     await fromSite('/site/setup/save', {
       ...person,
@@ -235,7 +235,7 @@ Future<void> fromSite(String path, Json data) async {
   final time = '${DateTime.now().millisecondsSinceEpoch ~/ 1000}';
   final text = ['site-to-tool', path, time, sha256Hex(utf8.encode(body))].join('\n');
   final answer = await http.post(
-    base.replace(path: '/sitelog$path'),
+    base.replace(path: '/construction-management$path'),
     headers: {
       'Content-Type': 'application/json',
       'Accept': 'application/json',

@@ -1,8 +1,8 @@
 <?php
 
 /*
- * Goes to public_html/sitelog/index.php. The application itself stays outside the web root.
- * Laravel must see the whole path, /sitelog included, because its routes carry that prefix.
+ * Goes to public_html/construction-management/index.php, and to public_html/sitelog/index.php for the old address. The application itself stays outside the web root.
+ * Laravel must see the whole path, /construction-management included, because its routes carry that prefix.
  */
 
 use Illuminate\Http\Request;

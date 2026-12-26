@@ -58,7 +58,7 @@ final class Tally
             }
             $rest = Num::sum($sums);
             if ($rest != 0) {
-                $sums[$this->keep('Suspense (Site Log)', 'asset')] = -$rest;
+                $sums[$this->keep('Suspense (Construction Management)', 'asset')] = -$rest;
             }
             $vouchers[] = [$record, $some[0]->on_date->format('Ymd'), $sums];
         }

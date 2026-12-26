@@ -77,7 +77,7 @@ class Client with Api {
   Client({required this.base, required this.vault, required this.key, http.Client? http, this.alone})
     : _http = http ?? _slowNet();
 
-  /// Such as https://geckox.net/sitelog
+  /// Such as https://geckox.net/construction-management
   final Uri base;
   final Vault vault;
   final DeviceKey key;

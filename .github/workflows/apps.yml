@@ -147,7 +147,7 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ hashFiles('clients/pubspec.lock', 'clients/**/*.gradle.kts', 'clients/**/gradle-wrapper.properties') }}
           restore-keys: gradle-
-      - run: flutter build apk --release --target-platform android-x64 -P sitelog.local=true --dart-define SITELOG_URL=http://10.0.2.2:8323/sitelog
+      - run: flutter build apk --release --target-platform android-x64 -P sitelog.local=true --dart-define SITELOG_URL=http://10.0.2.2:8323/construction-management
         working-directory: clients/mobile
       - uses: ./.github/actions/maestro
       - name: Backend
@@ -155,7 +155,7 @@ jobs:
           # The app and the backend call each other by the address that the emulator has for this computer.
           sudo ip address add 10.0.2.2/32 dev lo
           node clients/tool/backend.mjs 8323 10.0.2.2 > /tmp/backend.log 2>&1 &
-          for _ in $(seq 60); do curl -sf http://10.0.2.2:8323/sitelog/up && break; sleep 1; done
+          for _ in $(seq 60); do curl -sf http://10.0.2.2:8323/construction-management/up && break; sleep 1; done
           sudo chmod 666 /dev/kvm
       - run: sh clients/e2e/android.sh
       - name: Pictures, small, in the log
@@ -211,7 +211,7 @@ jobs:
       - uses: ./.github/actions/setup
       - uses: ./.github/actions/flutter
       - uses: ./.github/actions/maestro
-      - run: flutter build ios --simulator --debug --dart-define SITELOG_URL=http://127.0.0.1:8323/sitelog
+      - run: flutter build ios --simulator --debug --dart-define SITELOG_URL=http://127.0.0.1:8323/construction-management
         working-directory: clients/mobile
       # iOS 18 asks less of these small computers than iOS 26. The log collector is the busiest program of a new simulator.
       - name: Start the phone
@@ -225,7 +225,7 @@ jobs:
       - name: Simulator
         run: |
           node clients/tool/backend.mjs 8323 > /tmp/backend.log 2>&1 &
-          for _ in $(seq 60); do curl -sf http://127.0.0.1:8323/sitelog/up && break; sleep 1; done
+          for _ in $(seq 60); do curl -sf http://127.0.0.1:8323/construction-management/up && break; sleep 1; done
           xcrun simctl install "$PHONE" clients/mobile/build/ios/iphonesimulator/Runner.app
           # Until the computer is calm, pages take longer than Safari waits.
           for _ in $(seq 40); do
@@ -234,7 +234,7 @@ jobs:
           done
           uptime
           ps -Aro %cpu,comm 2>/dev/null | head -8
-          curl -s -o /dev/null -w 'a page: %{http_code} in %{time_total} s\n' http://127.0.0.1:8323/sitelog/privacy
+          curl -s -o /dev/null -w 'a page: %{http_code} in %{time_total} s\n' http://127.0.0.1:8323/construction-management/privacy
           WAIT=4 sh clients/e2e/run.sh 8323 net.geckox.sitelog || { tail -40 /tmp/backend.log; uptime; exit 1; }
       - name: Pictures, small, in the log
         if: always()

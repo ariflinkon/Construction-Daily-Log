@@ -30,7 +30,7 @@ android {
         versionName = flutter.versionName
         // Only a test against a server on this computer may go without https: flutter build apk -P sitelog.local=true
         manifestPlaceholders["cleartext"] = (findProperty("sitelog.local") == "true").toString()
-        manifestPlaceholders["label"] = "Site Log"
+        manifestPlaceholders["label"] = "Construction"
     }
 
     // A file for geckox.net: smaller to download, a little larger on the phone. Google Play does this better by itself.
@@ -60,7 +60,7 @@ android {
                 signingConfig = signingConfigs.getByName("debug")
                 applicationIdSuffix = ".test"
                 versionNameSuffix = "-test"
-                manifestPlaceholders["label"] = "Site Log TEST"
+                manifestPlaceholders["label"] = "Construction TEST"
             }
         }
     }
